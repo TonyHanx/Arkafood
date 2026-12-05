@@ -1,0 +1,6441 @@
+{
+  "meta": {
+    "nombre": "Base de alimentos peruanos de ArkaFood",
+    "version": "sha256-a971612fab98",
+    "unidad_base": "Valores por 100 g de porción comestible; en bebidas 100 ml ≈ 100 g.",
+    "carbohidratos": "Totales (incluyen fibra).",
+    "origen_dato": {
+      "referencia": "Valor típico de tablas de composición para ese alimento (aproximado).",
+      "estimado": "Estimación a partir de productos o preparaciones similares; verificar.",
+      "receta": "Calculado desde una receta estándar (ver recetas_componentes.csv)."
+    },
+    "advertencia": "Valores aproximados para uso personal y educativo. Verifica los alimentos clave contra las Tablas Peruanas de Composición de Alimentos (INS/CENAN) antes de un uso profesional o clínico.",
+    "total_alimentos": 222
+  },
+  "categorias": [
+    {
+      "id": "platos_fondo",
+      "nombre": "Platos de fondo",
+      "orden": 0
+    },
+    {
+      "id": "entradas",
+      "nombre": "Entradas",
+      "orden": 1
+    },
+    {
+      "id": "sopas",
+      "nombre": "Sopas y caldos",
+      "orden": 2
+    },
+    {
+      "id": "sanguches_calle",
+      "nombre": "Sánguches y comida al paso",
+      "orden": 3
+    },
+    {
+      "id": "cereales",
+      "nombre": "Cereales, panes y granos",
+      "orden": 4
+    },
+    {
+      "id": "tuberculos",
+      "nombre": "Tubérculos, raíces y plátanos",
+      "orden": 5
+    },
+    {
+      "id": "menestras",
+      "nombre": "Menestras y legumbres",
+      "orden": 6
+    },
+    {
+      "id": "carnes_aves",
+      "nombre": "Carnes, aves y vísceras",
+      "orden": 7
+    },
+    {
+      "id": "pescados_mariscos",
+      "nombre": "Pescados y mariscos",
+      "orden": 8
+    },
+    {
+      "id": "huevos",
+      "nombre": "Huevos",
+      "orden": 9
+    },
+    {
+      "id": "lacteos",
+      "nombre": "Lácteos",
+      "orden": 10
+    },
+    {
+      "id": "verduras",
+      "nombre": "Verduras",
+      "orden": 11
+    },
+    {
+      "id": "frutas",
+      "nombre": "Frutas",
+      "orden": 12
+    },
+    {
+      "id": "frutos_secos_semillas",
+      "nombre": "Frutos secos y semillas",
+      "orden": 13
+    },
+    {
+      "id": "grasas_aceites",
+      "nombre": "Aceites y grasas",
+      "orden": 14
+    },
+    {
+      "id": "dulces_postres",
+      "nombre": "Dulces y postres",
+      "orden": 15
+    },
+    {
+      "id": "snacks",
+      "nombre": "Snacks y galletas",
+      "orden": 16
+    },
+    {
+      "id": "bebidas",
+      "nombre": "Bebidas",
+      "orden": 17
+    },
+    {
+      "id": "condimentos_salsas",
+      "nombre": "Condimentos y salsas",
+      "orden": 18
+    },
+    {
+      "id": "suplementos",
+      "nombre": "Suplementos",
+      "orden": 19
+    }
+  ],
+  "alimentos": [
+    {
+      "id": "ceviche_completo",
+      "nombre": "Ceviche de pescado con camote, choclo y cancha",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 87.5,
+      "proteina_g": 7.71,
+      "carbohidratos_g": 12.12,
+      "grasa_g": 1.07,
+      "fibra_g": 1.58,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 438,
+      "proteina_animal_pct": 82,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "ceviche con camote",
+        "ceviche con choclo",
+        "cebiche"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "lomo_saltado",
+      "nombre": "Lomo saltado con arroz y papas fritas",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 174.3,
+      "proteina_g": 7.76,
+      "carbohidratos_g": 18.78,
+      "grasa_g": 7.56,
+      "fibra_g": 1.31,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 598,
+      "proteina_animal_pct": 75,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "lomo saltado",
+        "saltado de carne",
+        "lomito saltado"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "aji_gallina",
+      "nombre": "Ají de gallina con arroz y papa",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 163.8,
+      "proteina_g": 8.87,
+      "carbohidratos_g": 16.9,
+      "grasa_g": 6.68,
+      "fibra_g": 0.96,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 567,
+      "proteina_animal_pct": 80,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "ají de gallina",
+        "ají de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "arroz_con_pollo",
+      "nombre": "Arroz con pollo (con presa y salsa criolla)",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 149.6,
+      "proteina_g": 7.46,
+      "carbohidratos_g": 15.83,
+      "grasa_g": 6.12,
+      "fibra_g": 0.92,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 540,
+      "proteina_animal_pct": 75,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz con pollo",
+        "arroz verde"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "seco_res_frejoles",
+      "nombre": "Seco de res con frejoles y arroz",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 165.9,
+      "proteina_g": 9.43,
+      "carbohidratos_g": 16.89,
+      "grasa_g": 6.91,
+      "fibra_g": 2.65,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 610,
+      "proteina_animal_pct": 63,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "seco con frejoles",
+        "seco de carne",
+        "seco de res"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "tallarines_verdes_bistec",
+      "nombre": "Tallarines verdes con bistec",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 165.6,
+      "proteina_g": 10.97,
+      "carbohidratos_g": 16.91,
+      "grasa_g": 5.92,
+      "fibra_g": 1.15,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 513,
+      "proteina_animal_pct": 71,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "tallarines verdes",
+        "tallarín verde"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "tallarin_saltado_pollo",
+      "nombre": "Tallarín saltado de pollo",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 138.8,
+      "proteina_g": 9.67,
+      "carbohidratos_g": 16.17,
+      "grasa_g": 3.73,
+      "fibra_g": 1.26,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 480,
+      "proteina_animal_pct": 67,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "tallarín saltado",
+        "tallarines saltados"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "arroz_chaufa_pollo",
+      "nombre": "Arroz chaufa de pollo",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 154.4,
+      "proteina_g": 9.19,
+      "carbohidratos_g": 17.31,
+      "grasa_g": 5.02,
+      "fibra_g": 0.39,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 478,
+      "proteina_animal_pct": 78,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "chaufa",
+        "chaufa de pollo",
+        "arroz chaufa"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pollo_brasa_cuarto",
+      "nombre": "Pollo a la brasa: 1/4 con papas fritas y ensalada",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 213.8,
+      "proteina_g": 10.91,
+      "carbohidratos_g": 16.94,
+      "grasa_g": 11.54,
+      "fibra_g": 1.73,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de pollo con papas y ensalada (sin cremas)",
+      "porcion_g": 530,
+      "proteina_animal_pct": 86,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pollo a la brasa",
+        "cuarto de pollo",
+        "1/4 de pollo",
+        "pollería"
+      ],
+      "origen_dato": "receta",
+      "notas": "Sin cremas: agrégalas aparte (mayonesa, ketchup, ají)."
+    },
+    {
+      "id": "estofado_pollo",
+      "nombre": "Estofado de pollo con arroz",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 150.6,
+      "proteina_g": 7.17,
+      "carbohidratos_g": 15.4,
+      "grasa_g": 6.64,
+      "fibra_g": 1.13,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 553,
+      "proteina_animal_pct": 76,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "estofado",
+        "guiso de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "olluquito_carne",
+      "nombre": "Olluquito con carne y arroz",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 134.2,
+      "proteina_g": 5.77,
+      "carbohidratos_g": 15.88,
+      "grasa_g": 5.24,
+      "fibra_g": 0.71,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 518,
+      "proteina_animal_pct": 75,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "olluquito",
+        "olluco con carne",
+        "olluquito con charqui"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "tacu_tacu",
+      "nombre": "Tacu tacu (solo)",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 169.5,
+      "proteina_g": 5.23,
+      "carbohidratos_g": 23.66,
+      "grasa_g": 6.2,
+      "fibra_g": 3.73,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 353,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "tacutacu"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "juane_gallina",
+      "nombre": "Juane de gallina",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 182.9,
+      "proteina_g": 9.09,
+      "carbohidratos_g": 16.13,
+      "grasa_g": 8.81,
+      "fibra_g": 0.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad (sin hoja)",
+      "porcion_g": 362,
+      "proteina_animal_pct": 83,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "juane"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "sudado_pescado",
+      "nombre": "Sudado de pescado con arroz",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 126.7,
+      "proteina_g": 8.31,
+      "carbohidratos_g": 11.62,
+      "grasa_g": 5.18,
+      "fibra_g": 0.52,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 526,
+      "proteina_animal_pct": 86,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "sudado",
+        "sudado de jurel"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pescado_frito_arroz",
+      "nombre": "Pescado frito con arroz y salsa criolla",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 170.1,
+      "proteina_g": 9.39,
+      "carbohidratos_g": 17.88,
+      "grasa_g": 6.67,
+      "fibra_g": 0.52,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 360,
+      "proteina_animal_pct": 85,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pescado frito con arroz"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "arroz_mariscos",
+      "nombre": "Arroz con mariscos",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 141.4,
+      "proteina_g": 7.89,
+      "carbohidratos_g": 17.76,
+      "grasa_g": 4.16,
+      "fibra_g": 0.67,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 466,
+      "proteina_animal_pct": 76,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "arroz marinero"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "arroz_cubana",
+      "nombre": "Arroz a la cubana (con huevo frito y plátano)",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 188.3,
+      "proteina_g": 4,
+      "carbohidratos_g": 27.38,
+      "grasa_g": 6.78,
+      "fibra_g": 0.86,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato (1 huevo)",
+      "porcion_g": 330,
+      "proteina_animal_pct": 52,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz a la cubana"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "bistec_pobre",
+      "nombre": "Bistec a lo pobre",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 219.9,
+      "proteina_g": 10.05,
+      "carbohidratos_g": 23.94,
+      "grasa_g": 9.19,
+      "fibra_g": 1.38,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 610,
+      "proteina_animal_pct": 82,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "a lo pobre"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "lentejas_arroz",
+      "nombre": "Lentejas con arroz (menestra)",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 137.4,
+      "proteina_g": 4.91,
+      "carbohidratos_g": 21.31,
+      "grasa_g": 3.76,
+      "fibra_g": 3.65,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato (sin carne)",
+      "porcion_g": 446,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "menestra de lentejas",
+        "lentejitas con arroz"
+      ],
+      "origen_dato": "receta",
+      "notas": "Si lo acompañas con pescado frito o bistec, agrégalo aparte."
+    },
+    {
+      "id": "arroz_tapado",
+      "nombre": "Arroz tapado",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 181.2,
+      "proteina_g": 7.6,
+      "carbohidratos_g": 18.84,
+      "grasa_g": 8.17,
+      "fibra_g": 0.58,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato",
+      "porcion_g": 386,
+      "proteina_animal_pct": 77,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pollo_broaster_papas",
+      "nombre": "Pollo broaster con papas fritas",
+      "categoria": "platos_fondo",
+      "estado": "preparado",
+      "kcal": 254.2,
+      "proteina_g": 12.64,
+      "carbohidratos_g": 22.46,
+      "grasa_g": 12.46,
+      "fibra_g": 1.95,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato (1 presa)",
+      "porcion_g": 340,
+      "proteina_animal_pct": 87,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "broaster con papas"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "ceviche_pescado",
+      "nombre": "Ceviche de pescado (solo, sin guarnición)",
+      "categoria": "entradas",
+      "estado": "preparado",
+      "kcal": 65.4,
+      "proteina_g": 11.77,
+      "carbohidratos_g": 3.35,
+      "grasa_g": 0.67,
+      "fibra_g": 0.47,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 243,
+      "proteina_animal_pct": 97,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "ceviche",
+        "cebiche",
+        "seviche"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "causa_pollo",
+      "nombre": "Causa limeña de pollo",
+      "categoria": "entradas",
+      "estado": "preparado",
+      "kcal": 168.8,
+      "proteina_g": 7.54,
+      "carbohidratos_g": 13.55,
+      "grasa_g": 9.49,
+      "fibra_g": 1.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 300,
+      "proteina_animal_pct": 83,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "causa",
+        "causa limeña",
+        "causa de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "papa_huancaina",
+      "nombre": "Papa a la huancaína",
+      "categoria": "entradas",
+      "estado": "preparado",
+      "kcal": 139.9,
+      "proteina_g": 4.42,
+      "carbohidratos_g": 14.91,
+      "grasa_g": 7.17,
+      "fibra_g": 1.31,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (entrada)",
+      "porcion_g": 327,
+      "proteina_animal_pct": 68,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "papa huancaína",
+        "papa con huancaína"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "caldo_gallina",
+      "nombre": "Caldo de gallina",
+      "categoria": "sopas",
+      "estado": "preparado",
+      "kcal": 90.6,
+      "proteina_g": 5.77,
+      "carbohidratos_g": 7.65,
+      "grasa_g": 3.98,
+      "fibra_g": 0.51,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato hondo",
+      "porcion_g": 730,
+      "proteina_animal_pct": 81,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "caldito de gallina"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "sopa_pollo",
+      "nombre": "Sopa de pollo casera (con fideos y verduras)",
+      "categoria": "sopas",
+      "estado": "preparado",
+      "kcal": 55.6,
+      "proteina_g": 4.74,
+      "carbohidratos_g": 7.69,
+      "grasa_g": 0.56,
+      "fibra_g": 0.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato (entrada de menú)",
+      "porcion_g": 510,
+      "proteina_animal_pct": 77,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "sopa de casa",
+        "sopa del menú"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "aguadito_pollo",
+      "nombre": "Aguadito de pollo",
+      "categoria": "sopas",
+      "estado": "preparado",
+      "kcal": 86,
+      "proteina_g": 4.47,
+      "carbohidratos_g": 9.24,
+      "grasa_g": 3.42,
+      "fibra_g": 0.75,
+      "alcohol_g": 0,
+      "porcion_desc": "1 plato hondo",
+      "porcion_g": 696,
+      "proteina_animal_pct": 75,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "aguadito",
+        "sopa verde de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "empanada_carne",
+      "nombre": "Empanada de carne (horneada)",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 300,
+      "proteina_g": 10,
+      "carbohidratos_g": 32,
+      "grasa_g": 15,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 120,
+      "proteina_animal_pct": 55,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "empanada"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "anticuchos_plato",
+      "nombre": "Anticuchos de corazón con papa y choclo",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 145.2,
+      "proteina_g": 13.48,
+      "carbohidratos_g": 12.14,
+      "grasa_g": 4.85,
+      "fibra_g": 1.08,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (2 palitos)",
+      "porcion_g": 385,
+      "proteina_animal_pct": 90,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "anticuchos",
+        "anticucho con papa"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "papa_rellena",
+      "nombre": "Papa rellena",
+      "categoria": "sanguches_calle",
+      "estado": "frito",
+      "kcal": 163.5,
+      "proteina_g": 7.07,
+      "carbohidratos_g": 14.55,
+      "grasa_g": 8.72,
+      "fibra_g": 1.34,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 247,
+      "proteina_animal_pct": 82,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "tamal_criollo",
+      "nombre": "Tamal criollo de pollo",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 209.8,
+      "proteina_g": 7.42,
+      "carbohidratos_g": 16.08,
+      "grasa_g": 13.15,
+      "fibra_g": 1.85,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad (sin hoja)",
+      "porcion_g": 252,
+      "proteina_animal_pct": 69,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "tamal",
+        "tamal de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "salchipapa",
+      "nombre": "Salchipapa (con cremas)",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 307.1,
+      "proteina_g": 5.21,
+      "carbohidratos_g": 27.3,
+      "grasa_g": 19.8,
+      "fibra_g": 2.38,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 330,
+      "proteina_animal_pct": 58,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "salchipapas"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pan_chicharron",
+      "nombre": "Pan con chicharrón (con camote y salsa criolla)",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 256.6,
+      "proteina_g": 13.01,
+      "carbohidratos_g": 17.49,
+      "grasa_g": 14.86,
+      "fibra_g": 1.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 sánguche",
+      "porcion_g": 183,
+      "proteina_animal_pct": 79,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "sánguche de chicharrón",
+        "pan con chicharrón"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pan_pollo",
+      "nombre": "Pan con pollo",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 252.4,
+      "proteina_g": 17.56,
+      "carbohidratos_g": 19.15,
+      "grasa_g": 11.19,
+      "fibra_g": 0.93,
+      "alcohol_g": 0,
+      "porcion_desc": "1 sánguche",
+      "porcion_g": 112,
+      "proteina_animal_pct": 79,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "sánguche de pollo",
+        "sandwich de pollo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pan_palta",
+      "nombre": "Pan con palta",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 217,
+      "proteina_g": 5.39,
+      "carbohidratos_g": 27.44,
+      "grasa_g": 10.24,
+      "fibra_g": 4.81,
+      "alcohol_g": 0,
+      "porcion_desc": "1 pan",
+      "porcion_g": 70,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pan_huevo",
+      "nombre": "Pan con huevo frito",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 232.4,
+      "proteina_g": 12.21,
+      "carbohidratos_g": 20.26,
+      "grasa_g": 10.99,
+      "fibra_g": 0.86,
+      "alcohol_g": 0,
+      "porcion_desc": "1 pan",
+      "porcion_g": 80,
+      "proteina_animal_pct": 70,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": true,
+      "alias": [
+        "pan con huevo"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "pan_queso",
+      "nombre": "Pan con queso fresco",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 279,
+      "proteina_g": 13.7,
+      "carbohidratos_g": 28.05,
+      "grasa_g": 12.2,
+      "fibra_g": 1.15,
+      "alcohol_g": 0,
+      "porcion_desc": "1 pan",
+      "porcion_g": 60,
+      "proteina_animal_pct": 64,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "pan con queso"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "choclo_queso",
+      "nombre": "Choclo con queso",
+      "categoria": "sanguches_calle",
+      "estado": "preparado",
+      "kcal": 147.2,
+      "proteina_g": 7,
+      "carbohidratos_g": 16.98,
+      "grasa_g": 5.93,
+      "fibra_g": 1.88,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 240,
+      "proteina_animal_pct": 62,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "arroz_blanco_cocido",
+      "nombre": "Arroz blanco cocido (sin aceite)",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 130,
+      "proteina_g": 2.7,
+      "carbohidratos_g": 28.2,
+      "grasa_g": 0.3,
+      "fibra_g": 0.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 160,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz sancochado",
+        "arroz hervido"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "arroz_blanco_crudo",
+      "nombre": "Arroz blanco (crudo)",
+      "categoria": "cereales",
+      "estado": "crudo",
+      "kcal": 360,
+      "proteina_g": 7,
+      "carbohidratos_g": 79,
+      "grasa_g": 0.6,
+      "fibra_g": 1.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 90,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz crudo",
+        "arroz extra"
+      ],
+      "origen_dato": "referencia",
+      "notas": "Útil si pesas en crudo (meal prep)."
+    },
+    {
+      "id": "arroz_integral_cocido",
+      "nombre": "Arroz integral cocido",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 112,
+      "proteina_g": 2.3,
+      "carbohidratos_g": 23.5,
+      "grasa_g": 0.8,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 195,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz moreno"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "quinua_cocida",
+      "nombre": "Quinua cocida",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 120,
+      "proteina_g": 4.4,
+      "carbohidratos_g": 21.3,
+      "grasa_g": 1.9,
+      "fibra_g": 2.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 185,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "quinoa",
+        "quinua graneada"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "quinua_cruda",
+      "nombre": "Quinua (cruda)",
+      "categoria": "cereales",
+      "estado": "crudo",
+      "kcal": 368,
+      "proteina_g": 14.1,
+      "carbohidratos_g": 64.2,
+      "grasa_g": 6.1,
+      "fibra_g": 7,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 45,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "quinoa cruda"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "kiwicha",
+      "nombre": "Kiwicha (grano o pop)",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 371,
+      "proteina_g": 13.6,
+      "carbohidratos_g": 65.3,
+      "grasa_g": 7,
+      "fibra_g": 6.7,
+      "alcohol_g": 0,
+      "porcion_desc": "3 cucharadas",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "amaranto",
+        "kiwicha pop"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "avena_hojuelas",
+      "nombre": "Avena en hojuelas (cruda)",
+      "categoria": "cereales",
+      "estado": "crudo",
+      "kcal": 379,
+      "proteina_g": 13.2,
+      "carbohidratos_g": 67.7,
+      "grasa_g": 6.5,
+      "fibra_g": 10.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 40,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "avena",
+        "hojuelas de avena"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "fideos_cocidos",
+      "nombre": "Fideos o tallarines cocidos (sin salsa)",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 158,
+      "proteina_g": 5.8,
+      "carbohidratos_g": 30.9,
+      "grasa_g": 0.9,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 140,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pasta",
+        "tallarines",
+        "spaghetti",
+        "fideo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "fideos_crudos",
+      "nombre": "Fideos (crudos)",
+      "categoria": "cereales",
+      "estado": "crudo",
+      "kcal": 371,
+      "proteina_g": 13,
+      "carbohidratos_g": 74.7,
+      "grasa_g": 1.5,
+      "fibra_g": 3.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 80,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pasta cruda"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pan_frances",
+      "nombre": "Pan francés",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 293,
+      "proteina_g": 9.9,
+      "carbohidratos_g": 52.7,
+      "grasa_g": 4.3,
+      "fibra_g": 2.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pan",
+        "pancito"
+      ],
+      "origen_dato": "estimado",
+      "notas": "El peso por unidad varía según la panadería (25–40 g)."
+    },
+    {
+      "id": "pan_yema",
+      "nombre": "Pan de yema",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 310,
+      "proteina_g": 9,
+      "carbohidratos_g": 54,
+      "grasa_g": 6,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 40,
+      "proteina_animal_pct": 15,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pan dulce de yema"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "pan_molde_blanco",
+      "nombre": "Pan de molde blanco",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 266,
+      "proteina_g": 8.9,
+      "carbohidratos_g": 49.4,
+      "grasa_g": 3.3,
+      "fibra_g": 2.7,
+      "alcohol_g": 0,
+      "porcion_desc": "2 tajadas",
+      "porcion_g": 50,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pan de caja",
+        "pan tajado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pan_molde_integral",
+      "nombre": "Pan de molde integral",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 250,
+      "proteina_g": 12.5,
+      "carbohidratos_g": 43,
+      "grasa_g": 3.5,
+      "fibra_g": 6,
+      "alcohol_g": 0,
+      "porcion_desc": "2 tajadas",
+      "porcion_g": 50,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pan integral"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "cancha",
+      "nombre": "Cancha serrana (maíz tostado)",
+      "categoria": "cereales",
+      "estado": "preparado",
+      "kcal": 446,
+      "proteina_g": 8.5,
+      "carbohidratos_g": 71.5,
+      "grasa_g": 14.3,
+      "fibra_g": 7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 puñado",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "maíz tostado",
+        "canchita",
+        "cancha salada"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "choclo_sancochado",
+      "nombre": "Choclo sancochado (granos)",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 108,
+      "proteina_g": 3.5,
+      "carbohidratos_g": 21.5,
+      "grasa_g": 1.2,
+      "fibra_g": 2.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 choclo mediano (granos)",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "choclo",
+        "maíz tierno",
+        "elote",
+        "mazorca"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "mote",
+      "nombre": "Mote de maíz cocido",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 120,
+      "proteina_g": 2.8,
+      "carbohidratos_g": 25,
+      "grasa_g": 1.1,
+      "fibra_g": 2.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 160,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "maíz mote",
+        "mote pelado"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "hojuelas_maiz",
+      "nombre": "Cereal de hojuelas de maíz",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 370,
+      "proteina_g": 7,
+      "carbohidratos_g": 84,
+      "grasa_g": 0.9,
+      "fibra_g": 3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "corn flakes",
+        "cereal"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "granola",
+      "nombre": "Granola",
+      "categoria": "cereales",
+      "estado": "procesado",
+      "kcal": 471,
+      "proteina_g": 10,
+      "carbohidratos_g": 64,
+      "grasa_g": 20,
+      "fibra_g": 7,
+      "alcohol_g": 0,
+      "porcion_desc": "1/3 de taza",
+      "porcion_g": 40,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": "Varía mucho según la marca."
+    },
+    {
+      "id": "arroz_graneado",
+      "nombre": "Arroz blanco graneado (con ajo y aceite)",
+      "categoria": "cereales",
+      "estado": "cocido",
+      "kcal": 165.7,
+      "proteina_g": 2.6,
+      "carbohidratos_g": 28.98,
+      "grasa_g": 4.03,
+      "fibra_g": 0.49,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción de menú",
+      "porcion_g": 200,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "arroz",
+        "arroz blanco",
+        "arroz de menú",
+        "arroz graneado"
+      ],
+      "origen_dato": "receta",
+      "notas": "Receta de olla: 400 g de arroz crudo, 3 cdas de aceite y ajo."
+    },
+    {
+      "id": "papa_blanca_sancochada",
+      "nombre": "Papa blanca sancochada",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 87,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 20.1,
+      "grasa_g": 0.1,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "papa",
+        "papa sancochada",
+        "papa hervida",
+        "papa yungay",
+        "papa canchán"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "papa_amarilla_sancochada",
+      "nombre": "Papa amarilla sancochada",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 105,
+      "proteina_g": 2,
+      "carbohidratos_g": 24,
+      "grasa_g": 0.2,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "papa amarilla"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "papa_huayro_sancochada",
+      "nombre": "Papa huayro sancochada",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 98,
+      "proteina_g": 2.1,
+      "carbohidratos_g": 22,
+      "grasa_g": 0.1,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "papa huayro",
+        "papa huairo"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "papas_fritas",
+      "nombre": "Papas fritas (tipo pollería)",
+      "categoria": "tuberculos",
+      "estado": "frito",
+      "kcal": 312,
+      "proteina_g": 3.4,
+      "carbohidratos_g": 41,
+      "grasa_g": 15,
+      "fibra_g": 3.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción mediana",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "papa frita",
+        "papitas fritas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pure_papa",
+      "nombre": "Puré de papa (con leche y mantequilla)",
+      "categoria": "tuberculos",
+      "estado": "preparado",
+      "kcal": 113,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 16.9,
+      "grasa_g": 4.2,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 200,
+      "proteina_animal_pct": 25,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "puré"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "camote_sancochado",
+      "nombre": "Camote sancochado",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 90,
+      "proteina_g": 1.6,
+      "carbohidratos_g": 20.7,
+      "grasa_g": 0.2,
+      "fibra_g": 3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 trozo mediano",
+      "porcion_g": 100,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "camote",
+        "batata",
+        "boniato"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "yuca_sancochada",
+      "nombre": "Yuca sancochada",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 140,
+      "proteina_g": 1.2,
+      "carbohidratos_g": 33.5,
+      "grasa_g": 0.3,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 trozo mediano",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "yuca",
+        "mandioca"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "yuca_frita",
+      "nombre": "Yuca frita",
+      "categoria": "tuberculos",
+      "estado": "frito",
+      "kcal": 282,
+      "proteina_g": 1.5,
+      "carbohidratos_g": 38,
+      "grasa_g": 14,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "yuquitas fritas"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "olluco_cocido",
+      "nombre": "Olluco cocido",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 55,
+      "proteina_g": 1,
+      "carbohidratos_g": 12.5,
+      "grasa_g": 0.1,
+      "fibra_g": 1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "ulluco",
+        "melloco",
+        "papa lisa"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "platano_verde_sancochado",
+      "nombre": "Plátano verde (bellaco) sancochado",
+      "categoria": "tuberculos",
+      "estado": "cocido",
+      "kcal": 116,
+      "proteina_g": 0.8,
+      "carbohidratos_g": 31.2,
+      "grasa_g": 0.2,
+      "fibra_g": 2.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 unidad",
+      "porcion_g": 100,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "plátano bellaco",
+        "plátano de freír",
+        "verde"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "platano_maduro_frito",
+      "nombre": "Plátano maduro frito",
+      "categoria": "tuberculos",
+      "estado": "frito",
+      "kcal": 240,
+      "proteina_g": 1.5,
+      "carbohidratos_g": 40,
+      "grasa_g": 8.5,
+      "fibra_g": 2.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 plátano",
+      "porcion_g": 80,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "plátano frito",
+        "maduro frito"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "lentejas_cocidas",
+      "nombre": "Lentejas cocidas",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 116,
+      "proteina_g": 9,
+      "carbohidratos_g": 20.1,
+      "grasa_g": 0.4,
+      "fibra_g": 7.9,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 200,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "lenteja",
+        "lentejitas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "frejol_canario_cocido",
+      "nombre": "Frejol canario cocido",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 140,
+      "proteina_g": 9.2,
+      "carbohidratos_g": 25,
+      "grasa_g": 0.9,
+      "fibra_g": 8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 180,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "frejoles",
+        "frijol canario",
+        "frijoles",
+        "poroto",
+        "menestra"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "garbanzos_cocidos",
+      "nombre": "Garbanzos cocidos",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 164,
+      "proteina_g": 8.9,
+      "carbohidratos_g": 27.4,
+      "grasa_g": 2.6,
+      "fibra_g": 7.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 165,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "garbanzo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pallares_cocidos",
+      "nombre": "Pallares cocidos",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 115,
+      "proteina_g": 7.8,
+      "carbohidratos_g": 20.9,
+      "grasa_g": 0.4,
+      "fibra_g": 7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 190,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pallar",
+        "frijol lima",
+        "habas lima"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "arvejas_verdes_cocidas",
+      "nombre": "Arvejas verdes cocidas",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 84,
+      "proteina_g": 5.4,
+      "carbohidratos_g": 15.6,
+      "grasa_g": 0.2,
+      "fibra_g": 5.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 80,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "arveja",
+        "guisantes",
+        "chícharos"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "arveja_partida_cocida",
+      "nombre": "Arveja partida cocida",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 118,
+      "proteina_g": 8.3,
+      "carbohidratos_g": 21.1,
+      "grasa_g": 0.4,
+      "fibra_g": 8.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 195,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "arveja seca",
+        "arveja verde partida"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "habas_verdes_cocidas",
+      "nombre": "Habas verdes sancochadas",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 62,
+      "proteina_g": 4.8,
+      "carbohidratos_g": 10.1,
+      "grasa_g": 0.5,
+      "fibra_g": 3.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 85,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "haba",
+        "habas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "tarwi_cocido",
+      "nombre": "Tarwi o chocho cocido (desamargado)",
+      "categoria": "menestras",
+      "estado": "cocido",
+      "kcal": 154,
+      "proteina_g": 17,
+      "carbohidratos_g": 7,
+      "grasa_g": 6.5,
+      "fibra_g": 5,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 80,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": true,
+      "alias": [
+        "chocho",
+        "tarhui",
+        "lupino"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Composición variable según la variedad y el desamargado."
+    },
+    {
+      "id": "pollo_pechuga_cruda",
+      "nombre": "Pechuga de pollo sin piel (cruda)",
+      "categoria": "carnes_aves",
+      "estado": "crudo",
+      "kcal": 120,
+      "proteina_g": 22.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 2.6,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pechuga cruda",
+        "filete de pollo"
+      ],
+      "origen_dato": "referencia",
+      "notas": "Para pesar en crudo."
+    },
+    {
+      "id": "pollo_pechuga_cocida",
+      "nombre": "Pechuga de pollo sin piel (plancha o sancochada)",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 165,
+      "proteina_g": 31,
+      "carbohidratos_g": 0,
+      "grasa_g": 3.6,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pollo a la plancha",
+        "pechuga",
+        "pollo sancochado",
+        "pollo deshilachado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pollo_pierna_piel",
+      "nombre": "Pierna o encuentro de pollo con piel (cocido)",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 229,
+      "proteina_g": 23.3,
+      "carbohidratos_g": 0,
+      "grasa_g": 14.7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 presa (sin hueso)",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "presa de pollo",
+        "pierna de pollo",
+        "encuentro",
+        "muslo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pollo_brasa",
+      "nombre": "Pollo a la brasa (carne con piel)",
+      "categoria": "carnes_aves",
+      "estado": "preparado",
+      "kcal": 220,
+      "proteina_g": 25,
+      "carbohidratos_g": 1,
+      "grasa_g": 13,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de pollo (sin hueso)",
+      "porcion_g": 200,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "brasa"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Solo el pollo; el plato completo está en Platos de fondo."
+    },
+    {
+      "id": "pollo_broaster",
+      "nombre": "Pollo broaster (frito empanizado)",
+      "categoria": "carnes_aves",
+      "estado": "frito",
+      "kcal": 260,
+      "proteina_g": 25,
+      "carbohidratos_g": 9,
+      "grasa_g": 13.2,
+      "fibra_g": 0.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 presa (sin hueso)",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pollo frito",
+        "broaster"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "higado_pollo",
+      "nombre": "Hígado de pollo cocido",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 167,
+      "proteina_g": 24.5,
+      "carbohidratos_g": 0.9,
+      "grasa_g": 6.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 80,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "higadito de pollo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "sangrecita",
+      "nombre": "Sangrecita (sangre de pollo cocida)",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 76,
+      "proteina_g": 17.6,
+      "carbohidratos_g": 0.4,
+      "grasa_g": 0.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 80,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "sangre de pollo"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Muy alta en hierro (el hierro no está incluido en esta base)."
+    },
+    {
+      "id": "pavo_pechuga",
+      "nombre": "Pechuga de pavo al horno",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 147,
+      "proteina_g": 30.1,
+      "carbohidratos_g": 0,
+      "grasa_g": 2.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pavita",
+        "pavo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "jamon_pavo",
+      "nombre": "Jamón de pavo",
+      "categoria": "carnes_aves",
+      "estado": "procesado",
+      "kcal": 110,
+      "proteina_g": 17,
+      "carbohidratos_g": 2,
+      "grasa_g": 3.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "2 tajadas",
+      "porcion_g": 40,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "jamón"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "hot_dog",
+      "nombre": "Hot dog (salchicha de pollo o mixta)",
+      "categoria": "carnes_aves",
+      "estado": "procesado",
+      "kcal": 250,
+      "proteina_g": 11,
+      "carbohidratos_g": 4,
+      "grasa_g": 21,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 40,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "salchicha",
+        "hotdog",
+        "salchicha de pollo"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "res_bistec",
+      "nombre": "Bistec de res a la plancha",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 190,
+      "proteina_g": 29,
+      "carbohidratos_g": 0,
+      "grasa_g": 8,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 bistec",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "bistec",
+        "carne de res",
+        "lomo",
+        "filete de res",
+        "carne"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "res_molida",
+      "nombre": "Carne molida de res (cocida)",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 250,
+      "proteina_g": 26,
+      "carbohidratos_g": 0,
+      "grasa_g": 15.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "carne molida",
+        "picadillo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "res_guiso",
+      "nombre": "Carne de res para guiso (cocida)",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 220,
+      "proteina_g": 28,
+      "carbohidratos_g": 0,
+      "grasa_g": 12,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 presa",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "carne guisada",
+        "asado de res",
+        "carne para seco"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "higado_res",
+      "nombre": "Hígado de res cocido",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 175,
+      "proteina_g": 26.5,
+      "carbohidratos_g": 5.2,
+      "grasa_g": 4.7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "hígado",
+        "hígado encebollado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "res_corazon_anticucho",
+      "nombre": "Anticucho de corazón (solo carne)",
+      "categoria": "carnes_aves",
+      "estado": "preparado",
+      "kcal": 180,
+      "proteina_g": 26,
+      "carbohidratos_g": 3,
+      "grasa_g": 7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 palito",
+      "porcion_g": 90,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "anticucho",
+        "corazón de res"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "cerdo_chuleta",
+      "nombre": "Chuleta de cerdo a la plancha",
+      "categoria": "carnes_aves",
+      "estado": "cocido",
+      "kcal": 225,
+      "proteina_g": 26.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 13.3,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 chuleta (sin hueso)",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "chuleta",
+        "cerdo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "cerdo_chicharron",
+      "nombre": "Chicharrón de cerdo",
+      "categoria": "carnes_aves",
+      "estado": "frito",
+      "kcal": 390,
+      "proteina_g": 27,
+      "carbohidratos_g": 0,
+      "grasa_g": 31,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "chicharrón"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "pescado_blanco_crudo",
+      "nombre": "Pescado blanco fresco, crudo (lenguado, corvina, cojinova)",
+      "categoria": "pescados_mariscos",
+      "estado": "crudo",
+      "kcal": 85,
+      "proteina_g": 18.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pescado",
+        "pescado para ceviche",
+        "lenguado",
+        "corvina",
+        "cojinova"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "bonito_cocido",
+      "nombre": "Bonito cocido",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 170,
+      "proteina_g": 28.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 6.2,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "bonito"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "jurel_cocido",
+      "nombre": "Jurel cocido",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 160,
+      "proteina_g": 25,
+      "carbohidratos_g": 0,
+      "grasa_g": 6.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "jurel"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "caballa_cocida",
+      "nombre": "Caballa cocida",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 200,
+      "proteina_g": 25.7,
+      "carbohidratos_g": 0,
+      "grasa_g": 10.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "caballa",
+        "macarela"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "merluza_cocida",
+      "nombre": "Merluza cocida",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 110,
+      "proteina_g": 23.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 1.7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "merluza"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "perico_cocido",
+      "nombre": "Perico cocido",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 109,
+      "proteina_g": 23.7,
+      "carbohidratos_g": 0,
+      "grasa_g": 0.9,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "perico",
+        "mahi mahi",
+        "dorado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "tilapia_cocida",
+      "nombre": "Tilapia cocida",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 128,
+      "proteina_g": 26.2,
+      "carbohidratos_g": 0,
+      "grasa_g": 2.7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "tilapia"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "trucha_cocida",
+      "nombre": "Trucha cocida",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 168,
+      "proteina_g": 23.8,
+      "carbohidratos_g": 0,
+      "grasa_g": 7.4,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "trucha"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pescado_frito",
+      "nombre": "Pescado frito (filete enharinado)",
+      "categoria": "pescados_mariscos",
+      "estado": "frito",
+      "kcal": 220,
+      "proteina_g": 22,
+      "carbohidratos_g": 6,
+      "grasa_g": 12,
+      "fibra_g": 0.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 filete",
+      "porcion_g": 130,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "filete frito"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "chicharron_pescado",
+      "nombre": "Chicharrón de pescado",
+      "categoria": "pescados_mariscos",
+      "estado": "frito",
+      "kcal": 240,
+      "proteina_g": 18,
+      "carbohidratos_g": 12,
+      "grasa_g": 13,
+      "fibra_g": 0.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "chicharron_pota",
+      "nombre": "Chicharrón de pota",
+      "categoria": "pescados_mariscos",
+      "estado": "frito",
+      "kcal": 250,
+      "proteina_g": 14,
+      "carbohidratos_g": 18,
+      "grasa_g": 13,
+      "fibra_g": 0.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "chicharrón de calamar"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "atun_agua",
+      "nombre": "Atún en agua (conserva, escurrido)",
+      "categoria": "pescados_mariscos",
+      "estado": "procesado",
+      "kcal": 116,
+      "proteina_g": 25.5,
+      "carbohidratos_g": 0,
+      "grasa_g": 0.8,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 lata (escurrido)",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "atún",
+        "filete de atún",
+        "atún en lata"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "atun_aceite",
+      "nombre": "Atún en aceite (conserva, escurrido)",
+      "categoria": "pescados_mariscos",
+      "estado": "procesado",
+      "kcal": 198,
+      "proteina_g": 29.1,
+      "carbohidratos_g": 0,
+      "grasa_g": 8.2,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 lata (escurrido)",
+      "porcion_g": 120,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "trozos de atún"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "sardina_tomate",
+      "nombre": "Sardinas en salsa de tomate (conserva)",
+      "categoria": "pescados_mariscos",
+      "estado": "procesado",
+      "kcal": 185,
+      "proteina_g": 20.9,
+      "carbohidratos_g": 0.7,
+      "grasa_g": 10.5,
+      "fibra_g": 0.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "sardina",
+        "grated"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "langostinos_cocidos",
+      "nombre": "Langostinos cocidos",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 99,
+      "proteina_g": 24,
+      "carbohidratos_g": 0.2,
+      "grasa_g": 0.3,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "langostino",
+        "camarones",
+        "gambas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pota_cocida",
+      "nombre": "Pota o calamar cocido",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 100,
+      "proteina_g": 19,
+      "carbohidratos_g": 3,
+      "grasa_g": 1.4,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "pota",
+        "calamar"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "choros_cocidos",
+      "nombre": "Choros (mejillones) cocidos",
+      "categoria": "pescados_mariscos",
+      "estado": "cocido",
+      "kcal": 172,
+      "proteina_g": 23.8,
+      "carbohidratos_g": 7.4,
+      "grasa_g": 4.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (sin concha)",
+      "porcion_g": 100,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "choros",
+        "mejillones"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "huevo_entero",
+      "nombre": "Huevo de gallina (crudo)",
+      "categoria": "huevos",
+      "estado": "crudo",
+      "kcal": 143,
+      "proteina_g": 12.6,
+      "carbohidratos_g": 0.7,
+      "grasa_g": 9.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 50,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "huevo"
+      ],
+      "origen_dato": "referencia",
+      "notas": "Peso sin cáscara."
+    },
+    {
+      "id": "huevo_sancochado",
+      "nombre": "Huevo sancochado",
+      "categoria": "huevos",
+      "estado": "cocido",
+      "kcal": 155,
+      "proteina_g": 12.6,
+      "carbohidratos_g": 1.1,
+      "grasa_g": 10.6,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 50,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "huevo duro",
+        "huevo cocido"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "huevo_frito",
+      "nombre": "Huevo frito",
+      "categoria": "huevos",
+      "estado": "frito",
+      "kcal": 196,
+      "proteina_g": 13.6,
+      "carbohidratos_g": 0.8,
+      "grasa_g": 15,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 50,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "huevo estrellado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "huevo_revuelto",
+      "nombre": "Huevos revueltos",
+      "categoria": "huevos",
+      "estado": "preparado",
+      "kcal": 149,
+      "proteina_g": 10,
+      "carbohidratos_g": 1.6,
+      "grasa_g": 11,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (2 huevos)",
+      "porcion_g": 110,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "revuelto",
+        "huevo revuelto"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "clara_huevo",
+      "nombre": "Clara de huevo",
+      "categoria": "huevos",
+      "estado": "crudo",
+      "kcal": 52,
+      "proteina_g": 10.9,
+      "carbohidratos_g": 0.7,
+      "grasa_g": 0.2,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 clara",
+      "porcion_g": 33,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "claras"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "huevo_codorniz",
+      "nombre": "Huevo de codorniz",
+      "categoria": "huevos",
+      "estado": "cocido",
+      "kcal": 158,
+      "proteina_g": 13.1,
+      "carbohidratos_g": 0.4,
+      "grasa_g": 11.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "5 unidades",
+      "porcion_g": 45,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "huevitos de codorniz"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "leche_evaporada_entera",
+      "nombre": "Leche evaporada entera",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 134,
+      "proteina_g": 6.8,
+      "carbohidratos_g": 10,
+      "grasa_g": 7.6,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 60,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "leche evaporada",
+        "leche de tarro",
+        "leche en lata"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "leche_evaporada_light",
+      "nombre": "Leche evaporada light o descremada",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 78,
+      "proteina_g": 7.5,
+      "carbohidratos_g": 11.4,
+      "grasa_g": 0.2,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 60,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "leche light",
+        "leche evaporada descremada"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "leche_entera",
+      "nombre": "Leche fresca entera",
+      "categoria": "lacteos",
+      "estado": "fresco",
+      "kcal": 61,
+      "proteina_g": 3.2,
+      "carbohidratos_g": 4.8,
+      "grasa_g": 3.3,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 240,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "leche",
+        "leche UHT"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "leche_descremada",
+      "nombre": "Leche descremada",
+      "categoria": "lacteos",
+      "estado": "fresco",
+      "kcal": 34,
+      "proteina_g": 3.4,
+      "carbohidratos_g": 5,
+      "grasa_g": 0.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 240,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "leche sin grasa"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "yogurt_bebible",
+      "nombre": "Yogurt bebible azucarado",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 85,
+      "proteina_g": 2.8,
+      "carbohidratos_g": 14,
+      "grasa_g": 2,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 200,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "yogurt",
+        "yogur"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Varía según la marca y el sabor."
+    },
+    {
+      "id": "yogurt_griego",
+      "nombre": "Yogurt griego natural sin azúcar (descremado)",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 59,
+      "proteina_g": 10.2,
+      "carbohidratos_g": 3.6,
+      "grasa_g": 0.4,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 pote",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "yogur griego",
+        "griego"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "queso_fresco",
+      "nombre": "Queso fresco de vaca",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 265,
+      "proteina_g": 17.5,
+      "carbohidratos_g": 3.4,
+      "grasa_g": 20.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 tajada",
+      "porcion_g": 30,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "queso",
+        "queso de vaca"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "queso_edam",
+      "nombre": "Queso edam o andino",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 357,
+      "proteina_g": 25,
+      "carbohidratos_g": 1.4,
+      "grasa_g": 27.8,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 tajada",
+      "porcion_g": 20,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "queso andino",
+        "queso amarillo",
+        "edam"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "queso_parmesano",
+      "nombre": "Queso parmesano",
+      "categoria": "lacteos",
+      "estado": "procesado",
+      "kcal": 392,
+      "proteina_g": 35.8,
+      "carbohidratos_g": 3.2,
+      "grasa_g": 25.8,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "2 cucharadas (rallado)",
+      "porcion_g": 10,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "parmesano"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "cebolla_roja",
+      "nombre": "Cebolla roja",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 40,
+      "proteina_g": 1.1,
+      "carbohidratos_g": 9.3,
+      "grasa_g": 0.1,
+      "fibra_g": 1.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 unidad mediana",
+      "porcion_g": 60,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "cebolla",
+        "cebolla morada"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "cebolla_china",
+      "nombre": "Cebolla china",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 32,
+      "proteina_g": 1.8,
+      "carbohidratos_g": 7.3,
+      "grasa_g": 0.2,
+      "fibra_g": 2.6,
+      "alcohol_g": 0,
+      "porcion_desc": "2 tallos",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "cebollita china",
+        "cebollín",
+        "cebolla de verdeo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "tomate",
+      "nombre": "Tomate",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 18,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 3.9,
+      "grasa_g": 0.2,
+      "fibra_g": 1.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "lechuga",
+      "nombre": "Lechuga",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 14,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 3,
+      "grasa_g": 0.1,
+      "fibra_g": 1.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 50,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "zanahoria",
+      "nombre": "Zanahoria",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 41,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 9.6,
+      "grasa_g": 0.2,
+      "fibra_g": 2.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 70,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "zapallo_macre_cocido",
+      "nombre": "Zapallo macre cocido",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 26,
+      "proteina_g": 1,
+      "carbohidratos_g": 5.9,
+      "grasa_g": 0.1,
+      "fibra_g": 1.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "zapallo",
+        "calabaza",
+        "auyama"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "zapallito_italiano",
+      "nombre": "Zapallito italiano cocido",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 17,
+      "proteina_g": 1.2,
+      "carbohidratos_g": 3.1,
+      "grasa_g": 0.3,
+      "fibra_g": 1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "zucchini",
+        "calabacín"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "vainitas_cocidas",
+      "nombre": "Vainitas cocidas",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 35,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 7.9,
+      "grasa_g": 0.3,
+      "fibra_g": 3.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 70,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "vainita",
+        "judías verdes",
+        "ejotes"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "brocoli_cocido",
+      "nombre": "Brócoli cocido",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 35,
+      "proteina_g": 2.4,
+      "carbohidratos_g": 7.2,
+      "grasa_g": 0.4,
+      "fibra_g": 3.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "brócoli"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "coliflor_cocida",
+      "nombre": "Coliflor cocida",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 23,
+      "proteina_g": 1.8,
+      "carbohidratos_g": 4.1,
+      "grasa_g": 0.5,
+      "fibra_g": 2.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "espinaca",
+      "nombre": "Espinaca",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 23,
+      "proteina_g": 2.9,
+      "carbohidratos_g": 3.6,
+      "grasa_g": 0.4,
+      "fibra_g": 2.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pepino",
+      "nombre": "Pepino",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 15,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 3.6,
+      "grasa_g": 0.1,
+      "fibra_g": 0.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 unidad",
+      "porcion_g": 100,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "beterraga_cocida",
+      "nombre": "Beterraga cocida",
+      "categoria": "verduras",
+      "estado": "cocido",
+      "kcal": 44,
+      "proteina_g": 1.7,
+      "carbohidratos_g": 10,
+      "grasa_g": 0.2,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza",
+      "porcion_g": 80,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "betarraga",
+        "remolacha"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "col_repollo",
+      "nombre": "Col o repollo",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 25,
+      "proteina_g": 1.3,
+      "carbohidratos_g": 5.8,
+      "grasa_g": 0.1,
+      "fibra_g": 2.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 90,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "repollo",
+        "col"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pimiento",
+      "nombre": "Pimiento rojo",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 31,
+      "proteina_g": 1,
+      "carbohidratos_g": 6,
+      "grasa_g": 0.3,
+      "fibra_g": 2.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 unidad",
+      "porcion_g": 60,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pimentón",
+        "morrón"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "champinones",
+      "nombre": "Champiñones",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 22,
+      "proteina_g": 3.1,
+      "carbohidratos_g": 3.3,
+      "grasa_g": 0.3,
+      "fibra_g": 1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 70,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "champiñón",
+        "hongos"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "aji_amarillo",
+      "nombre": "Ají amarillo (fresco o en pasta, sin aceite)",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 40,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 8.8,
+      "grasa_g": 0.4,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada (pasta)",
+      "porcion_g": 15,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "ají",
+        "pasta de ají"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "rocoto",
+      "nombre": "Rocoto",
+      "categoria": "verduras",
+      "estado": "fresco",
+      "kcal": 40,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 8.8,
+      "grasa_g": 0.4,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de unidad",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "platano_seda",
+      "nombre": "Plátano de seda",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 89,
+      "proteina_g": 1.1,
+      "carbohidratos_g": 22.8,
+      "grasa_g": 0.3,
+      "fibra_g": 2.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 120,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "plátano",
+        "banana",
+        "guineo"
+      ],
+      "origen_dato": "referencia",
+      "notas": "Peso sin cáscara."
+    },
+    {
+      "id": "platano_isla",
+      "nombre": "Plátano de isla",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 108,
+      "proteina_g": 1.2,
+      "carbohidratos_g": 27,
+      "grasa_g": 0.2,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 90,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": "Peso sin cáscara."
+    },
+    {
+      "id": "manzana",
+      "nombre": "Manzana",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 52,
+      "proteina_g": 0.3,
+      "carbohidratos_g": 13.8,
+      "grasa_g": 0.2,
+      "fibra_g": 2.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "manzana delicia",
+        "manzana israel"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "papaya",
+      "nombre": "Papaya",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 43,
+      "proteina_g": 0.5,
+      "carbohidratos_g": 10.8,
+      "grasa_g": 0.3,
+      "fibra_g": 1.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza picada",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pina",
+      "nombre": "Piña",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 50,
+      "proteina_g": 0.5,
+      "carbohidratos_g": 13.1,
+      "grasa_g": 0.1,
+      "fibra_g": 1.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza en trozos",
+      "porcion_g": 165,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "ananá"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mango",
+      "nombre": "Mango",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 60,
+      "proteina_g": 0.8,
+      "carbohidratos_g": 15,
+      "grasa_g": 0.4,
+      "fibra_g": 1.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana (pulpa)",
+      "porcion_g": 200,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mandarina",
+      "nombre": "Mandarina",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 53,
+      "proteina_g": 0.8,
+      "carbohidratos_g": 13.3,
+      "grasa_g": 0.3,
+      "fibra_g": 1.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 90,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "naranja",
+      "nombre": "Naranja",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 47,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 11.8,
+      "grasa_g": 0.1,
+      "fibra_g": 2.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad mediana",
+      "porcion_g": 130,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "fresa",
+      "nombre": "Fresa",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 32,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 7.7,
+      "grasa_g": 0.3,
+      "fibra_g": 2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "fresas",
+        "frutilla"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "arandanos",
+      "nombre": "Arándanos",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 57,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 14.5,
+      "grasa_g": 0.3,
+      "fibra_g": 2.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "blueberries"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "uva",
+      "nombre": "Uva",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 69,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 18.1,
+      "grasa_g": 0.2,
+      "fibra_g": 0.9,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "uvas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "sandia",
+      "nombre": "Sandía",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 30,
+      "proteina_g": 0.6,
+      "carbohidratos_g": 7.6,
+      "grasa_g": 0.2,
+      "fibra_g": 0.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "patilla"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "melon",
+      "nombre": "Melón",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 34,
+      "proteina_g": 0.8,
+      "carbohidratos_g": 8.2,
+      "grasa_g": 0.2,
+      "fibra_g": 0.9,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 160,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "durazno",
+      "nombre": "Durazno",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 39,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 9.5,
+      "grasa_g": 0.3,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "melocotón"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pera",
+      "nombre": "Pera",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 57,
+      "proteina_g": 0.4,
+      "carbohidratos_g": 15.2,
+      "grasa_g": 0.1,
+      "fibra_g": 3.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 170,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "granadilla",
+      "nombre": "Granadilla (pulpa)",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 95,
+      "proteina_g": 2.2,
+      "carbohidratos_g": 23,
+      "grasa_g": 0.7,
+      "fibra_g": 10,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad (pulpa)",
+      "porcion_g": 55,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "maracuya",
+      "nombre": "Maracuyá (pulpa)",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 97,
+      "proteina_g": 2.2,
+      "carbohidratos_g": 23.4,
+      "grasa_g": 0.7,
+      "fibra_g": 10.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad (pulpa)",
+      "porcion_g": 50,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "fruta de la pasión"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "lucuma",
+      "nombre": "Lúcuma (pulpa)",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 99,
+      "proteina_g": 1.5,
+      "carbohidratos_g": 23,
+      "grasa_g": 0.5,
+      "fibra_g": 1.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 taza de pulpa",
+      "porcion_g": 100,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "chirimoya",
+      "nombre": "Chirimoya",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 75,
+      "proteina_g": 1.6,
+      "carbohidratos_g": 17.7,
+      "grasa_g": 0.7,
+      "fibra_g": 3,
+      "alcohol_g": 0,
+      "porcion_desc": "1/2 unidad mediana",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "aguaymanto",
+      "nombre": "Aguaymanto",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 53,
+      "proteina_g": 1.9,
+      "carbohidratos_g": 11.2,
+      "grasa_g": 0.7,
+      "fibra_g": 4.9,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 140,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "uchuva",
+        "physalis",
+        "capulí"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "tuna_fruta",
+      "nombre": "Tuna (fruta)",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 41,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 9.6,
+      "grasa_g": 0.5,
+      "fibra_g": 3.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 100,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "higo chumbo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "guanabana",
+      "nombre": "Guanábana",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 66,
+      "proteina_g": 1,
+      "carbohidratos_g": 16.8,
+      "grasa_g": 0.3,
+      "fibra_g": 3.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (pulpa)",
+      "porcion_g": 150,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "palta",
+      "nombre": "Palta",
+      "categoria": "frutas",
+      "estado": "fresco",
+      "kcal": 160,
+      "proteina_g": 2,
+      "carbohidratos_g": 8.5,
+      "grasa_g": 14.7,
+      "fibra_g": 6.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de unidad",
+      "porcion_g": 50,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "aguacate",
+        "palta fuerte",
+        "palta hass"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pasas",
+      "nombre": "Pasas",
+      "categoria": "frutas",
+      "estado": "procesado",
+      "kcal": 299,
+      "proteina_g": 3.1,
+      "carbohidratos_g": 79.2,
+      "grasa_g": 0.5,
+      "fibra_g": 3.7,
+      "alcohol_g": 0,
+      "porcion_desc": "2 cucharadas",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "uvas pasas",
+        "pasitas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mani_tostado",
+      "nombre": "Maní tostado sin sal",
+      "categoria": "frutos_secos_semillas",
+      "estado": "procesado",
+      "kcal": 585,
+      "proteina_g": 24.4,
+      "carbohidratos_g": 21.3,
+      "grasa_g": 49.7,
+      "fibra_g": 8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 puñado",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "maní",
+        "cacahuate",
+        "cacahuete"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mantequilla_mani",
+      "nombre": "Mantequilla de maní",
+      "categoria": "frutos_secos_semillas",
+      "estado": "procesado",
+      "kcal": 590,
+      "proteina_g": 24,
+      "carbohidratos_g": 21.6,
+      "grasa_g": 49.9,
+      "fibra_g": 5.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 16,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "crema de maní",
+        "peanut butter"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "almendras",
+      "nombre": "Almendras",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 579,
+      "proteina_g": 21.2,
+      "carbohidratos_g": 21.6,
+      "grasa_g": 49.9,
+      "fibra_g": 12.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 puñado",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "almendra"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pecanas",
+      "nombre": "Pecanas",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 691,
+      "proteina_g": 9.2,
+      "carbohidratos_g": 13.9,
+      "grasa_g": 72,
+      "fibra_g": 9.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 puñado",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "pecana",
+        "nueces pecanas"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "nueces",
+      "nombre": "Nueces",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 654,
+      "proteina_g": 15.2,
+      "carbohidratos_g": 13.7,
+      "grasa_g": 65.2,
+      "fibra_g": 6.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 puñado",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "nuez"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "castanas",
+      "nombre": "Castañas amazónicas",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 659,
+      "proteina_g": 14.3,
+      "carbohidratos_g": 11.7,
+      "grasa_g": 67.1,
+      "fibra_g": 7.5,
+      "alcohol_g": 0,
+      "porcion_desc": "6 unidades",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "castaña",
+        "nuez de Brasil",
+        "castañas de Madre de Dios"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "chia",
+      "nombre": "Chía (semilla)",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 486,
+      "proteina_g": 16.5,
+      "carbohidratos_g": 42.1,
+      "grasa_g": 30.7,
+      "fibra_g": 34.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 12,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "semillas de chía"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "linaza",
+      "nombre": "Linaza (semilla)",
+      "categoria": "frutos_secos_semillas",
+      "estado": "fresco",
+      "kcal": 534,
+      "proteina_g": 18.3,
+      "carbohidratos_g": 28.9,
+      "grasa_g": 42.2,
+      "fibra_g": 27.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 10,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "semillas de linaza"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "aceite_vegetal",
+      "nombre": "Aceite vegetal",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 884,
+      "proteina_g": 0,
+      "carbohidratos_g": 0,
+      "grasa_g": 100,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 14,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "aceite",
+        "aceite de girasol",
+        "aceite de soya"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "aceite_oliva",
+      "nombre": "Aceite de oliva",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 884,
+      "proteina_g": 0,
+      "carbohidratos_g": 0,
+      "grasa_g": 100,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 14,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "oliva"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mantequilla",
+      "nombre": "Mantequilla",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 717,
+      "proteina_g": 0.9,
+      "carbohidratos_g": 0.1,
+      "grasa_g": 81.1,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharadita",
+      "porcion_g": 5,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "margarina",
+      "nombre": "Margarina",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 717,
+      "proteina_g": 0.2,
+      "carbohidratos_g": 0.7,
+      "grasa_g": 80.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharadita",
+      "porcion_g": 5,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mayonesa",
+      "nombre": "Mayonesa",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 680,
+      "proteina_g": 1,
+      "carbohidratos_g": 0.6,
+      "grasa_g": 75,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 15,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "mayo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "aceituna_negra",
+      "nombre": "Aceituna negra (de botija)",
+      "categoria": "grasas_aceites",
+      "estado": "procesado",
+      "kcal": 115,
+      "proteina_g": 0.8,
+      "carbohidratos_g": 6.3,
+      "grasa_g": 10.7,
+      "fibra_g": 3.2,
+      "alcohol_g": 0,
+      "porcion_desc": "3 unidades",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "aceitunas",
+        "aceituna de botija"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Aproximado con aceituna negra en salmuera; la de botija puede variar."
+    },
+    {
+      "id": "azucar_blanca",
+      "nombre": "Azúcar blanca",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 387,
+      "proteina_g": 0,
+      "carbohidratos_g": 100,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharadita",
+      "porcion_g": 5,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "azúcar"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "azucar_rubia",
+      "nombre": "Azúcar rubia",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 380,
+      "proteina_g": 0.1,
+      "carbohidratos_g": 98.1,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharadita",
+      "porcion_g": 5,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "azúcar morena"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "miel_abeja",
+      "nombre": "Miel de abeja",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 304,
+      "proteina_g": 0.3,
+      "carbohidratos_g": 82.4,
+      "grasa_g": 0,
+      "fibra_g": 0.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 21,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "miel"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mermelada",
+      "nombre": "Mermelada de fresa",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 278,
+      "proteina_g": 0.4,
+      "carbohidratos_g": 68.9,
+      "grasa_g": 0.1,
+      "fibra_g": 1.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "mermelada"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "manjar_blanco",
+      "nombre": "Manjar blanco",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 315,
+      "proteina_g": 6.8,
+      "carbohidratos_g": 55.4,
+      "grasa_g": 7.4,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 20,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "dulce de leche",
+        "arequipe"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "leche_condensada",
+      "nombre": "Leche condensada",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 321,
+      "proteina_g": 7.9,
+      "carbohidratos_g": 54.4,
+      "grasa_g": 8.7,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 20,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "chocolate_leche",
+      "nombre": "Chocolate de leche",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 535,
+      "proteina_g": 7.7,
+      "carbohidratos_g": 59.4,
+      "grasa_g": 29.7,
+      "fibra_g": 3.4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 barra pequeña",
+      "porcion_g": 30,
+      "proteina_animal_pct": 50,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "chocolate",
+        "chocolate con maní"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "chocolate_bitter",
+      "nombre": "Chocolate bitter 70 %",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 598,
+      "proteina_g": 7.8,
+      "carbohidratos_g": 45.9,
+      "grasa_g": 42.6,
+      "fibra_g": 10.9,
+      "alcohol_g": 0,
+      "porcion_desc": "2 cuadraditos",
+      "porcion_g": 20,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "chocolate oscuro",
+        "chocolate amargo"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "alfajor",
+      "nombre": "Alfajor de manjar blanco",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 430,
+      "proteina_g": 5.5,
+      "carbohidratos_g": 60,
+      "grasa_g": 19,
+      "fibra_g": 1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 unidad",
+      "porcion_g": 40,
+      "proteina_animal_pct": 30,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "alfajores"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "keke",
+      "nombre": "Keke casero",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 380,
+      "proteina_g": 5.5,
+      "carbohidratos_g": 52,
+      "grasa_g": 17,
+      "fibra_g": 1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 tajada",
+      "porcion_g": 60,
+      "proteina_animal_pct": 45,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "queque",
+        "bizcocho",
+        "keke de vainilla"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "picarones",
+      "nombre": "Picarones con miel",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 317,
+      "proteina_g": 3.4,
+      "carbohidratos_g": 51,
+      "grasa_g": 11.3,
+      "fibra_g": 0.9,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (4 unid. con miel)",
+      "porcion_g": 180,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "picarón"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "mazamorra_morada",
+      "nombre": "Mazamorra morada",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 110,
+      "proteina_g": 0.3,
+      "carbohidratos_g": 27,
+      "grasa_g": 0.1,
+      "fibra_g": 0.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 200,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "mazamorra"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "arroz_con_leche",
+      "nombre": "Arroz con leche",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 160,
+      "proteina_g": 3.8,
+      "carbohidratos_g": 28,
+      "grasa_g": 3.8,
+      "fibra_g": 0.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 200,
+      "proteina_animal_pct": 70,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "gelatina",
+      "nombre": "Gelatina preparada (con azúcar)",
+      "categoria": "dulces_postres",
+      "estado": "preparado",
+      "kcal": 62,
+      "proteina_g": 1.2,
+      "carbohidratos_g": 14.2,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción",
+      "porcion_g": 150,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "jello"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "helado_crema",
+      "nombre": "Helado de crema (vainilla)",
+      "categoria": "dulces_postres",
+      "estado": "procesado",
+      "kcal": 207,
+      "proteina_g": 3.5,
+      "carbohidratos_g": 23.6,
+      "grasa_g": 11,
+      "fibra_g": 0.7,
+      "alcohol_g": 0,
+      "porcion_desc": "1 bola",
+      "porcion_g": 65,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "helado"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "galleta_soda",
+      "nombre": "Galletas de soda",
+      "categoria": "snacks",
+      "estado": "procesado",
+      "kcal": 430,
+      "proteina_g": 9.5,
+      "carbohidratos_g": 70,
+      "grasa_g": 12.5,
+      "fibra_g": 2.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 paquete individual",
+      "porcion_g": 34,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "galleta de soda",
+        "galletas saladas",
+        "crackers"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "galleta_rellena",
+      "nombre": "Galletas dulces rellenas",
+      "categoria": "snacks",
+      "estado": "procesado",
+      "kcal": 480,
+      "proteina_g": 5,
+      "carbohidratos_g": 70,
+      "grasa_g": 20,
+      "fibra_g": 1.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 paquete",
+      "porcion_g": 40,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "galletas",
+        "galleta de chocolate"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "chifles",
+      "nombre": "Chifles (plátano frito)",
+      "categoria": "snacks",
+      "estado": "frito",
+      "kcal": 530,
+      "proteina_g": 2.3,
+      "carbohidratos_g": 63.8,
+      "grasa_g": 29.6,
+      "fibra_g": 3.5,
+      "alcohol_g": 0,
+      "porcion_desc": "1 bolsita",
+      "porcion_g": 35,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "chifle"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "agua",
+      "nombre": "Agua",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 0,
+      "proteina_g": 0,
+      "carbohidratos_g": 0,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "cafe_pasado",
+      "nombre": "Café pasado (sin azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 1,
+      "proteina_g": 0.1,
+      "carbohidratos_g": 0,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 240,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "café",
+        "café negro",
+        "tinto"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "te_infusion",
+      "nombre": "Té o infusión (sin azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 1,
+      "proteina_g": 0,
+      "carbohidratos_g": 0.2,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 taza",
+      "porcion_g": 240,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "té",
+        "manzanilla",
+        "anís",
+        "mate"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "chicha_morada",
+      "nombre": "Chicha morada (con azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 55,
+      "proteina_g": 0.1,
+      "carbohidratos_g": 13.6,
+      "grasa_g": 0,
+      "fibra_g": 0.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "chicha",
+        "refresco de maíz morado"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "emoliente",
+      "nombre": "Emoliente (con azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 45,
+      "proteina_g": 0.2,
+      "carbohidratos_g": 11,
+      "grasa_g": 0.1,
+      "fibra_g": 0.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "gaseosa_regular",
+      "nombre": "Gaseosa regular (azucarada)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 42,
+      "proteina_g": 0,
+      "carbohidratos_g": 10.6,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "gaseosa",
+        "soda",
+        "cola"
+      ],
+      "origen_dato": "referencia",
+      "notas": "Varias marcas redujeron su azúcar; revisa la etiqueta."
+    },
+    {
+      "id": "gaseosa_sin_azucar",
+      "nombre": "Gaseosa sin azúcar",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 1,
+      "proteina_g": 0,
+      "carbohidratos_g": 0.1,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "gaseosa zero",
+        "gaseosa light"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "jugo_naranja",
+      "nombre": "Jugo de naranja natural",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 45,
+      "proteina_g": 0.7,
+      "carbohidratos_g": 10.4,
+      "grasa_g": 0.2,
+      "fibra_g": 0.2,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 240,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "jugo de naranja"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "jugo_jugueria",
+      "nombre": "Jugo de fruta de juguería (con azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 60,
+      "proteina_g": 0.5,
+      "carbohidratos_g": 14.5,
+      "grasa_g": 0.1,
+      "fibra_g": 0.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso grande",
+      "porcion_g": 400,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "jugo surtido",
+        "jugo de papaya",
+        "jugo de fresa"
+      ],
+      "origen_dato": "estimado",
+      "notas": null
+    },
+    {
+      "id": "cerveza",
+      "nombre": "Cerveza rubia",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 43,
+      "proteina_g": 0.5,
+      "carbohidratos_g": 3.6,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 3.9,
+      "porcion_desc": "1 lata (355 ml)",
+      "porcion_g": 355,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "chela"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "pisco",
+      "nombre": "Pisco",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 240,
+      "proteina_g": 0,
+      "carbohidratos_g": 0,
+      "grasa_g": 0,
+      "fibra_g": 0,
+      "alcohol_g": 34.3,
+      "porcion_desc": "1 shot (30 ml)",
+      "porcion_g": 30,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "avena_con_leche",
+      "nombre": "Avena con leche (bebida casera, con azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 100.9,
+      "proteina_g": 3.22,
+      "carbohidratos_g": 16.52,
+      "grasa_g": 2.6,
+      "fibra_g": 1.21,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 51,
+      "grupo_proteina": "mixta",
+      "alto_en_proteina": false,
+      "alias": [
+        "avena",
+        "avena preparada"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "quinua_con_manzana",
+      "nombre": "Quinua con manzana (bebida, con azúcar)",
+      "categoria": "bebidas",
+      "estado": "bebida",
+      "kcal": 65.1,
+      "proteina_g": 1.2,
+      "carbohidratos_g": 14.45,
+      "grasa_g": 0.54,
+      "fibra_g": 1.14,
+      "alcohol_g": 0,
+      "porcion_desc": "1 vaso",
+      "porcion_g": 250,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "quinua de desayuno",
+        "quinua con manzana"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "limon_jugo",
+      "nombre": "Limón (jugo)",
+      "categoria": "condimentos_salsas",
+      "estado": "fresco",
+      "kcal": 25,
+      "proteina_g": 0.4,
+      "carbohidratos_g": 8.4,
+      "grasa_g": 0.1,
+      "fibra_g": 0.4,
+      "alcohol_g": 0,
+      "porcion_desc": "jugo de 1 limón",
+      "porcion_g": 12,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": null,
+      "alto_en_proteina": false,
+      "alias": [
+        "limón",
+        "limón sutil",
+        "zumo de limón"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "sillao",
+      "nombre": "Sillao (salsa de soya)",
+      "categoria": "condimentos_salsas",
+      "estado": "procesado",
+      "kcal": 53,
+      "proteina_g": 8.1,
+      "carbohidratos_g": 4.9,
+      "grasa_g": 0.6,
+      "fibra_g": 0.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 16,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "salsa de soya",
+        "salsa de soja",
+        "soya"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "ajo",
+      "nombre": "Ajo",
+      "categoria": "condimentos_salsas",
+      "estado": "fresco",
+      "kcal": 149,
+      "proteina_g": 6.4,
+      "carbohidratos_g": 33.1,
+      "grasa_g": 0.5,
+      "fibra_g": 2.1,
+      "alcohol_g": 0,
+      "porcion_desc": "1 diente",
+      "porcion_g": 5,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "culantro",
+      "nombre": "Culantro",
+      "categoria": "condimentos_salsas",
+      "estado": "fresco",
+      "kcal": 23,
+      "proteina_g": 2.1,
+      "carbohidratos_g": 3.7,
+      "grasa_g": 0.5,
+      "fibra_g": 2.8,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 10,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "cilantro"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "albahaca",
+      "nombre": "Albahaca",
+      "categoria": "condimentos_salsas",
+      "estado": "fresco",
+      "kcal": 23,
+      "proteina_g": 3.2,
+      "carbohidratos_g": 2.7,
+      "grasa_g": 0.6,
+      "fibra_g": 1.6,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 10,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "ketchup",
+      "nombre": "Ketchup",
+      "categoria": "condimentos_salsas",
+      "estado": "procesado",
+      "kcal": 101,
+      "proteina_g": 1,
+      "carbohidratos_g": 27.4,
+      "grasa_g": 0.1,
+      "fibra_g": 0.3,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharada",
+      "porcion_g": 17,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "kétchup",
+        "salsa de tomate"
+      ],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "mostaza",
+      "nombre": "Mostaza",
+      "categoria": "condimentos_salsas",
+      "estado": "procesado",
+      "kcal": 60,
+      "proteina_g": 3.7,
+      "carbohidratos_g": 5.8,
+      "grasa_g": 3.3,
+      "fibra_g": 4,
+      "alcohol_g": 0,
+      "porcion_desc": "1 cucharadita",
+      "porcion_g": 5,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [],
+      "origen_dato": "referencia",
+      "notas": null
+    },
+    {
+      "id": "salsa_criolla",
+      "nombre": "Salsa criolla",
+      "categoria": "condimentos_salsas",
+      "estado": "preparado",
+      "kcal": 56,
+      "proteina_g": 1.05,
+      "carbohidratos_g": 8.8,
+      "grasa_g": 2.33,
+      "fibra_g": 1.48,
+      "alcohol_g": 0,
+      "porcion_desc": "1 porción (acompañamiento)",
+      "porcion_g": 40,
+      "proteina_animal_pct": 0,
+      "grupo_proteina": "vegetal",
+      "alto_en_proteina": false,
+      "alias": [
+        "sarsa criolla",
+        "cebolla con limón"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "salsa_huancaina",
+      "nombre": "Salsa huancaína",
+      "categoria": "condimentos_salsas",
+      "estado": "preparado",
+      "kcal": 293.2,
+      "proteina_g": 9.14,
+      "carbohidratos_g": 9.24,
+      "grasa_g": 24.81,
+      "fibra_g": 0.35,
+      "alcohol_g": 0,
+      "porcion_desc": "1/4 de taza",
+      "porcion_g": 60,
+      "proteina_animal_pct": 91,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": false,
+      "alias": [
+        "huancaína",
+        "crema huancaína"
+      ],
+      "origen_dato": "receta",
+      "notas": null
+    },
+    {
+      "id": "proteina_whey",
+      "nombre": "Proteína de suero (whey) en polvo",
+      "categoria": "suplementos",
+      "estado": "procesado",
+      "kcal": 390,
+      "proteina_g": 75,
+      "carbohidratos_g": 10,
+      "grasa_g": 5.5,
+      "fibra_g": 0,
+      "alcohol_g": 0,
+      "porcion_desc": "1 scoop",
+      "porcion_g": 30,
+      "proteina_animal_pct": 100,
+      "grupo_proteina": "animal",
+      "alto_en_proteina": true,
+      "alias": [
+        "whey",
+        "proteína en polvo",
+        "batido de proteína",
+        "suero de leche"
+      ],
+      "origen_dato": "estimado",
+      "notas": "Valores genéricos: usa la etiqueta de tu marca y créala como alimento personalizado."
+    }
+  ],
+  "recetas": [
+    {
+      "id": "arroz_graneado",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_crudo",
+          "gramos": 400
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 42
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "agua",
+          "gramos": 650
+        }
+      ]
+    },
+    {
+      "id": "salsa_criolla",
+      "componentes": [
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "limon_jugo",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "salsa_huancaina",
+      "componentes": [
+        {
+          "alimento_id": "queso_fresco",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "leche_evaporada_entera",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "galleta_soda",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 40
+        }
+      ]
+    },
+    {
+      "id": "avena_con_leche",
+      "componentes": [
+        {
+          "alimento_id": "avena_hojuelas",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "leche_evaporada_entera",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "azucar_blanca",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "agua",
+          "gramos": 145
+        }
+      ]
+    },
+    {
+      "id": "quinua_con_manzana",
+      "componentes": [
+        {
+          "alimento_id": "quinua_cruda",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "manzana",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "azucar_blanca",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "agua",
+          "gramos": 155
+        }
+      ]
+    },
+    {
+      "id": "ceviche_pescado",
+      "componentes": [
+        {
+          "alimento_id": "pescado_blanco_crudo",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "limon_jugo",
+          "gramos": 35
+        },
+        {
+          "alimento_id": "rocoto",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "causa_pollo",
+      "componentes": [
+        {
+          "alimento_id": "papa_amarilla_sancochada",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "limon_jugo",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "mayonesa",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "palta",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 7
+        }
+      ]
+    },
+    {
+      "id": "papa_huancaina",
+      "componentes": [
+        {
+          "alimento_id": "papa_blanca_sancochada",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "salsa_huancaina",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 7
+        },
+        {
+          "alimento_id": "lechuga",
+          "gramos": 15
+        }
+      ]
+    },
+    {
+      "id": "ceviche_completo",
+      "componentes": [
+        {
+          "alimento_id": "pescado_blanco_crudo",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "limon_jugo",
+          "gramos": 35
+        },
+        {
+          "alimento_id": "rocoto",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "camote_sancochado",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "choclo_sancochado",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "cancha",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "lechuga",
+          "gramos": 20
+        }
+      ]
+    },
+    {
+      "id": "lomo_saltado",
+      "componentes": [
+        {
+          "alimento_id": "res_bistec",
+          "gramos": 120
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 70
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 70
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "sillao",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "papas_fritas",
+          "gramos": 120
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        }
+      ]
+    },
+    {
+      "id": "aji_gallina",
+      "componentes": [
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "leche_evaporada_entera",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "pan_molde_blanco",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "pecanas",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "queso_parmesano",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "papa_amarilla_sancochada",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 7
+        }
+      ]
+    },
+    {
+      "id": "arroz_con_pollo",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 250
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "arvejas_verdes_cocidas",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "pimiento",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 130
+        },
+        {
+          "alimento_id": "salsa_criolla",
+          "gramos": 40
+        }
+      ]
+    },
+    {
+      "id": "seco_res_frejoles",
+      "componentes": [
+        {
+          "alimento_id": "res_guiso",
+          "gramos": 130
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 17
+        },
+        {
+          "alimento_id": "arvejas_verdes_cocidas",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "frejol_canario_cocido",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "salsa_criolla",
+          "gramos": 30
+        }
+      ]
+    },
+    {
+      "id": "tallarines_verdes_bistec",
+      "componentes": [
+        {
+          "alimento_id": "fideos_cocidos",
+          "gramos": 250
+        },
+        {
+          "alimento_id": "espinaca",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "albahaca",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "queso_fresco",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "leche_evaporada_entera",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "res_bistec",
+          "gramos": 110
+        }
+      ]
+    },
+    {
+      "id": "tallarin_saltado_pollo",
+      "componentes": [
+        {
+          "alimento_id": "fideos_cocidos",
+          "gramos": 220
+        },
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "sillao",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "arroz_chaufa_pollo",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 280
+        },
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 90
+        },
+        {
+          "alimento_id": "huevo_entero",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "cebolla_china",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "sillao",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "pollo_brasa_cuarto",
+      "componentes": [
+        {
+          "alimento_id": "pollo_brasa",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "papas_fritas",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "lechuga",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "pepino",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "limon_jugo",
+          "gramos": 5
+        }
+      ]
+    },
+    {
+      "id": "estofado_pollo",
+      "componentes": [
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 130
+        },
+        {
+          "alimento_id": "papa_blanca_sancochada",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "arvejas_verdes_cocidas",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        }
+      ]
+    },
+    {
+      "id": "olluquito_carne",
+      "componentes": [
+        {
+          "alimento_id": "olluco_cocido",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "res_guiso",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        }
+      ]
+    },
+    {
+      "id": "tacu_tacu",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "frejol_canario_cocido",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        }
+      ]
+    },
+    {
+      "id": "juane_gallina",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 90
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 7
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "sudado_pescado",
+      "componentes": [
+        {
+          "alimento_id": "jurel_cocido",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "agua",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        }
+      ]
+    },
+    {
+      "id": "pescado_frito_arroz",
+      "componentes": [
+        {
+          "alimento_id": "pescado_frito",
+          "gramos": 130
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "salsa_criolla",
+          "gramos": 50
+        }
+      ]
+    },
+    {
+      "id": "arroz_mariscos",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 250
+        },
+        {
+          "alimento_id": "pota_cocida",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "langostinos_cocidos",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "choros_cocidos",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "pimiento",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "arvejas_verdes_cocidas",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "queso_parmesano",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 3
+        }
+      ]
+    },
+    {
+      "id": "arroz_cubana",
+      "componentes": [
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "huevo_frito",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "platano_maduro_frito",
+          "gramos": 80
+        }
+      ]
+    },
+    {
+      "id": "bistec_pobre",
+      "componentes": [
+        {
+          "alimento_id": "res_bistec",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "huevo_frito",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "platano_maduro_frito",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "papas_fritas",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        }
+      ]
+    },
+    {
+      "id": "lentejas_arroz",
+      "componentes": [
+        {
+          "alimento_id": "lentejas_cocidas",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "salsa_criolla",
+          "gramos": 30
+        }
+      ]
+    },
+    {
+      "id": "arroz_tapado",
+      "componentes": [
+        {
+          "alimento_id": "arroz_graneado",
+          "gramos": 220
+        },
+        {
+          "alimento_id": "res_molida",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 25
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "pasas",
+          "gramos": 5
+        }
+      ]
+    },
+    {
+      "id": "pollo_broaster_papas",
+      "componentes": [
+        {
+          "alimento_id": "pollo_broaster",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "papas_fritas",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "lechuga",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "tomate",
+          "gramos": 20
+        }
+      ]
+    },
+    {
+      "id": "caldo_gallina",
+      "componentes": [
+        {
+          "alimento_id": "agua",
+          "gramos": 350
+        },
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 120
+        },
+        {
+          "alimento_id": "fideos_cocidos",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "papa_amarilla_sancochada",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "cebolla_china",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 5
+        }
+      ]
+    },
+    {
+      "id": "sopa_pollo",
+      "componentes": [
+        {
+          "alimento_id": "agua",
+          "gramos": 250
+        },
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "fideos_cocidos",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "papa_blanca_sancochada",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "zapallo_macre_cocido",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 10
+        }
+      ]
+    },
+    {
+      "id": "aguadito_pollo",
+      "componentes": [
+        {
+          "alimento_id": "arroz_blanco_cocido",
+          "gramos": 120
+        },
+        {
+          "alimento_id": "agua",
+          "gramos": 280
+        },
+        {
+          "alimento_id": "culantro",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 100
+        },
+        {
+          "alimento_id": "arvejas_verdes_cocidas",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "zanahoria",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "choclo_sancochado",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "papa_amarilla_sancochada",
+          "gramos": 60
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 8
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "pimiento",
+          "gramos": 10
+        }
+      ]
+    },
+    {
+      "id": "anticuchos_plato",
+      "componentes": [
+        {
+          "alimento_id": "res_corazon_anticucho",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "papa_blanca_sancochada",
+          "gramos": 120
+        },
+        {
+          "alimento_id": "choclo_sancochado",
+          "gramos": 80
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 5
+        }
+      ]
+    },
+    {
+      "id": "papa_rellena",
+      "componentes": [
+        {
+          "alimento_id": "papa_blanca_sancochada",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "res_molida",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "cebolla_roja",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "pasas",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 12
+        }
+      ]
+    },
+    {
+      "id": "tamal_criollo",
+      "componentes": [
+        {
+          "alimento_id": "mote",
+          "gramos": 150
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 20
+        },
+        {
+          "alimento_id": "aji_amarillo",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "pollo_pierna_piel",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "huevo_sancochado",
+          "gramos": 10
+        },
+        {
+          "alimento_id": "aceituna_negra",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "mani_tostado",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "ajo",
+          "gramos": 2
+        }
+      ]
+    },
+    {
+      "id": "salchipapa",
+      "componentes": [
+        {
+          "alimento_id": "papas_fritas",
+          "gramos": 200
+        },
+        {
+          "alimento_id": "hot_dog",
+          "gramos": 90
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 5
+        },
+        {
+          "alimento_id": "ketchup",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "mayonesa",
+          "gramos": 15
+        },
+        {
+          "alimento_id": "mostaza",
+          "gramos": 5
+        }
+      ]
+    },
+    {
+      "id": "pan_chicharron",
+      "componentes": [
+        {
+          "alimento_id": "pan_frances",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "cerdo_chicharron",
+          "gramos": 70
+        },
+        {
+          "alimento_id": "camote_sancochado",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "aceite_vegetal",
+          "gramos": 3
+        },
+        {
+          "alimento_id": "salsa_criolla",
+          "gramos": 30
+        }
+      ]
+    },
+    {
+      "id": "pan_pollo",
+      "componentes": [
+        {
+          "alimento_id": "pan_frances",
+          "gramos": 40
+        },
+        {
+          "alimento_id": "pollo_pechuga_cocida",
+          "gramos": 50
+        },
+        {
+          "alimento_id": "mayonesa",
+          "gramos": 12
+        },
+        {
+          "alimento_id": "lechuga",
+          "gramos": 10
+        }
+      ]
+    },
+    {
+      "id": "pan_palta",
+      "componentes": [
+        {
+          "alimento_id": "pan_frances",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "palta",
+          "gramos": 40
+        }
+      ]
+    },
+    {
+      "id": "pan_huevo",
+      "componentes": [
+        {
+          "alimento_id": "pan_frances",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "huevo_frito",
+          "gramos": 50
+        }
+      ]
+    },
+    {
+      "id": "pan_queso",
+      "componentes": [
+        {
+          "alimento_id": "pan_frances",
+          "gramos": 30
+        },
+        {
+          "alimento_id": "queso_fresco",
+          "gramos": 30
+        }
+      ]
+    },
+    {
+      "id": "choclo_queso",
+      "componentes": [
+        {
+          "alimento_id": "choclo_sancochado",
+          "gramos": 180
+        },
+        {
+          "alimento_id": "queso_fresco",
+          "gramos": 60
+        }
+      ]
+    }
+  ]
+}

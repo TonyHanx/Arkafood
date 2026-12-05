@@ -1,0 +1,720 @@
+# ArkaFood: especificación funcional y técnica
+
+Versión 0.1. Este documento es la fuente de verdad del producto. Si algo cambia, se actualiza aquí primero y se registra en `docs/PROGRESO.md`.
+
+---
+
+## 1. Visión
+
+ArkaFood es una web app para registrar lo que comes en el día a día peruano y ver, en segundos, tres cosas: cuántas calorías te quedan, cómo vas con tus macros y de dónde viene tu proteína.
+
+Lo que la hace distinta:
+
+- Base de alimentos y platos peruanos (menú, comida al paso, desayunos, bebidas) con una búsqueda que entiende cómo escribimos: sin tildes, con errores leves y con sinónimos ("cebiche", "chela", "aguacate").
+- Tiempos de comida peruanos: desayuno, media mañana, almuerzo, lonche y cena.
+- Foco en proteína para quienes entrenan: proteína animal vs vegetal, alimentos que más aportan y reparto por comida.
+
+Plataforma: web responsive mobile-first, luego PWA instalable (fase 6) y, a futuro, una app Flutter que consuma la misma API. Por eso la API es independiente del frontend desde el día 1.
+
+## 2. Alcance
+
+**MVP (fases 0–4):** cuentas, onboarding con metas, base de alimentos con búsqueda, diario por tiempos de comida, resumen diario con desglose de proteína, registro de peso y gráficos de progreso.
+
+**Post-MVP (fases 5–6):** alimentos personalizados, favoritos y recientes, copiar comidas, comidas guardadas, porciones adicionales, PWA, tema manual, exportar datos, eliminar cuenta y despliegue.
+
+**Fuera de alcance por ahora:** app nativa, escáner de código de barras, registro por foto, micronutrientes, integración con relojes, funciones sociales y cualquier recomendación médica o plan de dieta.
+
+## 3. Historias de usuario
+
+| ID | Como usuario quiero... | Fase |
+|---|---|---|
+| HU-01 | crear una cuenta con correo y contraseña, iniciar y cerrar sesión | 2 |
+| HU-02 | ingresar mis datos y recibir metas de kcal y macros que pueda ajustar | 2 |
+| HU-03 | buscar alimentos y platos peruanos escribiendo como hablo | 1 |
+| HU-04 | ver el detalle de un alimento: porción típica, macros y, si es un plato, qué incluye | 1 |
+| HU-05 | registrar un alimento en un tiempo de comida, por porciones o por gramos | 3 |
+| HU-06 | editar la cantidad, mover a otro tiempo de comida o eliminar un registro | 3 |
+| HU-07 | ver cuántas kcal me quedan y cómo voy con proteína, carbohidratos, grasa y fibra | 3 |
+| HU-08 | moverme a días anteriores y siguientes | 3 |
+| HU-09 | ver de dónde viene mi proteína: animal vs vegetal, qué alimentos aportaron más y cuánto comí en cada comida | 4 |
+| HU-10 | registrar mi peso y ver su tendencia | 4 |
+| HU-11 | ver promedios y cumplimiento de metas en 7 y 30 días | 4 |
+| HU-12 | crear alimentos propios (por ejemplo, la whey de mi marca) | 5 |
+| HU-13 | tener a mano recientes y favoritos, copiar una comida de otro día y guardar comidas frecuentes | 5 |
+| HU-14 | instalar la app en mi celular y elegir tema claro u oscuro | 6 |
+| HU-15 | exportar mis datos y eliminar mi cuenta | 6 |
+
+---
+
+## 4. Reglas de negocio y cálculos
+
+Toda la lógica de esta sección vive en funciones puras del backend (`app/services/nutrition.py`) con tests que usan los ejemplos de 4.3. El frontend solo previsualiza.
+
+### 4.1 Unidades y redondeo
+
+- Los alimentos guardan nutrientes por 100 g. Los registros guardan cantidad en gramos (mayor que 0 y hasta 5000). En bebidas, 1 ml ≈ 1 g.
+- Se guardan valores sin redondear (`NUMERIC`). Se redondea solo al mostrar: kcal enteras, macros con 1 decimal, porcentajes enteros.
+- Metas: kcal redondeadas a la decena y macros a gramos enteros.
+- Todo redondeo usa **medio hacia arriba** (`Decimal` con `ROUND_HALF_UP`), no el redondeo bancario de `round()` de Python.
+
+### 4.2 Nutrientes de un registro (snapshot)
+
+```
+factor            = cantidad_g / 100
+nutriente         = nutriente_por_100g × factor        (kcal, proteína, carbohidratos, grasa, fibra, alcohol)
+proteina_animal_g = proteina × proteina_animal_pct / 100
+```
+
+- Si el usuario registra por porciones: `cantidad_g = porciones × porcion_g` del alimento. Se guardan también `servings` y `serving_label` para mostrarlo tal cual ("Pan francés × 2").
+- El snapshot no cambia si luego se edita el alimento. Si el usuario edita la cantidad del registro, el snapshot se reescala: `nuevo = snapshot × cantidad_nueva / cantidad_anterior`.
+- Ejemplo: 2 panes franceses = 60 g → 293 × 0.6 = 175.8 kcal (se muestra 176) y 5.9 g de proteína.
+
+### 4.3 Metas diarias
+
+**Edad:** años cumplidos a la fecha de hoy en la zona horaria del usuario.
+
+**Tasa metabólica basal (Mifflin-St Jeor):**
+
+```
+masculino: TMB = 10 × peso_kg + 6.25 × talla_cm − 5 × edad + 5
+femenino:  TMB = 10 × peso_kg + 6.25 × talla_cm − 5 × edad − 161
+```
+
+El campo se presenta como "sexo para el cálculo" y solo se usa en esta fórmula.
+
+**Gasto energético total:** `GET = TMB × factor`
+
+| Valor | Texto en la app | Factor |
+|---|---|---|
+| `sedentary` | Poco o nada de ejercicio | 1.2 |
+| `light` | Ejercicio 1 a 3 días por semana | 1.375 |
+| `moderate` | Ejercicio 3 a 5 días por semana | 1.55 |
+| `high` | Ejercicio intenso 6 o 7 días por semana | 1.725 |
+| `very_high` | Doble sesión o trabajo físico pesado | 1.9 |
+
+**Objetivo y ritmo** (1 kg ≈ 7700 kcal, o sea 1100 kcal diarias por cada kg semanal):
+
+| Objetivo | Ritmos (kg/semana) | Ajuste diario | Tope |
+|---|---|---|---|
+| `lose` | 0.25, 0.5, 0.75 | −ritmo × 1100 | déficit máximo 25 % del GET |
+| `maintain` | 0 | 0 | — |
+| `gain` | 0.25, 0.5 | +ritmo × 1100 | superávit máximo 15 % del GET |
+
+**Meta de kcal:** `redondear_a_10(GET + ajuste)`, con piso de seguridad de 1500 kcal (masculino) y 1200 kcal (femenino). Si se aplica el piso, la respuesta incluye `floor_applied: true` y la UI lo explica en una línea.
+
+**Macros:**
+
+- Proteína: g/kg de peso actual. Por defecto `lose` 2.0, `maintain` 1.6, `gain` 1.8. Editable entre 1.2 y 2.4.
+- Grasa: 25 % de las kcal por defecto (editable entre 20 y 35 %), con mínimo de 0.6 g/kg.
+- Carbohidratos: el resto, `round((kcal − 4 × proteína − 9 × grasa) / 4)`. Si sale negativo, baja la grasa a su mínimo y recalcula; si sigue negativo, carbohidratos = 0 y la respuesta incluye `warning: "targets_inconsistent"`.
+- Fibra (referencia): `round(14 × kcal / 1000)`.
+
+**Metas personalizadas:** el usuario puede fijar kcal y macros a mano (`is_custom = true`). Mientras lo sean, cambiar el perfil no las recalcula; la UI ofrece "Volver a las metas sugeridas".
+
+**Historial de metas:** cada cambio crea una fila con `effective_from` = hoy (o actualiza la de hoy si ya existe). Cada día se compara con la meta vigente en esa fecha: la última con `effective_from <= fecha`.
+
+**Casos de prueba obligatorios** (hoy = 2026-09-24):
+
+Caso A. Masculino, nacido el 2005-03-10 (21 años), 175 cm, 75 kg, `high`, `gain` 0.25, proteína 1.8 g/kg, grasa 25 %.
+
+- TMB = 1743.75; GET = 3007.97; ajuste = +275 (el tope de 451.2 no aplica).
+- kcal = 3280; proteína = 135 g; grasa = 91 g; carbohidratos = round(1921 / 4) = 480 g; fibra = 46 g; `floor_applied = false`.
+
+Caso B. Femenino, nacida el 1996-01-15 (30 años), 158 cm, 52 kg, `sedentary`, `lose` 0.5, proteína 2.0 g/kg, grasa 25 %.
+
+- TMB = 1196.5; GET = 1435.8; ajuste deseado −550, limitado por el tope a −358.95; GET + ajuste = 1076.85 → 1080.
+- Se aplica el piso: kcal = 1200 y `floor_applied = true`.
+- proteína = 104 g; grasa = 33 g (mínimo 31.2 g, se cumple); carbohidratos = round(487 / 4) = 122 g; fibra = 17 g.
+
+### 4.4 Resumen del día
+
+- Totales: suma de los snapshots del día. Restante: meta − consumido (puede ser negativo).
+- Si te pasas, el texto es neutro: "Te pasaste por 180 kcal". Nada de rojo alarmista ni mensajes de culpa.
+- Proteína por origen: `animal_g = Σ proteina_animal_g`, `plant_g = proteína total − animal_g`, porcentajes sobre la proteína total.
+- Top 5 alimentos por proteína del día (sumando registros del mismo alimento).
+- Proteína por tiempo de comida, con una referencia orientativa de 0.4 g/kg por comida principal (75 kg → 30 g). Es informativa, no una meta.
+- Fibra y alcohol se muestran solo si son mayores que 0.
+
+### 4.5 Día y zona horaria
+
+- `profiles.timezone` (IANA, por defecto `America/Lima`). "Hoy" se calcula con esa zona; el backend nunca decide el día con la fecha UTC del servidor.
+- Las fechas del diario viajan como `YYYY-MM-DD`.
+
+### 4.6 Tiempos de comida
+
+| Valor en la API | Etiqueta | Orden | Sugerido si la hora local es |
+|---|---|---|---|
+| `breakfast` | Desayuno | 1 | antes de 10:30 |
+| `mid_morning` | Media mañana | 2 | 10:30 a 12:29 |
+| `lunch` | Almuerzo | 3 | 12:30 a 15:59 |
+| `afternoon_snack` | Lonche | 4 | 16:00 a 18:59 |
+| `dinner` | Cena | 5 | desde las 19:00 |
+
+---
+
+## 5. Base de alimentos y seed
+
+Los archivos están en `data/` (ver `data/README_DATOS.md`). El seed lee `data/alimentos_peru.json`; la ruta se configura con `FOODS_DATA_PATH`.
+
+**Mapeo JSON → modelo:**
+
+| JSON (`alimentos[]`) | Columna en `foods` |
+|---|---|
+| `id` | `slug` |
+| `nombre` | `name` |
+| `categoria` | `category_id` |
+| `estado` | `state` |
+| `kcal` | `kcal` |
+| `proteina_g`, `carbohidratos_g`, `grasa_g`, `fibra_g`, `alcohol_g` | `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g` |
+| `porcion_desc`, `porcion_g` | `serving_label`, `serving_g` |
+| `proteina_animal_pct` | `animal_protein_pct` |
+| `grupo_proteina` | `protein_group` |
+| `alto_en_proteina` | `high_protein` |
+| `alias` | `aliases` |
+| `origen_dato` | `data_origin` |
+| `notas` | `notes` |
+
+`categorias[]` va a `food_categories` y `recetas[]` a `recipe_components` (resolviendo slugs a ids).
+
+**Reglas del seed** (`app/scripts/seed_foods.py`):
+
+1. Idempotente: upsert por `slug`. Correrlo dos veces deja los mismos conteos.
+2. Solo toca alimentos globales (`owner_id IS NULL`). Nunca modifica alimentos de usuarios ni registros del diario.
+3. Reemplaza los componentes de cada receta dentro de una transacción.
+4. Calcula `search_text` (ver abajo).
+5. Valida rangos (kcal de 0 a 900, macros ≥ 0) y, si algo falla, no aplica nada.
+6. Los alimentos globales que ya no estén en el JSON se marcan `is_archived = true`; no se borran porque puede haber registros que los usen.
+7. Al final imprime un resumen: insertados, actualizados, sin cambios y archivados.
+
+**Búsqueda:**
+
+- `search_text` = normalizar(nombre + alias). Normalizar: minúsculas, sin tildes ni diéresis (NFKD y quitar marcas combinantes, así la ñ queda como n), sin signos y con espacios colapsados.
+- La consulta del usuario se normaliza igual.
+- Índice GIN con `gin_trgm_ops` sobre `search_text` (extensión `pg_trgm`).
+- Coincide si `search_text` contiene la consulta o si `word_similarity(consulta, search_text)` ≥ 0.4 (operador `<%`).
+- Orden: primero los que empiezan con la consulta, luego los que tienen una palabra que empieza con ella, luego mayor `word_similarity`, luego el orden de categoría y por último el nombre.
+- Paginación con `limit` (máximo 50) y `offset`. Solo alimentos no archivados, globales o del propio usuario.
+
+**Criterios de aceptación de la búsqueda:**
+
+| Consulta | Debe aparecer entre los primeros 3 |
+|---|---|
+| `aji de gallina` | Ají de gallina con arroz y papa |
+| `chaufa` | Arroz chaufa de pollo |
+| `aguacate` | Palta |
+| `cebiche` | los dos ceviches |
+| `chela` | Cerveza rubia |
+| `lomo zaltado` | Lomo saltado con arroz y papas fritas |
+| `pan frances` | Pan francés |
+
+---
+
+## 6. Modelo de datos (PostgreSQL)
+
+Convenciones: ids `uuid`; `created_at` y `updated_at` en `timestamptz` (UTC); nutrientes en `numeric`; enumeraciones como `text` con `CHECK` (más fáciles de migrar que los `ENUM` nativos).
+
+**users**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `email` | text UNIQUE | guardado en minúsculas |
+| `password_hash` | text | argon2 |
+| `display_name` | text | |
+| `created_at`, `updated_at` | timestamptz | |
+
+**profiles** (1 a 1 con users)
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `user_id` | uuid PK, FK users ON DELETE CASCADE | |
+| `sex` | text | `male`, `female` |
+| `birth_date` | date | edad entre 14 y 100 años |
+| `height_cm` | numeric(5,1) | 100 a 250 |
+| `activity_level` | text | `sedentary`, `light`, `moderate`, `high`, `very_high` |
+| `goal` | text | `lose`, `maintain`, `gain` |
+| `goal_rate_kg_week` | numeric(3,2) | según 4.3 |
+| `protein_g_per_kg` | numeric(3,1) | 1.2 a 2.4 |
+| `fat_pct` | numeric(4,1) | 20 a 35 |
+| `timezone` | text | por defecto `America/Lima` |
+| `onboarding_completed_at` | timestamptz NULL | |
+| `updated_at` | timestamptz | |
+
+**nutrition_targets**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid FK | |
+| `effective_from` | date | UNIQUE (`user_id`, `effective_from`) |
+| `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g` | integer | |
+| `is_custom` | boolean | |
+| `floor_applied` | boolean | |
+| `created_at` | timestamptz | |
+
+**weight_logs**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid FK | |
+| `date` | date | UNIQUE (`user_id`, `date`) |
+| `weight_kg` | numeric(5,2) | 25 a 350 |
+| `created_at`, `updated_at` | timestamptz | |
+
+El peso "actual" es el último registro. El onboarding crea el primero.
+
+**food_categories**
+
+| Columna | Tipo |
+|---|---|
+| `id` | text PK (slug) |
+| `name` | text |
+| `sort_order` | integer |
+
+**foods**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `slug` | text UNIQUE NULL | solo alimentos del dataset |
+| `owner_id` | uuid NULL, FK users ON DELETE CASCADE | NULL = global |
+| `name` | text | |
+| `category_id` | text FK food_categories | |
+| `state` | text | `crudo`, `cocido`, `frito`, `preparado`, `fresco`, `procesado`, `bebida` |
+| `kcal` | numeric(6,1) | por 100 g |
+| `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g` | numeric(6,2) | por 100 g |
+| `serving_label` | text | |
+| `serving_g` | numeric(7,1) | |
+| `animal_protein_pct` | smallint | 0 a 100 |
+| `protein_group` | text NULL | `animal`, `vegetal`, `mixta` |
+| `high_protein` | boolean | |
+| `aliases` | text[] | por defecto `{}` |
+| `data_origin` | text | `referencia`, `estimado`, `receta`, `usuario` |
+| `notes` | text NULL | |
+| `search_text` | text | índice GIN trigram |
+| `is_archived` | boolean | por defecto false |
+| `created_at`, `updated_at` | timestamptz | |
+
+Índices adicionales: `category_id`, `owner_id`. Para alimentos creados por usuarios, `protein_group` y `high_protein` se derivan en el backend con las mismas reglas del dataset (ver `data/README_DATOS.md`).
+
+**recipe_components**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `recipe_id` | uuid FK foods ON DELETE CASCADE | |
+| `position` | smallint | PK (`recipe_id`, `position`) |
+| `component_id` | uuid FK foods | |
+| `grams` | numeric(7,1) | |
+
+**meal_entries**
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `id` | uuid PK | |
+| `user_id` | uuid FK ON DELETE CASCADE | índice (`user_id`, `date`) |
+| `date` | date | fecha local |
+| `meal` | text | `breakfast`, `mid_morning`, `lunch`, `afternoon_snack`, `dinner` |
+| `food_id` | uuid FK foods ON DELETE RESTRICT | |
+| `food_name` | text | snapshot del nombre |
+| `quantity_g` | numeric(7,1) | mayor que 0 y hasta 5000 |
+| `servings` | numeric(5,2) NULL | |
+| `serving_label` | text NULL | |
+| `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g`, `animal_protein_g` | numeric(8,2) | snapshot |
+| `created_at`, `updated_at` | timestamptz | |
+
+**Fase 5:** `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta), `saved_meals` (`id`, `user_id`, `name`, `created_at`), `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`) y `food_servings` (`id`, `food_id`, `label`, `grams`, `position`) para porciones adicionales como "1 cucharada" o "1 taza".
+
+---
+
+## 7. API REST
+
+Base `/api/v1`, JSON. Autenticación por cookie httpOnly `arkafood_session` (web) o header `Authorization: Bearer <token>` (Swagger en `/docs` y la futura app móvil). Una sola dependencia `get_current_user` acepta ambas.
+
+**Formato de error** (todas las respuestas de error, incluidas las de validación):
+
+```json
+{ "error": { "code": "not_found", "message": "No encontramos ese alimento.", "details": null } }
+```
+
+Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `rate_limited` (429) e `internal_error` (500). Los mensajes van en español, listos para mostrarse. Un recurso de otro usuario responde 404, para no revelar que existe.
+
+### Endpoints
+
+| Método | Ruta | Sesión | Descripción | Fase |
+|---|---|---|---|---|
+| GET | `/health` | no | Estado de la API y de la BD | 0 |
+| GET | `/foods/categories` | no → sí | Categorías ordenadas | 1 |
+| GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}` | 1 |
+| GET | `/foods/{id}` | no → sí | Detalle; incluye `components` si es receta | 1 |
+| POST | `/auth/register` | no | `{email, password, display_name}` → 201 `{user}` e inicia sesión | 2 |
+| POST | `/auth/login` | no | `{email, password}` → `{user}` y setea la cookie | 2 |
+| POST | `/auth/token` | no | Formulario OAuth2 (`username`, `password`) → `{access_token, token_type}` | 2 |
+| POST | `/auth/logout` | sí | 204 y borra la cookie | 2 |
+| GET | `/auth/me` | sí | `{user, profile, current_targets, onboarding_completed}` | 2 |
+| GET / PUT | `/profile` | sí | Leer y actualizar el perfil; si las metas no son personalizadas, crea nuevas desde hoy | 2 |
+| POST | `/targets/preview` | sí | Calcula sin guardar: `{bmr, tdee, adjustment, kcal, protein_g, carbs_g, fat_g, fiber_g, floor_applied, warning}` | 2 |
+| GET | `/targets/current` | sí | Metas vigentes hoy | 2 |
+| PUT | `/targets/current` | sí | Metas personalizadas `{kcal, protein_g, carbs_g, fat_g}` | 2 |
+| POST | `/targets/reset` | sí | Vuelve a las metas sugeridas | 2 |
+| GET | `/diary/{date}` | sí | Resumen del día (ejemplo abajo) | 3 |
+| POST | `/diary/entries` | sí | `{date, meal, food_id}` + exactamente uno de `quantity_g` o `servings` → 201 | 3 |
+| PATCH | `/diary/entries/{id}` | sí | `quantity_g` o `servings`, `meal` y `date`, todos opcionales | 3 |
+| DELETE | `/diary/entries/{id}` | sí | 204 | 3 |
+| GET | `/weights?from=&to=` | sí | Lista de pesos | 4 |
+| PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día | 4 |
+| GET | `/stats/daily?from=&to=` | sí | Por día: totales, meta vigente y proteína animal/vegetal (máximo 92 días) | 4 |
+| GET | `/stats/summary?days=7` | sí | Promedios, días registrados, % de días dentro de ±10 % de la meta de kcal y % de días que llegaron a la meta de proteína (`days` = 7 o 30) | 4 |
+| GET | `/foods/recent?limit=15` | sí | Alimentos usados recientemente | 5 |
+| POST / PATCH / DELETE | `/foods`, `/foods/{id}` | sí | Alimentos personalizados (solo propios; DELETE archiva) | 5 |
+| PUT / DELETE | `/foods/{id}/favorite` | sí | Favoritos | 5 |
+| POST | `/diary/{date}/copy` | sí | `{from_date, meal?}` copia registros | 5 |
+| CRUD | `/saved-meals`, `POST /saved-meals/{id}/log` | sí | Comidas guardadas | 5 |
+| GET | `/account/export` | sí | Exportar datos (CSV en zip) | 6 |
+| DELETE | `/account` | sí | Eliminar cuenta (pide contraseña) | 6 |
+
+"no → sí": públicos en la fase 1; desde la fase 2 requieren sesión y devuelven los alimentos globales más los del usuario.
+
+### Ejemplo: `GET /api/v1/diary/2026-09-24`
+
+Usuario del caso A que desayunó 2 panes franceses y 1 huevo frito, y almorzó un lomo saltado. Sirve como fixture de test.
+
+```json
+{
+  "date": "2026-09-24",
+  "targets": { "kcal": 3280, "protein_g": 135, "carbs_g": 480, "fat_g": 91, "fiber_g": 46 },
+  "totals": { "kcal": 1316.1, "protein_g": 59.1, "carbs_g": 144.3, "fat_g": 55.3, "fiber_g": 9.2, "alcohol_g": 0 },
+  "remaining": { "kcal": 1963.9, "protein_g": 75.9, "carbs_g": 335.7, "fat_g": 35.7 },
+  "protein": {
+    "animal_g": 41.6,
+    "plant_g": 17.5,
+    "animal_pct": 70,
+    "per_meal_reference_g": 30,
+    "by_meal": [
+      { "meal": "breakfast", "protein_g": 12.7 },
+      { "meal": "lunch", "protein_g": 46.4 }
+    ],
+    "top_foods": [
+      { "food_id": "…", "name": "Lomo saltado con arroz y papas fritas", "protein_g": 46.4 },
+      { "food_id": "…", "name": "Huevo frito", "protein_g": 6.8 },
+      { "food_id": "…", "name": "Pan francés", "protein_g": 5.9 }
+    ]
+  },
+  "meals": [
+    {
+      "meal": "breakfast",
+      "totals": { "kcal": 273.8, "protein_g": 12.7, "carbs_g": 32.0, "fat_g": 10.1 },
+      "entries": [
+        {
+          "id": "…", "food_id": "…", "food_name": "Pan francés",
+          "quantity_g": 60, "servings": 2, "serving_label": "1 unidad",
+          "kcal": 175.8, "protein_g": 5.94, "carbs_g": 31.62, "fat_g": 2.58,
+          "fiber_g": 1.38, "alcohol_g": 0, "animal_protein_g": 0
+        }
+      ]
+    }
+  ]
+}
+```
+
+(En el ejemplo se omiten el huevo frito del desayuno y los tiempos de comida vacíos, que la API sí devuelve con totales en 0 y `entries: []`.)
+
+---
+
+## 8. Frontend
+
+### 8.1 Rutas y navegación
+
+| Ruta | Pantalla | Acceso |
+|---|---|---|
+| `/login` | Iniciar sesión | pública |
+| `/registro` | Crear cuenta | pública |
+| `/bienvenida` | Onboarding de 4 pasos | con sesión y sin onboarding |
+| `/` | Hoy (diario), con `?fecha=AAAA-MM-DD` | con sesión |
+| `/agregar` | Buscar y agregar, con `?comida=almuerzo&fecha=…` | con sesión |
+| `/alimentos/:id` | Detalle del alimento | con sesión |
+| `/alimentos/nuevo` | Alimento personalizado (fase 5) | con sesión |
+| `/progreso` | Peso, gráficos y promedios | con sesión |
+| `/perfil` | Datos, metas, tema, cuenta | con sesión |
+
+En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra inferior fija con Hoy, Agregar, Progreso y Perfil. Desde 1024 px, barra lateral izquierda.
+
+### 8.2 Pantallas
+
+**Hoy**
+
+- Cabecera con la fecha y flechas para el día anterior y el siguiente; tocar la fecha abre un selector; aparece "Ir a hoy" cuando no estás en hoy.
+- Bloque principal: "Te quedan 1,964 kcal" con el número grande, y una barra de consumido sobre meta con el texto "1,316 de 3,280 kcal". Si te pasaste: "Te pasaste por 180 kcal".
+- Macros en tres filas (Proteína, Carbohidratos, Grasa) con barra y texto "59 / 135 g". La fibra va en una línea secundaria.
+- "Tu proteína de hoy" (fase 4): barra apilada animal/vegetal con porcentajes en texto, los 3 alimentos que más aportaron y la proteína de cada tiempo de comida frente a la referencia.
+- La carta del día: los 5 tiempos de comida. Cada uno muestra su título y sus kcal a la derecha, unidos por puntos guía; debajo, sus registros como filas ("Pan francés × 2 ........ 176") y la acción "Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar).
+- Tiempo de comida vacío: "Aún no registras tu almuerzo." con el botón de agregar.
+
+**Agregar**
+
+- Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes y Favoritos (fase 5).
+- Cada resultado muestra nombre, porción típica con sus kcal y proteína ("1 plato: 1,042 kcal, 46 g de proteína") y una marca de "alto en proteína" cuando aplica.
+- Tocar un resultado abre la hoja de cantidad: porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo".
+- Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." (el botón de crear aparece en la fase 5).
+
+**Detalle de alimento:** macros por porción y por 100 g, grupo de proteína, origen del dato ("Valor estimado" con una explicación de una línea), notas y, si es receta, "Qué incluye este plato" con componentes y gramos.
+
+**Onboarding** (4 pasos con progreso visible y sin perder datos al volver): 1) sexo para el cálculo, fecha de nacimiento y talla; 2) peso de hoy; 3) nivel de actividad con sus descripciones; 4) objetivo, ritmo y proteína en g/kg con su valor por defecto. Al final, un resumen de metas con una línea de explicación por número y el botón "Empezar".
+
+**Progreso** (fase 4): peso (línea de 30 o 90 días y "Registrar peso de hoy"), kcal por día frente a la meta (barras de 7 o 30 días), proteína por día frente a la meta, promedios y cumplimiento.
+
+**Perfil:** datos personales, metas (sugeridas o personalizadas), tema (fase 6), exportar y eliminar cuenta (fase 6) y cerrar sesión.
+
+### 8.3 Estados
+
+- Esqueletos de carga solo donde la espera supere 300 ms.
+- Errores con el mensaje de la API y la acción "Reintentar".
+- Actualizaciones optimistas al agregar, editar y eliminar registros, con reversión si falla.
+- Avisos breves que repiten el verbo del botón: "Agregado a almuerzo", "Registro eliminado" con "Deshacer".
+
+### 8.4 Estructura sugerida
+
+```
+apps/web/src/
+  app/          router, providers, layout
+  features/     auth/ onboarding/ diary/ foods/ progress/ profile/
+  components/   UI compartida: Button, Sheet, ProgressBar, NumberStepper, DateNavigator...
+  lib/          cliente de API (fetch con credentials) y tipos generados, formateadores Intl es-PE, fechas
+  styles/       tokens.css, base.css
+```
+
+---
+
+## 9. Sistema de diseño
+
+**Concepto: la carta del día.** En Lima el menú se escribe en una pizarra o una carta: el plato a la izquierda y el precio a la derecha. ArkaFood usa ese mismo lenguaje: tus comidas se leen como una carta, con las kcal alineadas a la derecha y unidas por puntos guía. El único elemento enfático de la pantalla es el número de kcal restantes; todo lo demás es sobrio.
+
+### 9.1 Color
+
+Tokens en `src/styles/tokens.css`, nombrados por su función:
+
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--bg` | `#F6F1F8` | `#17101B` | Fondo, un lila muy claro ("chicha clara") |
+| `--surface` | `#FFFFFF` | `#221829` | Hojas, diálogos, inputs |
+| `--ink` | `#26182D` | `#F4EEF6` | Texto principal |
+| `--ink-soft` | `#66596E` | `#B9ACC0` | Texto secundario |
+| `--line` | `#E2D8E8` | `#3A2D42` | Divisores y fondo de las barras |
+| `--brand` | `#43205A` | `#CBA8E2` | Maíz morado: número principal, botón primario, foco |
+| `--on-brand` | `#FFFFFF` | `#17101B` | Texto sobre `--brand` |
+| `--protein` | `#B8352A` | `#EC7366` | Rocoto: proteína |
+| `--carbs` | `#B97F00` | `#F2BE45` | Ají amarillo: relleno de barras de carbohidratos |
+| `--carbs-ink` | `#7E5300` | `#F2BE45` | Texto de carbohidratos |
+| `--fat` | `#4F7224` | `#9CC45F` | Palta: grasa |
+
+Contraste verificado: todos los textos llegan a 4.5:1 sobre `--bg` y `--surface`. El relleno de carbohidratos en modo claro llega a 3:1 y siempre va acompañado de su valor en texto. Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para animal y con rayado diagonal para vegetal, siempre con su porcentaje escrito. El modo oscuro sigue a `prefers-color-scheme`; desde la fase 6 también hay preferencia manual con `data-theme` en `<html>`.
+
+### 9.2 Tipografía
+
+Una sola familia: Archivo variable, autoalojada con `@fontsource-variable/archivo` importando `wdth.css` (familia `'Archivo Variable', system-ui, sans-serif`; ejes de ancho 62–125 % y peso 100–900).
+
+- Números grandes y títulos: `font-stretch: 75%` y peso 800. Condensada y firme, como la letra de una pizarra o un cartel.
+- Texto corrido: ancho normal, peso 400 o 500.
+- Todas las cifras con `font-variant-numeric: tabular-nums`, para que las kcal queden alineadas en columna.
+- Escala en px: 13, 15, 17 (base), 20, 26, 34 y 56 para el número principal en móvil (72 en escritorio). Interlineado 1.45 en texto y 1.0 en el número principal.
+- Números con `Intl.NumberFormat('es-PE')`.
+
+### 9.3 Layout
+
+- Móvil: una columna, márgenes laterales de 16 px, texto alineado a la izquierda y cifras a la derecha.
+- Escritorio (desde 1024 px): barra lateral y dos columnas; a la izquierda el resumen (fijo al hacer scroll) y a la derecha la carta del día. Ancho máximo de 1120 px y líneas de texto de menos de 80 caracteres.
+- Para agregar y editar: hoja inferior en móvil y diálogo centrado en escritorio.
+
+Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
+
+```
+┌───────────────────────────────────┐
+│ ‹    Jueves 24 de setiembre    ›  │
+│                                   │
+│ Te quedan                         │
+│ 1,964 kcal                        │  ← único elemento enfático
+│ ▰▰▰▰▰▱▱▱▱▱▱▱▱▱     1,316 de 3,280 │
+│                                   │
+│ Proteína          59 / 135 g ▰▰▱▱ │
+│ Carbohidratos    144 / 480 g ▰▱▱▱ │
+│ Grasa             55 /  91 g ▰▰▱▱ │
+│                                   │
+│ Tu proteína de hoy                │
+│ ███████████░░░░░   70 % animal    │
+│ Lomo saltado 46 g, huevo 7 g      │
+│                                   │
+│ Desayuno .................... 274 │
+│   Pan francés × 2 ........... 176 │
+│   Huevo frito ................ 98 │
+│   Agregar a desayuno              │
+│ Media mañana .................. — │
+│ Almuerzo .................. 1,042 │
+│   Lomo saltado ............ 1,042 │
+│ Lonche ........................ — │
+│ Cena .......................... — │
+├───────────────────────────────────┤
+│  Hoy    Agregar   Progreso  Perfil│
+└───────────────────────────────────┘
+```
+
+### 9.4 Componentes clave
+
+`ProgressBar` (siempre con su valor en texto), `MacroRow`, `MealSection` con filas de puntos guía, `NumberStepper`, `Sheet`/`Dialog`, `SearchInput`, `CategoryChips`, `DateNavigator`, `EmptyState` y `Toast`.
+
+### 9.5 Movimiento
+
+Solo en respuesta a acciones del usuario. Al agregar un alimento, el número de kcal restantes cuenta hasta su nuevo valor en unos 400 ms y la fila nueva aparece con un resalte breve. Con `prefers-reduced-motion`, sin animación.
+
+### 9.6 Qué evitar
+
+Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en mayúsculas sobre cada título, flechas "→" en los botones, anillos o donas como gráfico principal (la barra horizontal se lee mejor y encaja con la carta), emojis como íconos y el fondo crema genérico.
+
+### 9.7 Textos
+
+- Tuteo, oraciones cortas, mayúscula solo al inicio.
+- Botones con verbo y objeto: "Agregar a almuerzo", "Guardar cambios", "Registrar peso". El aviso posterior repite el verbo: "Agregado a almuerzo".
+- Números siempre con unidad: "46 g de proteína", "1,042 kcal".
+- Los estados vacíos invitan a actuar. Los errores dicen qué pasó y cómo seguir. Nunca culpa ni palabras como "trampa" o "malo".
+- Glosario fijo: "registro" (no "entrada"), "tiempo de comida", "porción", "meta", "alimento personalizado".
+
+---
+
+## 10. Requisitos no funcionales
+
+**Seguridad**
+
+- Contraseñas con argon2 (pwdlib), mínimo 8 caracteres. Email normalizado a minúsculas.
+- JWT HS256 firmado con `JWT_SECRET` (al menos 32 bytes aleatorios) y expiración de 7 días. Cookie `arkafood_session`: httpOnly, SameSite=Lax, Secure en producción, Path=/.
+- CORS solo para los orígenes de `CORS_ORIGINS`. En desarrollo, el proxy de Vite sirve `/api` desde el mismo origen.
+- Toda consulta de datos personales filtra por `user_id`, con tests que prueben que el usuario A no ve ni edita lo de B.
+- Límite de intentos de login (fase 6): 5 por minuto por IP y por correo.
+- Nunca registrar en logs contraseñas, tokens ni cuerpos de peticiones de auth.
+
+**Privacidad:** peso y hábitos alimentarios son datos personales. Solo su dueño los ve. Exportar y eliminar cuenta llegan en la fase 6. Sin analítica de terceros.
+
+**Rendimiento:** búsqueda en menos de 150 ms en el servidor con el dataset completo; `GET /diary/{date}` sin consultas N+1; bundle inicial de la web por debajo de 250 KB gzip (división por rutas; Recharts solo en `/progreso`).
+
+**Accesibilidad:** WCAG 2.2 AA; navegación completa con teclado; `aria-live="polite"` en el resumen cuando cambia; objetivos táctiles de al menos 44 px; errores de formulario asociados a su campo.
+
+**Idioma:** solo español del Perú; textos agrupados por feature para cambiarlos fácilmente.
+
+**Configuración** (`.env.example`):
+
+```
+DATABASE_URL=postgresql+psycopg://arkafood:arkafood@localhost:5432/arkafood
+DATABASE_URL_TEST=postgresql+psycopg://arkafood:arkafood@localhost:5432/arkafood_test
+JWT_SECRET=cambia-esto-por-un-valor-aleatorio-largo
+JWT_EXPIRES_MINUTES=10080
+CORS_ORIGINS=http://localhost:5173
+COOKIE_SECURE=false
+APP_ENV=development
+FOODS_DATA_PATH=../../data/alimentos_peru.json
+```
+
+**Observabilidad:** logs estructurados en nivel INFO con un id por petición, y `/health`.
+
+---
+
+## 11. Estructura del repositorio
+
+```
+arkafood/
+├── CLAUDE.md
+├── COMO_EMPEZAR.md
+├── docker-compose.yml
+├── .env.example
+├── .claude/skills/fase/SKILL.md
+├── data/                      dataset + script de recálculo
+├── docs/
+│   ├── ESPECIFICACION.md
+│   ├── FICHA_TECNICA.md
+│   ├── PROGRESO.md
+│   └── PROMPTS_CLAUDE_CODE.md
+└── apps/
+    ├── api/
+    │   ├── pyproject.toml, uv.lock, alembic.ini
+    │   ├── alembic/versions/
+    │   ├── app/
+    │   │   ├── main.py, config.py, db.py, deps.py, errors.py
+    │   │   ├── models/        SQLAlchemy
+    │   │   ├── schemas/       Pydantic
+    │   │   ├── routers/       auth, profile, targets, foods, diary, weights, stats
+    │   │   ├── services/      nutrition.py, search.py, diary.py, auth.py
+    │   │   └── scripts/seed_foods.py
+    │   └── tests/
+    └── web/
+        ├── package.json, vite.config.ts, index.html
+        └── src/               ver 8.4
+```
+
+## 12. Pruebas
+
+**Backend** (pytest contra una base `arkafood_test` en el mismo contenedor; cada test corre en una transacción que se revierte):
+
+- Unitarias: `nutrition` (casos A y B, piso, topes, carbohidratos negativos, redondeo medio hacia arriba), snapshot y reescalado de registros, normalización de búsqueda.
+- API: registro, login, logout y `/auth/me`; rutas protegidas sin sesión dan 401; aislamiento entre usuarios da 404; CRUD del diario y el resumen del ejemplo de la sección 7; criterios de búsqueda de la sección 5; seed idempotente.
+- Cobertura objetivo: 80 % o más en `app/services`.
+
+**Frontend** (Vitest + Testing Library): formateadores `es-PE`, vista previa de porciones, `MealSection` (subtotales y estado vacío) y el flujo de agregar con la API simulada.
+
+**E2E** (fase 6, Playwright): registrarse, completar el onboarding, agregar 2 panes franceses al desayuno y ver 176 kcal consumidas.
+
+---
+
+## 13. Roadmap por fases
+
+Cada fase termina con lint, typecheck y tests en verde, los criterios verificados a mano, `docs/PROGRESO.md` actualizado y un commit.
+
+### Fase 0: Esqueleto
+
+**Alcance:** `docker-compose.yml` con PostgreSQL 16 (volumen, healthcheck y creación de la base `arkafood_test`); `apps/api` con FastAPI, configuración por entorno, conexión a la BD, Alembic inicializado y `GET /api/v1/health`; `apps/web` con Vite, React, TypeScript, Tailwind v4, tokens de la sección 9, fuente Archivo, router con rutas vacías, layout responsive (barra inferior y lateral) y proxy de `/api`; ESLint, Prettier, ruff, pytest y Vitest con un test cada uno; `.env.example`; README con comandos.
+
+**Criterios:** `/api/v1/health` responde `{"status": "ok", "database": "ok"}`; la web muestra la navegación bien a 360 px y a 1280 px y cambia a oscuro según el sistema; los tests pasan.
+
+### Fase 1: Base de alimentos
+
+**Alcance:** modelos y migración de `food_categories`, `foods` (con `pg_trgm` e índice) y `recipe_components`; seed idempotente; `GET /foods/categories`, `GET /foods` y `GET /foods/{id}`; pantallas Agregar (búsqueda y chips de categorías) y Detalle, todavía sin registrar.
+
+**Criterios:** el seed carga 222 alimentos y correrlo dos veces no duplica nada; se cumplen los criterios de búsqueda de la sección 5; el detalle de "Lomo saltado con arroz y papas fritas" muestra su porción (598 g, unas 1,042 kcal y 46 g de proteína) y sus 9 componentes.
+
+### Fase 2: Cuentas y metas
+
+**Alcance:** `users`, `profiles` y `nutrition_targets`; auth por cookie más `/auth/token`; `app/services/nutrition.py` con sus tests; endpoints de perfil y metas; pantallas de registro, login, onboarding y perfil; rutas protegidas; los endpoints de alimentos pasan a requerir sesión.
+
+**Criterios:** los casos A y B dan exactamente lo indicado; sin sesión, las rutas privadas redirigen a `/login`; tras registrarte entras al onboarding y al terminarlo llegas a Hoy con tus metas visibles.
+
+### Fase 3: Diario
+
+**Alcance:** `meal_entries` con snapshot; endpoints del diario; pantalla Hoy completa (resumen, macros, carta del día y navegación por fechas); agregar desde la búsqueda por porciones o gramos; editar, mover y eliminar registros; tiempo de comida sugerido por la hora; actualizaciones optimistas.
+
+**Criterios:** 2 panes franceses en el desayuno suman 176 kcal y pasar a 3 muestra 264 kcal; mover un registro de tiempo de comida actualiza ambos subtotales; un usuario no puede ver ni editar registros de otro; el día cambia a la medianoche de Lima, no a la de UTC.
+
+### Fase 4: Proteína y progreso
+
+**Alcance:** bloque "Tu proteína de hoy" (animal y vegetal, top de alimentos y reparto por tiempo de comida con la referencia de 0.4 g/kg); `weight_logs`; `/stats/daily` y `/stats/summary`; pantalla Progreso con gráficos de Recharts cargados de forma diferida.
+
+**Criterios:** con el día del ejemplo de la sección 7, la proteína total es 59.1 g y 70 % animal; los promedios de 7 y 30 días coinciden con datos sembrados en un test; los gráficos se leen bien a 360 px.
+
+### Fase 5: Productividad
+
+**Alcance:** alimentos personalizados (crear, editar y archivar, derivando `protein_group` y `high_protein` con las reglas del dataset); favoritos; recientes; copiar una comida o un día; comidas guardadas; porciones adicionales por alimento.
+
+**Criterios:** crear "Mi whey" con los datos de su etiqueta y registrarla en 3 toques desde Recientes; copiar el desayuno de ayer en un toque.
+
+### Fase 6: Pulido y despliegue
+
+**Alcance:** PWA instalable (manifest, íconos y service worker que guarda el shell; sin escritura offline), tema manual, auditoría de accesibilidad (Lighthouse de 90 o más en accesibilidad y buenas prácticas), límite de intentos de login, exportar datos y eliminar cuenta, E2E con Playwright y despliegue.
+
+**Despliegue sugerido:** una VM Always Free de Oracle Cloud Infrastructure (Ampere A1) con Docker Compose: `db`, `api` y Caddy sirviendo la web estática y haciendo proxy de `/api` con HTTPS automático, más un backup diario con `pg_dump`. Alternativa: API y base de datos en un PaaS y la web en un hosting estático.
+
+**Criterios:** se instala en Android desde Chrome; HTTPS válido; el E2E pasa contra el entorno desplegado.
+
+## 14. Ideas futuras
+
+- App Flutter que use la misma API (el login con Bearer ya existe).
+- Metas distintas para días de entrenamiento y de descanso.
+- Hierro y otros micronutrientes (útil por la anemia en el Perú; la tabla del INS los incluye).
+- Escáner de código de barras y lectura de octógonos.
+- Registro por foto con IA.
+- Recordatorios de registro y de agua.
+- Recetas propias con cálculo automático, reutilizando `recipe_components`.
