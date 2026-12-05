@@ -141,7 +141,7 @@ Lee @docs/PROGRESO.md y, en @docs/ESPECIFICACION.md, las secciones 9, 10, 12 y l
 3. Límite de intentos de login, exportar datos (CSV en zip) y eliminar cuenta pidiendo la contraseña.
 4. Auditoría de accesibilidad y rendimiento: corrige lo que marque Lighthouse hasta llegar a 90 o más en accesibilidad y buenas prácticas, y revisa el tamaño del bundle.
 5. E2E con Playwright del flujo de la sección 12.
-6. Despliegue: Dockerfile de la API, build estático de la web, docker-compose.prod.yml con db, api y Caddy (HTTPS automático y proxy de /api), backup diario con pg_dump y una guía docs/DESPLIEGUE.md paso a paso para una VM Always Free de OCI.
+6. Despliegue en Render + Neon según la sección 10: Dockerfile multi-etapa (Node compila la web, Python corre la API), FastAPI sirviendo el build de React con fallback a index.html sin tapar los 404 de /api, migraciones de Alembic en el arranque, despliegue automático con cada push a main y una guía docs/DESPLIEGUE.md paso a paso (crear el proyecto en Neon, el Web Service en Render, las variables de entorno y correr el seed contra Neon).
 
 Plan primero. Nada de secretos en el repo: todo por variables de entorno.
 ```

@@ -131,7 +131,7 @@ cd apps/web && npm install && npm run dev
 
 | Problema | Qué hacer |
 |---|---|
-| El puerto 5432 está ocupado | Tienes otro PostgreSQL corriendo: detenlo, o cambia el puerto en `docker-compose.yml` y en `DATABASE_URL`. |
+| El puerto 5433 está ocupado | El proyecto publica PostgreSQL en el 5433 para no chocar con un PostgreSQL local en el 5432. Si el 5433 también está ocupado, cambia el puerto en `docker-compose.yml` y en `DATABASE_URL`. |
 | `docker` no responde | Abre Docker Desktop y espera a que indique que está corriendo. |
 | Errores raros de permisos con npm o uv en Windows | Mueve el proyecto fuera de OneDrive o trabaja dentro de WSL 2. |
 | Las tildes se ven mal en Excel | Abre el CSV con *Datos > Desde texto/CSV* y elige UTF-8. |

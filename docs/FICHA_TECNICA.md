@@ -12,11 +12,11 @@ Resumen del stack, la base de datos, las APIs y la división entre backend y fro
 | Framework backend | FastAPI |
 | Lenguaje frontend | TypeScript |
 | Framework frontend | React con Vite |
-| Base de datos | PostgreSQL 16 o superior |
+| Base de datos | PostgreSQL 16 (Docker en desarrollo, Neon en producción) |
 | Comunicación | REST + JSON bajo `/api/v1`, documentada con OpenAPI |
 | Autenticación | JWT en cookie httpOnly (web) o header Bearer (Swagger y futura app móvil) |
-| Contenedores | Docker y Docker Compose |
-| Despliegue final | VM Always Free de Oracle Cloud (OCI) con Caddy y HTTPS |
+| Contenedores | Docker Compose para PostgreSQL en desarrollo; Dockerfile para la imagen de producción |
+| Despliegue final | Render (Web Service gratis: API y web en el mismo dominio) y Neon (PostgreSQL gratis) |
 | Futuro | App Flutter que consume la misma API |
 
 ## 2. Arquitectura
@@ -26,21 +26,25 @@ Resumen del stack, la base de datos, las APIs y la división entre backend y fro
    sesión con cookie          sesión con Bearer
            │                          │
            └────────────┬─────────────┘
-                        │ HTTPS
+                        │ HTTPS (*.onrender.com)
 ┌───────────────────────▼──────────────────────────┐
-│ Servidor: VM de OCI con Docker Compose           │
+│ Render: un Web Service (plan gratis)             │
 │                                                  │
-│  ┌─────────┐  /         archivos estáticos       │
-│  │  Caddy  │──────────▶ de la web (build)        │
-│  └────┬────┘                                     │
-│       │ /api/*                                   │
-│  ┌────▼──────────────┐       ┌────────────┐      │
-│  │ FastAPI (Uvicorn) │──SQL─▶│ PostgreSQL │      │
-│  └───────────────────┘       └────────────┘      │
+│  FastAPI (Uvicorn)                               │
+│   ├── /api/v1/*  routers → services → models     │
+│   └── /*         build de React (dist/), con     │
+│                  fallback a index.html           │
+└───────────────────────┬──────────────────────────┘
+                        │ SQL con TLS (sslmode=require)
+┌───────────────────────▼──────────────────────────┐
+│ Neon: PostgreSQL administrado (plan gratis)      │
+│ con la extensión pg_trgm                         │
 └──────────────────────────────────────────────────┘
 ```
 
-Todo entra por Caddy en un solo dominio: entrega los archivos del frontend y reenvía `/api/*` al backend, tanto para la web como para la futura app Flutter. Así la cookie de sesión funciona sin configuración extra de CORS. En desarrollo, el proxy de Vite hace el mismo papel.
+Todo entra por un solo dominio de Render. FastAPI atiende `/api/*`, tanto para la web como para la futura app Flutter, y entrega los archivos del frontend; cualquier otra ruta devuelve `index.html` para que React Router la resuelva. Así la cookie de sesión funciona sin CORS. La base de datos vive en Neon y la API se conecta por TLS. En desarrollo, el proxy de Vite hace el papel del dominio único y PostgreSQL corre en Docker.
+
+Limitaciones de los planes gratis: el servicio de Render se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en volver; Neon tiene 1 GB por proyecto y suspende el cómputo sin actividad; los backups dependen de la restauración de Neon, no de `pg_dump`. El detalle está en la sección 10 de la especificación.
 
 ## 3. Backend (`apps/api`)
 
@@ -73,7 +77,7 @@ scripts/   seed de alimentos
 
 | Pieza | Tecnología | Versión de referencia | Para qué |
 |---|---|---|---|
-| Lenguaje | TypeScript | 7.0 | Tipado estático |
+| Lenguaje | TypeScript | 5.9 | Tipado estático. La 7 aún no es compatible con typescript-eslint ni con openapi-typescript (ver `docs/PROGRESO.md`) |
 | Librería de UI | React | 19.3 | Componentes |
 | Build y servidor de desarrollo | Vite | 8.4 | Compilar, recargar al guardar y hacer proxy de `/api` |
 | Estilos | Tailwind CSS | 4.3 | Utilidades CSS sobre los tokens de diseño |
@@ -94,15 +98,16 @@ No se usa un kit de componentes con estilos propios (MUI, Chakra, Ant): la inter
 
 | Aspecto | Elección |
 |---|---|
-| Motor | PostgreSQL 16 o superior, en un contenedor Docker |
+| Motor | PostgreSQL 16: en desarrollo, un contenedor Docker publicado en `127.0.0.1:5433`; en producción, Neon (administrado) |
 | Extensión | `pg_trgm`, para búsqueda tolerante a errores ("lomo zaltado" encuentra "lomo saltado") |
-| Bases | `arkafood` (desarrollo y producción) y `arkafood_test` (pruebas) |
-| Migraciones | Alembic, una por cambio de esquema |
-| Carga inicial | Seed idempotente desde `data/alimentos_peru.json` (222 alimentos) |
+| Bases | `arkafood` y `arkafood_test` en Docker (desarrollo y pruebas); la base del proyecto de Neon en producción |
+| Migraciones | Alembic, una por cambio de esquema; en producción se aplican al arrancar el servicio |
+| Carga inicial | Seed idempotente desde `data/alimentos_peru.json` (222 alimentos); contra Neon se corre a mano |
+| Respaldos | Restauración de Neon (plan gratis); no se usa `pg_dump` |
 
 Tablas principales: `users`, `profiles`, `nutrition_targets`, `weight_logs`, `food_categories`, `foods`, `recipe_components` y `meal_entries`. En la fase 5 se agregan `food_favorites`, `saved_meals`, `saved_meal_items` y `food_servings`. El detalle de columnas está en la sección 6 de la especificación.
 
-Por qué PostgreSQL: los datos son relacionales (usuarios, alimentos, recetas, registros), necesitamos búsqueda por similitud con `pg_trgm`, corre gratis en la misma VM y es una base que se pide mucho en prácticas.
+Por qué PostgreSQL: los datos son relacionales (usuarios, alimentos, recetas, registros), necesitamos búsqueda por similitud con `pg_trgm`, tiene un plan gratis administrado en Neon y es una base que se pide mucho en prácticas.
 
 ## 6. APIs
 
@@ -129,8 +134,8 @@ El MVP no depende de ninguna API externa ni de pago: los alimentos vienen del da
 
 | Servicio | Uso | Cuándo |
 |---|---|---|
-| Oracle Cloud Infrastructure (Always Free) | VM donde corren la base de datos, la API y Caddy | Fase 6 |
-| Let's Encrypt (automático vía Caddy) | Certificado HTTPS | Fase 6 |
+| Render (plan gratis) | Web Service que corre FastAPI y sirve la web; HTTPS incluido y despliegue automático con cada push a `main` | Fase 6 |
+| Neon (plan gratis) | PostgreSQL administrado con `pg_trgm` (conexión con `sslmode=require`) | Fase 6 |
 | Open Food Facts | Datos de productos envasados por código de barras | Futuro |
 | Claude API | Registro de comidas por texto libre o foto | Futuro |
 
@@ -160,7 +165,7 @@ Regla de oro: si un número se guarda o se compara con una meta, lo calcula el b
 
 - El cliente usa `fetch` con `credentials: 'include'`, envuelto en `src/lib/api.ts`, y TanStack Query para la caché.
 - Sesión: la cookie httpOnly `arkafood_session` la pone el backend; el frontend nunca lee ni guarda el token.
-- Mismo origen: en desarrollo, Vite (`:5173`) reenvía `/api` a FastAPI (`:8000`); en producción lo hace Caddy.
+- Mismo origen: en desarrollo, Vite (`:5173`) reenvía `/api` a FastAPI (`:8000`); en producción, FastAPI sirve la web y la API en el mismo dominio de Render.
 - Errores con un solo formato: `{ "error": { "code", "message", "details" } }`.
 
 ### 7.4 Estructura del monorepo
@@ -172,7 +177,8 @@ arkafood/
 │   └── web/        frontend: TypeScript + React
 ├── data/           dataset de alimentos peruanos
 ├── docs/           especificación, ficha técnica, prompts y bitácora
-└── docker-compose.yml
+├── docker-compose.yml   PostgreSQL de desarrollo
+└── Dockerfile           imagen de producción para Render (fase 6)
 ```
 
 Cada app tiene sus propias dependencias, pruebas y comandos. No comparten código: solo el contrato de la API.
@@ -189,8 +195,8 @@ Cada app tiene sus propias dependencias, pruebas y comandos. No comparten códig
 
 | Entorno | Web | API | Base de datos |
 |---|---|---|---|
-| Desarrollo | `localhost:5173` (Vite) | `localhost:8000` (`fastapi dev`) | `localhost:5432` (Docker) |
-| Pruebas | Vitest, sin servidor | pytest con cliente de pruebas | base `arkafood_test` |
-| Producción | Caddy en el puerto 443, archivos de `npm run build` | contenedor `api` (`fastapi run`) | contenedor `db` con volumen y backup diario con `pg_dump` |
+| Desarrollo | `localhost:5173` (Vite) | `127.0.0.1:8000` (`fastapi dev`) | `127.0.0.1:5433` (Docker) |
+| Pruebas | Vitest, sin servidor | pytest con cliente de pruebas | base `arkafood_test` (Docker, puerto 5433) |
+| Producción | Servida por FastAPI desde el build de `npm run build` | Web Service de Render (`fastapi run`, HTTPS de Render) | Neon (`sslmode=require`), con la restauración de Neon como respaldo |
 
-Variables de entorno: el backend usa `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS`, `COOKIE_SECURE`, `APP_ENV` y `FOODS_DATA_PATH` (sección 10 de la especificación). El frontend no necesita secretos: solo llama a `/api`.
+Variables de entorno: el backend usa `DATABASE_URL`, `DATABASE_URL_TEST`, `JWT_SECRET`, `JWT_EXPIRES_MINUTES`, `CORS_ORIGINS`, `COOKIE_SECURE`, `APP_ENV` y `FOODS_DATA_PATH`; en producción también `WEB_DIST_PATH` y `FORWARDED_ALLOW_IPS` (sección 10 de la especificación). En desarrollo se leen de un único `.env` en la raíz; en producción se configuran en el panel de Render. El frontend no necesita secretos: solo llama a `/api`.

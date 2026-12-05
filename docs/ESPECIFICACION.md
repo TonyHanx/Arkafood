@@ -1,6 +1,6 @@
 # ArkaFood: especificación funcional y técnica
 
-Versión 0.1. Este documento es la fuente de verdad del producto. Si algo cambia, se actualiza aquí primero y se registra en `docs/PROGRESO.md`.
+Versión 0.2 (2026-12-05). Este documento es la fuente de verdad del producto. Si algo cambia, se actualiza aquí primero y se registra en `docs/PROGRESO.md`.
 
 ---
 
@@ -50,10 +50,14 @@ Plataforma: web responsive mobile-first, luego PWA instalable (fase 6) y, a futu
 
 Toda la lógica de esta sección vive en funciones puras del backend (`app/services/nutrition.py`) con tests que usan los ejemplos de 4.3. El frontend solo previsualiza.
 
+Las funciones que dependen de la fecha (edad, meta vigente) reciben `today` como parámetro y nunca leen el reloj, para que los tests fijen el día (los casos de 4.3 usan hoy = 2026-09-24).
+
 ### 4.1 Unidades y redondeo
 
 - Los alimentos guardan nutrientes por 100 g. Los registros guardan cantidad en gramos (mayor que 0 y hasta 5000). En bebidas, 1 ml ≈ 1 g.
-- Se guardan valores sin redondear (`NUMERIC`). Se redondea solo al mostrar: kcal enteras, macros con 1 decimal, porcentajes enteros.
+- Los cálculos usan `Decimal` y se guardan en `NUMERIC` con precisión suficiente para que el redondeo no se acumule: el snapshot de nutrientes con 4 decimales y la cantidad con 1 decimal (ver 4.2).
+- La API responde números JSON, nunca texto, con precisión fija: nutrientes de cada registro con 2 decimales; totales, restantes y proteína por origen o por tiempo de comida con 1 decimal (se suman los valores guardados y se redondea al final); porcentajes enteros; `quantity_g` con 1 decimal y `servings` con 2.
+- La interfaz redondea al mostrar: kcal enteras, macros con 1 decimal, porcentajes enteros.
 - Metas: kcal redondeadas a la decena y macros a gramos enteros.
 - Todo redondeo usa **medio hacia arriba** (`Decimal` con `ROUND_HALF_UP`), no el redondeo bancario de `round()` de Python.
 
@@ -65,8 +69,9 @@ nutriente         = nutriente_por_100g × factor        (kcal, proteína, carboh
 proteina_animal_g = proteina × proteina_animal_pct / 100
 ```
 
-- Si el usuario registra por porciones: `cantidad_g = porciones × porcion_g` del alimento. Se guardan también `servings` y `serving_label` para mostrarlo tal cual ("Pan francés × 2").
-- El snapshot no cambia si luego se edita el alimento. Si el usuario edita la cantidad del registro, el snapshot se reescala: `nuevo = snapshot × cantidad_nueva / cantidad_anterior`.
+- Si el usuario registra por porciones: `cantidad_g = redondear(porciones × porcion_g, 1 decimal)`. Se guardan también `servings` y `serving_label` para mostrarlo tal cual ("Pan francés × 2").
+- El snapshot se calcula siempre desde la cantidad ya redondeada: 0.25 × 22.5 g = 5.625 g se guarda como 5.6 g y los nutrientes salen de 5.6 g.
+- El snapshot no cambia si luego se edita el alimento. Si el usuario edita la cantidad del registro, el snapshot se reescala: `nuevo = snapshot × cantidad_nueva / cantidad_anterior`, redondeado a 4 decimales.
 - Ejemplo: 2 panes franceses = 60 g → 293 × 0.6 = 175.8 kcal (se muestra 176) y 5.9 g de proteína.
 
 ### 4.3 Metas diarias
@@ -100,7 +105,7 @@ El campo se presenta como "sexo para el cálculo" y solo se usa en esta fórmula
 | `maintain` | 0 | 0 | — |
 | `gain` | 0.25, 0.5 | +ritmo × 1100 | superávit máximo 15 % del GET |
 
-**Meta de kcal:** `redondear_a_10(GET + ajuste)`, con piso de seguridad de 1500 kcal (masculino) y 1200 kcal (femenino). Si se aplica el piso, la respuesta incluye `floor_applied: true` y la UI lo explica en una línea.
+**Meta de kcal:** `redondear_a_10(max(GET + ajuste, min(piso, GET)))`, con piso de seguridad de 1500 kcal (masculino) y 1200 kcal (femenino). El piso solo limita el déficit: nunca sube la meta por encima del GET, así que si el GET es menor que el piso, la meta queda en el GET. Si el piso cambia el resultado (`GET + ajuste < min(piso, GET)`), la respuesta incluye `floor_applied: true` y la UI lo explica en una línea.
 
 **Macros:**
 
@@ -111,7 +116,9 @@ El campo se presenta como "sexo para el cálculo" y solo se usa en esta fórmula
 
 **Metas personalizadas:** el usuario puede fijar kcal y macros a mano (`is_custom = true`). Mientras lo sean, cambiar el perfil no las recalcula; la UI ofrece "Volver a las metas sugeridas".
 
-**Historial de metas:** cada cambio crea una fila con `effective_from` = hoy (o actualiza la de hoy si ya existe). Cada día se compara con la meta vigente en esa fecha: la última con `effective_from <= fecha`.
+**Cambio de peso:** cuando cambia el peso más reciente (al registrar, editar o borrar un peso), las metas que no son personalizadas se recalculan con ese peso y se guardan desde hoy. Editar un peso que no es el más reciente no cambia las metas.
+
+**Historial de metas:** cada cambio crea una fila con `effective_from` = hoy (o actualiza la de hoy si ya existe). Cada día se compara con la meta vigente en esa fecha: la última con `effective_from <= fecha`. Si no hay ninguna (días anteriores a la primera meta), se usa la meta más antigua.
 
 **Casos de prueba obligatorios** (hoy = 2026-09-24):
 
@@ -154,7 +161,7 @@ Caso B. Femenino, nacida el 1996-01-15 (30 años), 158 cm, 52 kg, `sedentary`, `
 
 ## 5. Base de alimentos y seed
 
-Los archivos están en `data/` (ver `data/README_DATOS.md`). El seed lee `data/alimentos_peru.json`; la ruta se configura con `FOODS_DATA_PATH`.
+Los archivos están en `data/` (ver `data/README_DATOS.md`). El seed lee `data/alimentos_peru.json`; la ruta se configura con `FOODS_DATA_PATH`. Si es relativa, se resuelve contra la carpeta `apps/api` y no contra el directorio desde el que se corre el comando.
 
 **Mapeo JSON → modelo:**
 
@@ -184,14 +191,14 @@ Los archivos están en `data/` (ver `data/README_DATOS.md`). El seed lee `data/a
 4. Calcula `search_text` (ver abajo).
 5. Valida rangos (kcal de 0 a 900, macros ≥ 0) y, si algo falla, no aplica nada.
 6. Los alimentos globales que ya no estén en el JSON se marcan `is_archived = true`; no se borran porque puede haber registros que los usen.
-7. Al final imprime un resumen: insertados, actualizados, sin cambios y archivados.
+7. Al final imprime un resumen: insertados, actualizados, sin cambios y archivados. La salida se fuerza a UTF-8 para que las tildes se vean bien en la consola de Windows.
 
 **Búsqueda:**
 
 - `search_text` = normalizar(nombre + alias). Normalizar: minúsculas, sin tildes ni diéresis (NFKD y quitar marcas combinantes, así la ñ queda como n), sin signos y con espacios colapsados.
 - La consulta del usuario se normaliza igual.
 - Índice GIN con `gin_trgm_ops` sobre `search_text` (extensión `pg_trgm`).
-- Coincide si `search_text` contiene la consulta o si `word_similarity(consulta, search_text)` ≥ 0.4 (operador `<%`).
+- Coincide si `search_text` contiene la consulta o si `word_similarity(consulta, search_text)` ≥ 0.4 (operador `<%`). Ese operador compara contra el parámetro `pg_trgm.word_similarity_threshold`, que vale 0.6 por defecto, así que la búsqueda ejecuta `SET LOCAL pg_trgm.word_similarity_threshold = 0.4` dentro de su transacción.
 - Orden: primero los que empiezan con la consulta, luego los que tienen una palabra que empieza con ella, luego mayor `word_similarity`, luego el orden de categoría y por último el nombre.
 - Paginación con `limit` (máximo 50) y `offset`. Solo alimentos no archivados, globales o del propio usuario.
 
@@ -262,7 +269,7 @@ Convenciones: ids `uuid`; `created_at` y `updated_at` en `timestamptz` (UTC); nu
 | `weight_kg` | numeric(5,2) | 25 a 350 |
 | `created_at`, `updated_at` | timestamptz | |
 
-El peso "actual" es el último registro. El onboarding crea el primero.
+El peso "actual" es el último registro. El onboarding crea el primero, por eso la tabla se crea en la fase 2; la fase 4 agrega sus endpoints y la pantalla de progreso.
 
 **food_categories**
 
@@ -278,7 +285,7 @@ El peso "actual" es el último registro. El onboarding crea el primero.
 |---|---|---|
 | `id` | uuid PK | |
 | `slug` | text UNIQUE NULL | solo alimentos del dataset |
-| `owner_id` | uuid NULL, FK users ON DELETE CASCADE | NULL = global |
+| `owner_id` | uuid NULL, FK users ON DELETE CASCADE | NULL = global. Se agrega en la migración de la fase 2, cuando ya existe `users` |
 | `name` | text | |
 | `category_id` | text FK food_categories | |
 | `state` | text | `crudo`, `cocido`, `frito`, `preparado`, `fresco`, `procesado`, `bebida` |
@@ -315,12 +322,12 @@ El peso "actual" es el último registro. El onboarding crea el primero.
 | `user_id` | uuid FK ON DELETE CASCADE | índice (`user_id`, `date`) |
 | `date` | date | fecha local |
 | `meal` | text | `breakfast`, `mid_morning`, `lunch`, `afternoon_snack`, `dinner` |
-| `food_id` | uuid FK foods ON DELETE RESTRICT | |
+| `food_id` | uuid FK foods (NO ACTION) | Protege igual que RESTRICT, pero se verifica al final de la sentencia: así el borrado en cascada de una cuenta no falla según el orden en que se borren `foods` y `meal_entries` |
 | `food_name` | text | snapshot del nombre |
-| `quantity_g` | numeric(7,1) | mayor que 0 y hasta 5000 |
+| `quantity_g` | numeric(7,1) | mayor que 0 y hasta 5000; por porciones se redondea a 1 decimal (4.2) |
 | `servings` | numeric(5,2) NULL | |
 | `serving_label` | text NULL | |
-| `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g`, `animal_protein_g` | numeric(8,2) | snapshot |
+| `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g`, `animal_protein_g` | numeric(10,4) | snapshot; 4 decimales para que el reescalado no acumule redondeo |
 | `created_at`, `updated_at` | timestamptz | |
 
 **Fase 5:** `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta), `saved_meals` (`id`, `user_id`, `name`, `created_at`), `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`) y `food_servings` (`id`, `food_id`, `label`, `grams`, `position`) para porciones adicionales como "1 cucharada" o "1 taza".
@@ -339,11 +346,13 @@ Base `/api/v1`, JSON. Autenticación por cookie httpOnly `arkafood_session` (web
 
 Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `rate_limited` (429) e `internal_error` (500). Los mensajes van en español, listos para mostrarse. Un recurso de otro usuario responde 404, para no revelar que existe.
 
+**Números:** los esquemas de respuesta exponen `float`, no `Decimal`, porque Pydantic v2 serializa `Decimal` como texto (`"175.8"`). Así el JSON trae números y openapi-typescript genera `number`. La precisión de cada campo sigue 4.1.
+
 ### Endpoints
 
 | Método | Ruta | Sesión | Descripción | Fase |
 |---|---|---|---|---|
-| GET | `/health` | no | Estado de la API y de la BD | 0 |
+| GET | `/health` | no | 200 `{"status": "ok", "database": "ok"}`; si la BD no responde, 503 `{"status": "error", "database": "error"}` (mismo formato, sin el sobre de error) | 0 |
 | GET | `/foods/categories` | no → sí | Categorías ordenadas | 1 |
 | GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}` | 1 |
 | GET | `/foods/{id}` | no → sí | Detalle; incluye `components` si es receta | 1 |
@@ -362,9 +371,9 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | PATCH | `/diary/entries/{id}` | sí | `quantity_g` o `servings`, `meal` y `date`, todos opcionales | 3 |
 | DELETE | `/diary/entries/{id}` | sí | 204 | 3 |
 | GET | `/weights?from=&to=` | sí | Lista de pesos | 4 |
-| PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día | 4 |
+| PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día; si cambia el peso más reciente, recalcula las metas no personalizadas (4.3) | 4 |
 | GET | `/stats/daily?from=&to=` | sí | Por día: totales, meta vigente y proteína animal/vegetal (máximo 92 días) | 4 |
-| GET | `/stats/summary?days=7` | sí | Promedios, días registrados, % de días dentro de ±10 % de la meta de kcal y % de días que llegaron a la meta de proteína (`days` = 7 o 30) | 4 |
+| GET | `/stats/summary?days=7` | sí | Promedios, días registrados, % de días dentro de ±10 % de la meta de kcal y % de días que llegaron a la meta de proteína (`days` = 7 o 30). Los porcentajes se calculan sobre los días con al menos un registro; llegar a la meta de proteína es consumir el 100 % o más | 4 |
 | GET | `/foods/recent?limit=15` | sí | Alimentos usados recientemente | 5 |
 | POST / PATCH / DELETE | `/foods`, `/foods/{id}` | sí | Alimentos personalizados (solo propios; DELETE archiva) | 5 |
 | PUT / DELETE | `/foods/{id}/favorite` | sí | Favoritos | 5 |
@@ -443,11 +452,11 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 **Hoy**
 
-- Cabecera con la fecha y flechas para el día anterior y el siguiente; tocar la fecha abre un selector; aparece "Ir a hoy" cuando no estás en hoy.
+- Cabecera con la fecha y flechas para el día anterior y el siguiente; tocar la fecha abre un selector; aparece "Ir a hoy" cuando no estás en hoy. La fecha se muestra como "Jueves 24 de setiembre", armada con `Intl.DateTimeFormat('es-PE').formatToParts`, porque el formato por defecto da "jueves, 24 de setiembre".
 - Bloque principal: "Te quedan 1,964 kcal" con el número grande, y una barra de consumido sobre meta con el texto "1,316 de 3,280 kcal". Si te pasaste: "Te pasaste por 180 kcal".
 - Macros en tres filas (Proteína, Carbohidratos, Grasa) con barra y texto "59 / 135 g". La fibra va en una línea secundaria.
 - "Tu proteína de hoy" (fase 4): barra apilada animal/vegetal con porcentajes en texto, los 3 alimentos que más aportaron y la proteína de cada tiempo de comida frente a la referencia.
-- La carta del día: los 5 tiempos de comida. Cada uno muestra su título y sus kcal a la derecha, unidos por puntos guía; debajo, sus registros como filas ("Pan francés × 2 ........ 176") y la acción "Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar).
+- La carta del día: los 5 tiempos de comida. Cada uno muestra su título y sus kcal a la derecha, unidos por puntos guía; debajo, sus registros como filas ("Pan francés × 2 ........ 176") y la acción "Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar). El nombre del alimento se muestra completo y, si no entra, se recorta con "…" (el wireframe de 9.3 lo abrevia solo por espacio).
 - Tiempo de comida vacío: "Aún no registras tu almuerzo." con el botón de agregar.
 
 **Agregar**
@@ -585,7 +594,7 @@ Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en m
 
 - Contraseñas con argon2 (pwdlib), mínimo 8 caracteres. Email normalizado a minúsculas.
 - JWT HS256 firmado con `JWT_SECRET` (al menos 32 bytes aleatorios) y expiración de 7 días. Cookie `arkafood_session`: httpOnly, SameSite=Lax, Secure en producción, Path=/.
-- CORS solo para los orígenes de `CORS_ORIGINS`. En desarrollo, el proxy de Vite sirve `/api` desde el mismo origen.
+- CORS solo para los orígenes de `CORS_ORIGINS`. En desarrollo, el proxy de Vite sirve `/api` desde el mismo origen; en producción, FastAPI sirve la web y la API en el mismo dominio, así que `CORS_ORIGINS` queda vacío.
 - Toda consulta de datos personales filtra por `user_id`, con tests que prueben que el usuario A no ve ni edita lo de B.
 - Límite de intentos de login (fase 6): 5 por minuto por IP y por correo.
 - Nunca registrar en logs contraseñas, tokens ni cuerpos de peticiones de auth.
@@ -598,11 +607,13 @@ Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en m
 
 **Idioma:** solo español del Perú; textos agrupados por feature para cambiarlos fácilmente.
 
-**Configuración** (`.env.example`):
+**Configuración** (`.env.example`, un solo `.env` en la raíz del repo; `app/config.py` lo busca por ruta absoluta, así funciona desde cualquier carpeta):
+
+En desarrollo, PostgreSQL corre en Docker publicado en `127.0.0.1:5433`: el 5432 suele estar ocupado por un PostgreSQL instalado en el sistema. Las URLs usan `127.0.0.1` y no `localhost` porque Windows intenta primero `::1` y tarda en caer a IPv4.
 
 ```
-DATABASE_URL=postgresql+psycopg://arkafood:arkafood@localhost:5432/arkafood
-DATABASE_URL_TEST=postgresql+psycopg://arkafood:arkafood@localhost:5432/arkafood_test
+DATABASE_URL=postgresql+psycopg://arkafood:arkafood@127.0.0.1:5433/arkafood
+DATABASE_URL_TEST=postgresql+psycopg://arkafood:arkafood@127.0.0.1:5433/arkafood_test
 JWT_SECRET=cambia-esto-por-un-valor-aleatorio-largo
 JWT_EXPIRES_MINUTES=10080
 CORS_ORIGINS=http://localhost:5173
@@ -613,6 +624,22 @@ FOODS_DATA_PATH=../../data/alimentos_peru.json
 
 **Observabilidad:** logs estructurados en nivel INFO con un id por petición, y `/health`.
 
+**Despliegue (fase 6): Render + Neon**
+
+- **Render, plan gratis:** un solo Web Service, construido con un Dockerfile multi-etapa (Node compila `apps/web`; Python corre `apps/api`). FastAPI atiende `/api/v1/*` y también sirve el build de React:
+  - si la ruta corresponde a un archivo del build, lo entrega (los archivos con hash de `assets/` con caché larga; `index.html` sin caché);
+  - si empieza con `/api`, nunca cae al frontend: una ruta inexistente responde el 404 JSON de la sección 7;
+  - cualquier otra ruta devuelve `index.html` para que React Router la resuelva.
+
+  Web y API comparten el dominio `*.onrender.com` con el HTTPS de Render, así que la cookie funciona sin CORS. Despliegue automático con cada push a `main`. Sin Caddy y sin VM.
+- **Neon, plan gratis:** PostgreSQL administrado con `pg_trgm`. `DATABASE_URL` incluye `sslmode=require`. Las migraciones se aplican contra Neon en el comando de inicio del servicio (`alembic upgrade head` antes de levantar la API; es idempotente). El seed se corre a mano desde tu máquina, con la `DATABASE_URL` de Neon, cuando cambia el dataset.
+- **Variables en Render:** `DATABASE_URL` (Neon), `JWT_SECRET`, `JWT_EXPIRES_MINUTES`, `COOKIE_SECURE=true`, `APP_ENV=production`, `FOODS_DATA_PATH`, `WEB_DIST_PATH` (carpeta del build dentro de la imagen) y `FORWARDED_ALLOW_IPS` (Render está detrás de un proxy: sin ella, el límite de intentos de login vería la IP del proxy y no la del cliente). `CORS_ORIGINS` vacío.
+- **Limitaciones de los planes gratis:**
+  - El servicio de Render se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en volver: la primera visita después de una pausa es lenta.
+  - Neon gratis tiene 1 GB por proyecto y también suspende el cómputo sin actividad, así que la primera consulta tras una pausa tarda un poco más.
+  - Los backups dependen de la restauración de Neon, no de `pg_dump`.
+- **En desarrollo nada cambia:** PostgreSQL sigue en Docker en el puerto 5433, la API en `fastapi dev` y la web en Vite.
+
 ---
 
 ## 11. Estructura del repositorio
@@ -621,8 +648,12 @@ FOODS_DATA_PATH=../../data/alimentos_peru.json
 arkafood/
 ├── CLAUDE.md
 ├── COMO_EMPEZAR.md
-├── docker-compose.yml
+├── README.md
+├── docker-compose.yml         PostgreSQL de desarrollo (127.0.0.1:5433)
+├── docker/postgres/init/      crea la base arkafood_test
+├── Dockerfile                 imagen de producción para Render (fase 6)
 ├── .env.example
+├── .gitattributes             LF en todo el repo; CRLF en data/*.csv
 ├── .claude/skills/fase/SKILL.md
 ├── data/                      dataset + script de recálculo
 ├── docs/
@@ -651,13 +682,13 @@ arkafood/
 
 **Backend** (pytest contra una base `arkafood_test` en el mismo contenedor; cada test corre en una transacción que se revierte):
 
-- Unitarias: `nutrition` (casos A y B, piso, topes, carbohidratos negativos, redondeo medio hacia arriba), snapshot y reescalado de registros, normalización de búsqueda.
+- Unitarias: `nutrition` (casos A y B, piso, piso con GET menor que el piso, topes, carbohidratos negativos, redondeo medio hacia arriba), snapshot y reescalado de registros (incluida la cantidad por porciones redondeada a 1 decimal), normalización de búsqueda. La fecha de hoy se pasa como parámetro.
 - API: registro, login, logout y `/auth/me`; rutas protegidas sin sesión dan 401; aislamiento entre usuarios da 404; CRUD del diario y el resumen del ejemplo de la sección 7; criterios de búsqueda de la sección 5; seed idempotente.
 - Cobertura objetivo: 80 % o más en `app/services`.
 
 **Frontend** (Vitest + Testing Library): formateadores `es-PE`, vista previa de porciones, `MealSection` (subtotales y estado vacío) y el flujo de agregar con la API simulada.
 
-**E2E** (fase 6, Playwright): registrarse, completar el onboarding, agregar 2 panes franceses al desayuno y ver 176 kcal consumidas.
+**E2E** (fase 6, Playwright): registrarse, completar el onboarding, agregar 2 panes franceses al desayuno y ver 176 kcal consumidas. Contra Render, la prueba primero "despierta" el servicio con `/api/v1/health` y espera hasta un par de minutos.
 
 ---
 
@@ -667,19 +698,19 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 0: Esqueleto
 
-**Alcance:** `docker-compose.yml` con PostgreSQL 16 (volumen, healthcheck y creación de la base `arkafood_test`); `apps/api` con FastAPI, configuración por entorno, conexión a la BD, Alembic inicializado y `GET /api/v1/health`; `apps/web` con Vite, React, TypeScript, Tailwind v4, tokens de la sección 9, fuente Archivo, router con rutas vacías, layout responsive (barra inferior y lateral) y proxy de `/api`; ESLint, Prettier, ruff, pytest y Vitest con un test cada uno; `.env.example`; README con comandos.
+**Alcance:** `docker-compose.yml` con PostgreSQL 16 publicado en `127.0.0.1:5433` (volumen, healthcheck y creación de la base `arkafood_test`); `.gitattributes`; `apps/api` con FastAPI, configuración por entorno, conexión a la BD, Alembic inicializado, manejadores de errores con el formato de la sección 7, id por petición en los logs y `GET /api/v1/health`; `apps/web` con Vite, React, TypeScript, Tailwind v4, tokens de la sección 9, fuente Archivo, router con rutas vacías, layout responsive (barra inferior y lateral) y proxy de `/api`; ESLint, Prettier, ruff, pytest y Vitest con un test cada uno; `.env.example`; README con comandos.
 
-**Criterios:** `/api/v1/health` responde `{"status": "ok", "database": "ok"}`; la web muestra la navegación bien a 360 px y a 1280 px y cambia a oscuro según el sistema; los tests pasan.
+**Criterios:** `/api/v1/health` responde `{"status": "ok", "database": "ok"}` y 503 si la base de datos no responde; la web muestra la navegación bien a 360 px y a 1280 px y cambia a oscuro según el sistema; los tests pasan.
 
 ### Fase 1: Base de alimentos
 
-**Alcance:** modelos y migración de `food_categories`, `foods` (con `pg_trgm` e índice) y `recipe_components`; seed idempotente; `GET /foods/categories`, `GET /foods` y `GET /foods/{id}`; pantallas Agregar (búsqueda y chips de categorías) y Detalle, todavía sin registrar.
+**Alcance:** modelos y migración de `food_categories`, `foods` (con `pg_trgm` e índice, todavía sin `owner_id`) y `recipe_components`; seed idempotente; `GET /foods/categories`, `GET /foods` y `GET /foods/{id}`; pantallas Agregar (búsqueda y chips de categorías) y Detalle, todavía sin registrar.
 
 **Criterios:** el seed carga 222 alimentos y correrlo dos veces no duplica nada; se cumplen los criterios de búsqueda de la sección 5; el detalle de "Lomo saltado con arroz y papas fritas" muestra su porción (598 g, unas 1,042 kcal y 46 g de proteína) y sus 9 componentes.
 
 ### Fase 2: Cuentas y metas
 
-**Alcance:** `users`, `profiles` y `nutrition_targets`; auth por cookie más `/auth/token`; `app/services/nutrition.py` con sus tests; endpoints de perfil y metas; pantallas de registro, login, onboarding y perfil; rutas protegidas; los endpoints de alimentos pasan a requerir sesión.
+**Alcance:** `users`, `profiles`, `nutrition_targets` y `weight_logs` (el onboarding crea el primer peso), y la columna `foods.owner_id`; auth por cookie más `/auth/token`; `app/services/nutrition.py` con sus tests; endpoints de perfil y metas; pantallas de registro, login, onboarding y perfil; rutas protegidas; los endpoints de alimentos pasan a requerir sesión.
 
 **Criterios:** los casos A y B dan exactamente lo indicado; sin sesión, las rutas privadas redirigen a `/login`; tras registrarte entras al onboarding y al terminarlo llegas a Hoy con tus metas visibles.
 
@@ -691,7 +722,7 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 4: Proteína y progreso
 
-**Alcance:** bloque "Tu proteína de hoy" (animal y vegetal, top de alimentos y reparto por tiempo de comida con la referencia de 0.4 g/kg); `weight_logs`; `/stats/daily` y `/stats/summary`; pantalla Progreso con gráficos de Recharts cargados de forma diferida.
+**Alcance:** bloque "Tu proteína de hoy" (animal y vegetal, top de alimentos y reparto por tiempo de comida con la referencia de 0.4 g/kg); endpoints de pesos (la tabla existe desde la fase 2), con recálculo de metas cuando cambia el peso más reciente; `/stats/daily` y `/stats/summary`; pantalla Progreso con gráficos de Recharts cargados de forma diferida.
 
 **Criterios:** con el día del ejemplo de la sección 7, la proteína total es 59.1 g y 70 % animal; los promedios de 7 y 30 días coinciden con datos sembrados en un test; los gráficos se leen bien a 360 px.
 
@@ -703,11 +734,11 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 6: Pulido y despliegue
 
-**Alcance:** PWA instalable (manifest, íconos y service worker que guarda el shell; sin escritura offline), tema manual, auditoría de accesibilidad (Lighthouse de 90 o más en accesibilidad y buenas prácticas), límite de intentos de login, exportar datos y eliminar cuenta, E2E con Playwright y despliegue.
+**Alcance:** PWA instalable (manifest, íconos y service worker que guarda el shell; sin escritura offline), tema manual, auditoría de accesibilidad (Lighthouse de 90 o más en accesibilidad y buenas prácticas), límite de intentos de login, exportar datos y eliminar cuenta, E2E con Playwright y despliegue en Render + Neon: Dockerfile multi-etapa, FastAPI sirviendo el build de React con fallback a `index.html`, migraciones en el arranque, despliegue automático desde `main` y una guía `docs/DESPLIEGUE.md` paso a paso.
 
-**Despliegue sugerido:** una VM Always Free de Oracle Cloud Infrastructure (Ampere A1) con Docker Compose: `db`, `api` y Caddy sirviendo la web estática y haciendo proxy de `/api` con HTTPS automático, más un backup diario con `pg_dump`. Alternativa: API y base de datos en un PaaS y la web en un hosting estático.
+**Despliegue:** un Web Service gratis de Render (API y web en el mismo dominio) y PostgreSQL gratis en Neon. El detalle y las limitaciones de los planes gratis están en la sección 10.
 
-**Criterios:** se instala en Android desde Chrome; HTTPS válido; el E2E pasa contra el entorno desplegado.
+**Criterios:** se instala en Android desde Chrome; HTTPS válido (el de `onrender.com`); un push a `main` despliega solo; recargar una ruta del frontend como `/progreso` no da 404 y `/api/v1/no-existe` responde el 404 JSON; el E2E pasa contra Render.
 
 ## 14. Ideas futuras
 
