@@ -6,7 +6,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 
 | Fase | Estado | Fecha | Notas |
 |---|---|---|---|
-| 0. Esqueleto | pendiente | | |
+| 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
 | 1. Base de alimentos | pendiente | | |
 | 2. Cuentas y metas | pendiente | | |
 | 3. Diario | pendiente | | |
@@ -44,11 +44,34 @@ Formato: fecha, decisión y motivo.
 - 2026-12-05: La fecha de Hoy se arma con `formatToParts` ("Jueves 24 de setiembre"); los nombres en la carta se muestran completos y se recortan con "…".
 - 2026-12-05: Los scripts de Python fuerzan su salida a UTF-8, porque la consola de Windows mostraba mal las tildes.
 - 2026-12-05: El despliegue pasa de una VM de OCI a Render + Neon (planes gratis): un solo Web Service donde FastAPI sirve la API y el build de React en el mismo dominio, PostgreSQL administrado en Neon y despliegue automático desde `main`. Motivo: sin VM ni Caddy que administrar, y la cookie sigue funcionando sin CORS. Se aceptan sus límites: el servicio se apaga tras 15 minutos sin tráfico, Neon tiene 1 GB y los backups dependen de su restauración.
+- 2026-12-05: React Router 7.18 en vez de 8.5: la 8 pide Node 22.22 o superior y el entorno tiene Node 22.19.
+- 2026-12-05: `RouterProvider` se importa de `react-router` y no de `react-router/dom`: en Vitest los dos entrypoints cargaban copias distintas (CJS y ESM) con contextos de router separados. La variante de `/dom` solo agrega `flushSync`, que no usamos.
+- 2026-12-05: La plantilla de Vite ahora trae oxlint; se reemplazó por ESLint (`recommendedTypeChecked`) + Prettier, como pide el stack.
+- 2026-12-05: Nuevo código de error `method_not_allowed` (405), porque Starlette lo devuelve cuando el método no corresponde a la ruta.
+- 2026-12-05: Tokens de color con `light-dark()`: un solo valor por token. El tema manual de la fase 6 solo tendrá que cambiar `color-scheme` con `data-theme`.
+- 2026-12-05: Tailwind sin su paleta ni su escala tipográfica por defecto (`--color-*: initial`, `--text-*: initial`): solo existen los tokens de la sección 9, así nadie mete colores sueltos.
+- 2026-12-05: El proxy de Vite y `gen:api` apuntan a `127.0.0.1:8000`, por la misma razón que la base de datos.
+- 2026-12-05: Las pantallas de acceso (`/login`, `/registro`, `/bienvenida`) van sin barra de navegación; las rutas desconocidas muestran una página 404 con "Ir a hoy".
+- 2026-12-07: Neon Free confirmado en su documentación oficial: 1 GB por proyecto (subió de 0.5 GB en octubre de 2026). Queda cerrado ese pendiente.
+- 2026-12-07: Riesgo conocido de la fase 6: Neon Free apaga el cómputo tras 5 minutos sin actividad (no se puede desactivar) y Render Free también se duerme tras 15 minutos. La primera petición después de un rato tendrá un arranque en frío de varios segundos; la interfaz debe mostrar un estado de carga claro.
+- 2026-12-07: Paleta azul marino, blanco y dorado en lugar del morado. `tokens.css` tiene dos capas: la paleta define cada color una vez (`--navy-950`, `--gold-500`, …) y los tokens de rol eligen de ella, así un tono se ajusta en una sola línea. `--brand`/`--on-brand` pasan a `--primary`/`--on-primary` y se agregan `--accent`/`--on-accent` para el dorado.
+- 2026-12-07: El dorado nunca es color de texto sobre fondos claros (2.2:1 sobre blanco); sobre el dorado, el texto va en `#050A30`. Como gráfico, el dorado claro tampoco llega a 3:1 (2.1 a 2.2:1 sobre fondo y superficie, 1.6:1 contra la pista `--line`); se acepta porque nunca es la única señal: el ítem activo va en negrita y con `aria-current`, y las barras siempre muestran su valor en texto.
+- 2026-12-07: `tokens.test.ts` recalcula el contraste WCAG de cada par de texto desde `tokens.css` (claro y oscuro) y falla si un componente usa `text-accent`. Para que Vitest lea el CSS, `vite.config.ts` habilita `test.css` solo para `tokens.css`.
+- 2026-12-07: El `min-height` del `body` ya era `100dvh` en `base.css` y en el CSS compilado; no se encontró ningún `360dvh` ni otra regla que agregue altura, así que no hubo cambio.
 
 ## Pendientes y deuda técnica
 
+Antes de la fase 1:
+
+- Actualizar Node a 22.22 o superior y evaluar subir React Router a la v8 (hoy está en la 7.18 por Node 22.19).
+
+Más adelante:
+
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
-- Antes de la fase 6, confirmar los límites vigentes de los planes gratis de Render y Neon.
+- Fase 1: documentar en el OpenAPI las respuestas 422 con `ErrorResponse` (hoy FastAPI publica su `HTTPValidationError`), para que `api-types.ts` tenga el formato de error real.
+- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~100 KB gzip.
+- Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
+- Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).
 
 ## Problemas conocidos
 

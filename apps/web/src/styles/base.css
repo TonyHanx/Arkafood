@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+@import './tokens.css';
+
+/* Only the design tokens exist as colors and type sizes: no loose values in components. */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.45;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.625rem;
+  --text-xl--line-height: 1.45;
+  --text-2xl: 2.125rem;
+  --text-2xl--line-height: 1.45;
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1;
+  --text-hero-lg: 4.5rem;
+  --text-hero-lg--line-height: 1;
+
+  --container-page: 70rem;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-protein: var(--protein);
+  --color-carbs: var(--carbs);
+  --color-carbs-ink: var(--carbs-ink);
+  --color-fat: var(--fat);
+}
+
+/* Big numbers and titles: condensed and firm, like a chalkboard menu. */
+@utility headline {
+  font-stretch: 75%;
+  font-weight: 800;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-base);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

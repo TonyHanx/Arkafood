@@ -44,7 +44,7 @@ Resumen del stack, la base de datos, las APIs y la división entre backend y fro
 
 Todo entra por un solo dominio de Render. FastAPI atiende `/api/*`, tanto para la web como para la futura app Flutter, y entrega los archivos del frontend; cualquier otra ruta devuelve `index.html` para que React Router la resuelva. Así la cookie de sesión funciona sin CORS. La base de datos vive en Neon y la API se conecta por TLS. En desarrollo, el proxy de Vite hace el papel del dominio único y PostgreSQL corre en Docker.
 
-Limitaciones de los planes gratis: el servicio de Render se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en volver; Neon tiene 1 GB por proyecto y suspende el cómputo sin actividad; los backups dependen de la restauración de Neon, no de `pg_dump`. El detalle está en la sección 10 de la especificación.
+Limitaciones de los planes gratis: el servicio de Render se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en volver; Neon Free tiene 1 GB por proyecto y apaga el cómputo tras 5 minutos sin actividad (no se puede desactivar), así que la primera petición tras un rato sin uso tiene un arranque en frío de varios segundos; los backups dependen de la restauración de Neon, no de `pg_dump`. El detalle está en la sección 10 de la especificación.
 
 ## 3. Backend (`apps/api`)
 
@@ -81,7 +81,7 @@ scripts/   seed de alimentos
 | Librería de UI | React | 19.3 | Componentes |
 | Build y servidor de desarrollo | Vite | 8.4 | Compilar, recargar al guardar y hacer proxy de `/api` |
 | Estilos | Tailwind CSS | 4.3 | Utilidades CSS sobre los tokens de diseño |
-| Rutas | React Router | 8.5 | Navegación entre pantallas |
+| Rutas | React Router | 7.18 | Navegación entre pantallas. La 8 pide Node 22.22 o superior (ver `docs/PROGRESO.md`) |
 | Datos del servidor | TanStack Query | 5.108 | Caché, reintentos y actualizaciones optimistas |
 | Formularios | React Hook Form + Zod | 7.92 / 4.6 | Formularios y validación |
 | Gráficos | Recharts | 3.11 | Progreso de peso, kcal y proteína (carga diferida) |

@@ -1,0 +1,49 @@
+/*
+ * Design tokens (spec section 9.1). The palette holds each raw color once and the
+ * role tokens pick from it, so a tone is tuned in a single place. light-dark()
+ * follows the system preference; from phase 6, data-theme on <html> forces one scheme.
+ */
+:root {
+  --navy-950: #050a30;
+  --navy-900: #0e1545;
+  --navy-800: #1f2a5c;
+  --mist-50: #f4f6fc;
+  --mist-200: #d9dce8;
+  --slate-300: #a9aecb;
+  --slate-600: #5b5f7a;
+  --white: #ffffff;
+  --gold-500: #d4a72c;
+  --gold-300: #e6c15a;
+  --rocoto-700: #b8352a;
+  --rocoto-300: #ec7366;
+  --aji-900: #7e5300;
+  --aji-700: #b97f00;
+  --aji-300: #f2be45;
+  --palta-700: #4f7224;
+  --palta-300: #9cc45f;
+
+  color-scheme: light dark;
+
+  --bg: light-dark(var(--mist-50), var(--navy-950));
+  --surface: light-dark(var(--white), var(--navy-900));
+  --ink: light-dark(var(--navy-950), var(--mist-50));
+  --ink-soft: light-dark(var(--slate-600), var(--slate-300));
+  --line: light-dark(var(--mist-200), var(--navy-800));
+  --primary: light-dark(var(--navy-950), var(--gold-300));
+  --on-primary: light-dark(var(--white), var(--navy-950));
+  /* Gold is never a text color on light backgrounds (2.2:1): bars and indicators only. */
+  --accent: light-dark(var(--gold-500), var(--gold-300));
+  --on-accent: var(--navy-950);
+  --protein: light-dark(var(--rocoto-700), var(--rocoto-300));
+  --carbs: light-dark(var(--aji-700), var(--aji-300));
+  --carbs-ink: light-dark(var(--aji-900), var(--aji-300));
+  --fat: light-dark(var(--palta-700), var(--palta-300));
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

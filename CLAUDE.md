@@ -23,16 +23,21 @@ El usuario principal es un estudiante de Ingeniería de Sistemas en Lima que ent
 Mantén esta sección al día cuando cambien.
 
 ```bash
-docker compose up -d db                               # PostgreSQL
+cp .env.example .env                                  # una vez: un solo .env en la raíz
+docker compose up -d db                               # PostgreSQL en 127.0.0.1:5433 (bases arkafood y arkafood_test)
+docker compose down -v                                # borra la base local; al subir se recrea arkafood_test
+cd apps/api && uv sync                                # dependencias de la API
 cd apps/api && uv run alembic upgrade head            # migraciones
-cd apps/api && uv run python -m app.scripts.seed_foods  # carga data/alimentos_peru.json
-cd apps/api && uv run fastapi dev app/main.py         # API en :8000 (docs en /docs)
-cd apps/api && uv run pytest                          # tests API
+cd apps/api && uv run python -m app.scripts.seed_foods  # carga data/alimentos_peru.json (desde la fase 1)
+cd apps/api && uv run fastapi dev app/main.py         # API en 127.0.0.1:8000 (docs en /docs)
+cd apps/api && uv run pytest                          # tests API (contra arkafood_test)
 cd apps/api && uv run ruff check . && uv run ruff format --check .
-cd apps/web && npm run dev                            # web en :5173 (proxy /api -> :8000)
+cd apps/web && npm install                            # dependencias de la web
+cd apps/web && npm run dev                            # web en :5173 (proxy /api -> 127.0.0.1:8000)
 cd apps/web && npm test                               # tests web
-cd apps/web && npm run lint && npm run typecheck
-cd apps/web && npm run gen:api                       # tipos TS desde la API (con la API corriendo)
+cd apps/web && npm run lint && npm run typecheck      # ESLint + Prettier y tsc
+cd apps/web && npm run build                          # build de producción en dist/
+cd apps/web && npm run gen:api                        # tipos TS desde la API (con la API corriendo)
 python data/recalcular_platos.py --check              # valida el dataset
 ```
 

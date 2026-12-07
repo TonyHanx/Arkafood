@@ -344,7 +344,7 @@ Base `/api/v1`, JSON. Autenticación por cookie httpOnly `arkafood_session` (web
 { "error": { "code": "not_found", "message": "No encontramos ese alimento.", "details": null } }
 ```
 
-Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401), `forbidden` (403), `not_found` (404), `conflict` (409), `rate_limited` (429) e `internal_error` (500). Los mensajes van en español, listos para mostrarse. Un recurso de otro usuario responde 404, para no revelar que existe.
+Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401), `forbidden` (403), `not_found` (404), `method_not_allowed` (405), `conflict` (409), `rate_limited` (429) e `internal_error` (500). Los mensajes van en español, listos para mostrarse. Un recurso de otro usuario responde 404, para no revelar que existe.
 
 **Números:** los esquemas de respuesta exponen `float`, no `Decimal`, porque Pydantic v2 serializa `Decimal` como texto (`"175.8"`). Así el JSON trae números y openapi-typescript genera `number`. La precisión de cada campo sigue 4.1.
 
@@ -500,23 +500,33 @@ apps/web/src/
 
 ### 9.1 Color
 
-Tokens en `src/styles/tokens.css`, nombrados por su función:
+Paleta: azul marino, blanco y dorado. Los tokens viven en `src/styles/tokens.css` en dos capas: una paleta que define cada color una sola vez (`--navy-950`, `--gold-500`, …) y los tokens de rol, que eligen de esa paleta. Para ajustar un tono se cambia una sola línea. Tailwind solo conoce los tokens de rol (`bg-surface`, `text-primary`, `bg-accent`…); su paleta por defecto está desactivada.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#F6F1F8` | `#17101B` | Fondo, un lila muy claro ("chicha clara") |
-| `--surface` | `#FFFFFF` | `#221829` | Hojas, diálogos, inputs |
-| `--ink` | `#26182D` | `#F4EEF6` | Texto principal |
-| `--ink-soft` | `#66596E` | `#B9ACC0` | Texto secundario |
-| `--line` | `#E2D8E8` | `#3A2D42` | Divisores y fondo de las barras |
-| `--brand` | `#43205A` | `#CBA8E2` | Maíz morado: número principal, botón primario, foco |
-| `--on-brand` | `#FFFFFF` | `#17101B` | Texto sobre `--brand` |
+| `--bg` | `#F4F6FC` | `#050A30` | Fondo |
+| `--surface` | `#FFFFFF` | `#0E1545` | Tarjetas, barra de navegación, hojas, diálogos, inputs |
+| `--ink` | `#050A30` | `#F4F6FC` | Texto principal |
+| `--ink-soft` | `#5B5F7A` | `#A9AECB` | Texto secundario |
+| `--line` | `#D9DCE8` | `#1F2A5C` | Bordes, divisores y pista de las barras |
+| `--primary` | `#050A30` | `#E6C15A` | Número principal, botón primario, foco, texto del ítem activo del menú |
+| `--on-primary` | `#FFFFFF` | `#050A30` | Texto sobre `--primary` |
+| `--accent` | `#D4A72C` | `#E6C15A` | Dorado: rayita del ítem activo, barras de progreso, detalles |
+| `--on-accent` | `#050A30` | `#050A30` | Texto sobre `--accent` |
 | `--protein` | `#B8352A` | `#EC7366` | Rocoto: proteína |
 | `--carbs` | `#B97F00` | `#F2BE45` | Ají amarillo: relleno de barras de carbohidratos |
 | `--carbs-ink` | `#7E5300` | `#F2BE45` | Texto de carbohidratos |
 | `--fat` | `#4F7224` | `#9CC45F` | Palta: grasa |
 
-Contraste verificado: todos los textos llegan a 4.5:1 sobre `--bg` y `--surface`. El relleno de carbohidratos en modo claro llega a 3:1 y siempre va acompañado de su valor en texto. Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para animal y con rayado diagonal para vegetal, siempre con su porcentaje escrito. El modo oscuro sigue a `prefers-color-scheme`; desde la fase 6 también hay preferencia manual con `data-theme` en `<html>`.
+**Regla del dorado:** `--accent` nunca es color de texto (en modo claro da 2.2:1 sobre blanco). Sobre el dorado, el texto va en `--on-accent`. Una prueba (`src/styles/tokens.test.ts`) falla si algún componente usa `text-accent`.
+
+**Contraste verificado** (la misma prueba lo recalcula desde `tokens.css`):
+
+- Todos los pares de texto llegan a 4.5:1 en claro y en oscuro. El más justo es el texto secundario claro sobre el fondo (5.8:1); los colores de macros como texto quedan entre 5.2:1 y 11.2:1.
+- Como elemento gráfico, el dorado claro `#D4A72C` no llega al 3:1 que WCAG pide a los gráficos: 2.2:1 sobre `--surface`, 2.1:1 sobre `--bg` y 1.6:1 contra la pista `--line`. Se acepta porque nunca es la única señal: el ítem activo también va en negrita y con `aria-current`, y las barras siempre llevan su valor en texto. En oscuro, `#E6C15A` llega a 7.9:1 contra la pista.
+- El relleno de carbohidratos en modo claro llega a 3.2:1 y siempre va acompañado de su valor en texto.
+
+Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para animal y con rayado diagonal para vegetal, siempre con su porcentaje escrito. El modo oscuro sigue a `prefers-color-scheme`; desde la fase 6 también hay preferencia manual con `data-theme` en `<html>`.
 
 ### 9.2 Tipografía
 
@@ -636,7 +646,8 @@ FOODS_DATA_PATH=../../data/alimentos_peru.json
 - **Variables en Render:** `DATABASE_URL` (Neon), `JWT_SECRET`, `JWT_EXPIRES_MINUTES`, `COOKIE_SECURE=true`, `APP_ENV=production`, `FOODS_DATA_PATH`, `WEB_DIST_PATH` (carpeta del build dentro de la imagen) y `FORWARDED_ALLOW_IPS` (Render está detrás de un proxy: sin ella, el límite de intentos de login vería la IP del proxy y no la del cliente). `CORS_ORIGINS` vacío.
 - **Limitaciones de los planes gratis:**
   - El servicio de Render se apaga tras 15 minutos sin tráfico y tarda cerca de un minuto en volver: la primera visita después de una pausa es lenta.
-  - Neon gratis tiene 1 GB por proyecto y también suspende el cómputo sin actividad, así que la primera consulta tras una pausa tarda un poco más.
+  - Neon Free tiene 1 GB por proyecto (confirmado en su documentación; subió de 0.5 GB en octubre de 2026) y apaga el cómputo tras 5 minutos sin actividad, sin opción de desactivarlo en ese plan.
+  - Riesgo conocido: como Render y Neon se duermen, la primera petición tras un rato sin uso tiene un arranque en frío de varios segundos (y cerca de un minuto si Render también estaba apagado). La interfaz debe mostrar un estado de carga claro en ese caso.
   - Los backups dependen de la restauración de Neon, no de `pg_dump`.
 - **En desarrollo nada cambia:** PostgreSQL sigue en Docker en el puerto 5433, la API en `fastapi dev` y la web en Vite.
 

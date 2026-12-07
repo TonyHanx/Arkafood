@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# The data script writes CSV with CRLF and Excel on Windows expects it.
+data/*.csv text eol=crlf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

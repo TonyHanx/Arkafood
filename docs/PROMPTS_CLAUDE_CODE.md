@@ -136,7 +136,7 @@ FASE 6: pulido y despliegue.
 
 Lee @docs/PROGRESO.md y, en @docs/ESPECIFICACION.md, las secciones 9, 10, 12 y la Fase 6.
 
-1. PWA con vite-plugin-pwa: manifest, íconos (un ícono simple con la "A" de ArkaFood sobre el color --brand) y service worker que guarde el shell. Sin escritura offline.
+1. PWA con vite-plugin-pwa: manifest, íconos (un ícono simple con la "A" de ArkaFood en dorado --accent sobre el azul marino --primary) y service worker que guarde el shell. Sin escritura offline.
 2. Tema manual (sistema, claro u oscuro) en /perfil.
 3. Límite de intentos de login, exportar datos (CSV en zip) y eliminar cuenta pidiendo la contraseña.
 4. Auditoría de accesibilidad y rendimiento: corrige lo que marque Lighthouse hasta llegar a 90 o más en accesibilidad y buenas prácticas, y revisa el tamaño del bundle.
