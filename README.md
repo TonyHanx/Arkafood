@@ -18,7 +18,7 @@ docs/      Especificación, ficha técnica y bitácora
 
 ## Requisitos
 
-- Node.js 22.12 o superior
+- Node.js 22.22 o superior (lo pide React Router 8)
 - [uv](https://docs.astral.sh/uv/) (instala Python 3.12 si no lo tienes)
 - Docker Desktop
 

@@ -81,7 +81,7 @@ scripts/   seed de alimentos
 | Librería de UI | React | 19.3 | Componentes |
 | Build y servidor de desarrollo | Vite | 8.4 | Compilar, recargar al guardar y hacer proxy de `/api` |
 | Estilos | Tailwind CSS | 4.3 | Utilidades CSS sobre los tokens de diseño |
-| Rutas | React Router | 7.18 | Navegación entre pantallas. La 8 pide Node 22.22 o superior (ver `docs/PROGRESO.md`) |
+| Rutas | React Router | 8.5 | Navegación entre pantallas, en modo data (`createBrowserRouter`). Pide Node 22.22 o superior |
 | Datos del servidor | TanStack Query | 5.108 | Caché, reintentos y actualizaciones optimistas |
 | Formularios | React Hook Form + Zod | 7.92 / 4.6 | Formularios y validación |
 | Gráficos | Recharts | 3.11 | Progreso de peso, kcal y proteína (carga diferida) |

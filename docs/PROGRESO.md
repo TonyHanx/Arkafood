@@ -44,8 +44,8 @@ Formato: fecha, decisión y motivo.
 - 2026-12-05: La fecha de Hoy se arma con `formatToParts` ("Jueves 24 de setiembre"); los nombres en la carta se muestran completos y se recortan con "…".
 - 2026-12-05: Los scripts de Python fuerzan su salida a UTF-8, porque la consola de Windows mostraba mal las tildes.
 - 2026-12-05: El despliegue pasa de una VM de OCI a Render + Neon (planes gratis): un solo Web Service donde FastAPI sirve la API y el build de React en el mismo dominio, PostgreSQL administrado en Neon y despliegue automático desde `main`. Motivo: sin VM ni Caddy que administrar, y la cookie sigue funcionando sin CORS. Se aceptan sus límites: el servicio se apaga tras 15 minutos sin tráfico, Neon tiene 1 GB y los backups dependen de su restauración.
-- 2026-12-05: React Router 7.18 en vez de 8.5: la 8 pide Node 22.22 o superior y el entorno tiene Node 22.19.
-- 2026-12-05: `RouterProvider` se importa de `react-router` y no de `react-router/dom`: en Vitest los dos entrypoints cargaban copias distintas (CJS y ESM) con contextos de router separados. La variante de `/dom` solo agrega `flushSync`, que no usamos.
+- 2026-12-05: React Router 7.18 en vez de 8.5: la 8 pide Node 22.22 o superior y el entorno tiene Node 22.19. Reemplazada el 2026-12-07.
+- 2026-12-05: `RouterProvider` se importa de `react-router` y no de `react-router/dom`: en Vitest los dos entrypoints cargaban copias distintas (CJS y ESM) con contextos de router separados. La variante de `/dom` solo agrega `flushSync`, que no usamos. Reemplazada el 2026-12-07.
 - 2026-12-05: La plantilla de Vite ahora trae oxlint; se reemplazó por ESLint (`recommendedTypeChecked`) + Prettier, como pide el stack.
 - 2026-12-05: Nuevo código de error `method_not_allowed` (405), porque Starlette lo devuelve cuando el método no corresponde a la ruta.
 - 2026-12-05: Tokens de color con `light-dark()`: un solo valor por token. El tema manual de la fase 6 solo tendrá que cambiar `color-scheme` con `data-theme`.
@@ -58,15 +58,18 @@ Formato: fecha, decisión y motivo.
 - 2026-12-07: El dorado nunca es color de texto sobre fondos claros (2.2:1 sobre blanco); sobre el dorado, el texto va en `#050A30`. Como gráfico, el dorado claro tampoco llega a 3:1 (2.1 a 2.2:1 sobre fondo y superficie, 1.6:1 contra la pista `--line`); se acepta porque nunca es la única señal: el ítem activo va en negrita y con `aria-current`, y las barras siempre muestran su valor en texto.
 - 2026-12-07: `tokens.test.ts` recalcula el contraste WCAG de cada par de texto desde `tokens.css` (claro y oscuro) y falla si un componente usa `text-accent`. Para que Vitest lea el CSS, `vite.config.ts` habilita `test.css` solo para `tokens.css`.
 - 2026-12-07: El `min-height` del `body` ya era `100dvh` en `base.css` y en el CSS compilado; no se encontró ningún `360dvh` ni otra regla que agregue altura, así que no hubo cambio.
+- 2026-12-07: Node actualizado a 22.23.5 y React Router subido de 7.18 a 8.5. La migración fue directa: los cambios incompatibles de la v8 tocan `react-router-dom`, el middleware, `meta`, `hasErrorBoundary` y flags del modo framework, y no usamos nada de eso. `engines` y el README piden ahora Node 22.22 o superior.
+- 2026-12-07: Con la v8, que se publica solo como ESM, desaparecen las copias duplicadas en Vitest: `RouterProvider` vuelve a importarse de `react-router/dom`, como recomienda la documentación para apps web.
 
 ## Pendientes y deuda técnica
 
 Antes de la fase 1:
 
-- Actualizar Node a 22.22 o superior y evaluar subir React Router a la v8 (hoy está en la 7.18 por Node 22.19).
+- Hecho el 2026-12-07: Node actualizado a 22.23.5 y React Router subido a la v8.
 
 Más adelante:
 
+- Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Fase 1: documentar en el OpenAPI las respuestas 422 con `ErrorResponse` (hoy FastAPI publica su `HTTPValidationError`), para que `api-types.ts` tenga el formato de error real.
 - Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~100 KB gzip.
