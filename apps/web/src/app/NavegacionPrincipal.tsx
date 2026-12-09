@@ -21,7 +21,7 @@ function linkClassName({ isActive }: { isActive: boolean }) {
   return `${LINK_BASE} ${isActive ? LINK_ACTIVE : LINK_IDLE}`;
 }
 
-export function MainNav() {
+export function NavegacionPrincipal() {
   return (
     <nav
       aria-label="Principal"

@@ -22,7 +22,7 @@ function Icon({ children, ...props }: IconProps & { children: ReactNode }) {
   );
 }
 
-export function TodayIcon(props: IconProps) {
+export function IconoHoy(props: IconProps) {
   return (
     <Icon {...props}>
       <rect x="3.5" y="5" width="17" height="15" rx="2" />
@@ -32,7 +32,7 @@ export function TodayIcon(props: IconProps) {
   );
 }
 
-export function AddIcon(props: IconProps) {
+export function IconoAgregar(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="12" r="8.5" />
@@ -41,7 +41,7 @@ export function AddIcon(props: IconProps) {
   );
 }
 
-export function ProgressIcon(props: IconProps) {
+export function IconoProgreso(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M4 19.5h16" />
@@ -50,7 +50,7 @@ export function ProgressIcon(props: IconProps) {
   );
 }
 
-export function ProfileIcon(props: IconProps) {
+export function IconoPerfil(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="8.5" r="3.5" />

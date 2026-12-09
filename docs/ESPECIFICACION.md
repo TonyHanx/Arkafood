@@ -486,8 +486,8 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 ```
 apps/web/src/
   app/          router, providers, layout
-  features/     auth/ onboarding/ diary/ foods/ progress/ profile/
-  components/   UI compartida: Button, Sheet, ProgressBar, NumberStepper, DateNavigator...
+  features/     acceso/ bienvenida/ diario/ alimentos/ progreso/ perfil/
+  components/   UI compartida: Boton, Hoja, BarraProgreso, SelectorCantidad, NavegadorFecha...
   lib/          cliente de API (fetch con credentials) y tipos generados, formateadores Intl es-PE, fechas
   styles/       tokens.css, base.css
 ```
@@ -578,7 +578,7 @@ Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
 
 ### 9.4 Componentes clave
 
-`ProgressBar` (siempre con su valor en texto), `MacroRow`, `MealSection` con filas de puntos guía, `NumberStepper`, `Sheet`/`Dialog`, `SearchInput`, `CategoryChips`, `DateNavigator`, `EmptyState` y `Toast`.
+`BarraProgreso` (siempre con su valor en texto), `FilaMacro`, `SeccionComida` con filas de puntos guía, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
 
 ### 9.5 Movimiento
 
@@ -697,7 +697,7 @@ arkafood/
 - API: registro, login, logout y `/auth/me`; rutas protegidas sin sesión dan 401; aislamiento entre usuarios da 404; CRUD del diario y el resumen del ejemplo de la sección 7; criterios de búsqueda de la sección 5; seed idempotente.
 - Cobertura objetivo: 80 % o más en `app/services`.
 
-**Frontend** (Vitest + Testing Library): formateadores `es-PE`, vista previa de porciones, `MealSection` (subtotales y estado vacío) y el flujo de agregar con la API simulada.
+**Frontend** (Vitest + Testing Library): formateadores `es-PE`, vista previa de porciones, `SeccionComida` (subtotales y estado vacío) y el flujo de agregar con la API simulada.
 
 **E2E** (fase 6, Playwright): registrarse, completar el onboarding, agregar 2 panes franceses al desayuno y ver 176 kcal consumidas. Contra Render, la prueba primero "despierta" el servicio con `/api/v1/health` y espera hasta un par de minutos.
 

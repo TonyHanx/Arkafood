@@ -1,38 +1,38 @@
 import type { RouteObject } from 'react-router';
 
-import { LoginPage } from '../features/auth/LoginPage';
-import { RegisterPage } from '../features/auth/RegisterPage';
-import { TodayPage } from '../features/diary/TodayPage';
-import { AddFoodPage } from '../features/foods/AddFoodPage';
-import { FoodDetailPage } from '../features/foods/FoodDetailPage';
-import { NewFoodPage } from '../features/foods/NewFoodPage';
-import { WelcomePage } from '../features/onboarding/WelcomePage';
-import { ProfilePage } from '../features/profile/ProfilePage';
-import { ProgressPage } from '../features/progress/ProgressPage';
-import { AppLayout } from './AppLayout';
-import { NotFoundPage } from './NotFoundPage';
-import { PublicLayout } from './PublicLayout';
+import { PaginaCrearCuenta } from '../features/acceso/PaginaCrearCuenta';
+import { PaginaIniciarSesion } from '../features/acceso/PaginaIniciarSesion';
+import { PaginaAgregar } from '../features/alimentos/PaginaAgregar';
+import { PaginaDetalleAlimento } from '../features/alimentos/PaginaDetalleAlimento';
+import { PaginaNuevoAlimento } from '../features/alimentos/PaginaNuevoAlimento';
+import { PaginaBienvenida } from '../features/bienvenida/PaginaBienvenida';
+import { PaginaHoy } from '../features/diario/PaginaHoy';
+import { PaginaPerfil } from '../features/perfil/PaginaPerfil';
+import { PaginaProgreso } from '../features/progreso/PaginaProgreso';
+import { LayoutPrincipal } from './LayoutPrincipal';
+import { LayoutPublico } from './LayoutPublico';
+import { PaginaNoEncontrada } from './PaginaNoEncontrada';
 
 // Spec section 8.1. Access screens go without the navigation bar.
 export const routes: RouteObject[] = [
   {
-    Component: PublicLayout,
+    Component: LayoutPublico,
     children: [
-      { path: '/login', Component: LoginPage },
-      { path: '/registro', Component: RegisterPage },
-      { path: '/bienvenida', Component: WelcomePage },
+      { path: '/login', Component: PaginaIniciarSesion },
+      { path: '/registro', Component: PaginaCrearCuenta },
+      { path: '/bienvenida', Component: PaginaBienvenida },
     ],
   },
   {
-    Component: AppLayout,
+    Component: LayoutPrincipal,
     children: [
-      { path: '/', Component: TodayPage },
-      { path: '/agregar', Component: AddFoodPage },
-      { path: '/alimentos/nuevo', Component: NewFoodPage },
-      { path: '/alimentos/:id', Component: FoodDetailPage },
-      { path: '/progreso', Component: ProgressPage },
-      { path: '/perfil', Component: ProfilePage },
-      { path: '*', Component: NotFoundPage },
+      { path: '/', Component: PaginaHoy },
+      { path: '/agregar', Component: PaginaAgregar },
+      { path: '/alimentos/nuevo', Component: PaginaNuevoAlimento },
+      { path: '/alimentos/:id', Component: PaginaDetalleAlimento },
+      { path: '/progreso', Component: PaginaProgreso },
+      { path: '/perfil', Component: PaginaPerfil },
+      { path: '*', Component: PaginaNoEncontrada },
     ],
   },
 ];

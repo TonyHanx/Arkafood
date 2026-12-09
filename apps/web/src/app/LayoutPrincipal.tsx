@@ -1,8 +1,8 @@
 import { Outlet } from 'react-router';
 
-import { MainNav } from './MainNav';
+import { NavegacionPrincipal } from './NavegacionPrincipal';
 
-export function AppLayout() {
+export function LayoutPrincipal() {
   return (
     <div className="lg:flex">
       <a
@@ -11,7 +11,7 @@ export function AppLayout() {
       >
         Saltar al contenido
       </a>
-      <MainNav />
+      <NavegacionPrincipal />
       <main
         id="contenido"
         tabIndex={-1}

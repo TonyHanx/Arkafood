@@ -59,6 +59,7 @@ Formato: fecha, decisión y motivo.
 - 2026-12-07: `tokens.test.ts` recalcula el contraste WCAG de cada par de texto desde `tokens.css` (claro y oscuro) y falla si un componente usa `text-accent`. Para que Vitest lea el CSS, `vite.config.ts` habilita `test.css` solo para `tokens.css`.
 - 2026-12-07: El `min-height` del `body` ya era `100dvh` en `base.css` y en el CSS compilado; no se encontró ningún `360dvh` ni otra regla que agregue altura, así que no hubo cambio.
 - 2026-12-07: Node actualizado a 22.23.5 y React Router subido de 7.18 a 8.5. La migración fue directa: los cambios incompatibles de la v8 tocan `react-router-dom`, el middleware, `meta`, `hasErrorBoundary` y flags del modo framework, y no usamos nada de eso. `engines` y el README piden ahora Node 22.22 o superior.
+- 2026-12-09: Carpetas de features y archivos de componentes y páginas en español, para que al recorrer el proyecto se entienda qué es cada cosa; el código sigue en inglés (regla en CLAUDE.md, "Convenciones"). El componente se llama igual que su archivo (`PaginaAgregar.tsx` exporta `PaginaAgregar`) para que los imports y la búsqueda sigan siendo directos. Features: `acceso` (login y registro), `bienvenida` (onboarding), `diario`, `alimentos`, `progreso` y `perfil`.
 - 2026-12-07: Con la v8, que se publica solo como ESM, desaparecen las copias duplicadas en Vitest: `RouterProvider` vuelve a importarse de `react-router/dom`, como recomienda la documentación para apps web.
 
 ## Pendientes y deuda técnica

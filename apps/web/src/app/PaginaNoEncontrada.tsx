@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-export function NotFoundPage() {
+export function PaginaNoEncontrada() {
   return (
     <>
       <title>Página no encontrada · ArkaFood</title>

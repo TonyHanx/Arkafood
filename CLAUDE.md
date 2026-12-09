@@ -55,12 +55,13 @@ python data/recalcular_platos.py --check              # valida el dataset
 ## Convenciones
 
 - Código, tablas, columnas, endpoints y commits en inglés. Todo texto visible al usuario en español del Perú, tuteando.
+- Nombres en el frontend: las carpetas de features y los archivos de componentes y páginas van en español, y el componente se llama igual que su archivo (`features/alimentos/PaginaAgregar.tsx` exporta `PaginaAgregar`; también `ChipsCategorias.tsx`, `EstadoVacio.tsx`). Las páginas empiezan con `Pagina`. Las carpetas técnicas no cambian (`src/app`, `src/lib`, `src/components`, `src/styles`; en la API `app/models`, `app/services`, etc.), y los archivos que no son componentes siguen en inglés (`api.ts`, `routes.ts`, `format.ts`). Dentro del código todo sigue en inglés: variables, funciones, hooks, props, tipos, tablas, columnas, endpoints y esquemas de la API. El tipo de las props de un componente se llama `Props` y no se exporta.
 - API REST bajo `/api/v1`. Routers delgados, lógica en `app/services/`, esquemas Pydantic separados de los modelos ORM. Errores con el formato de la especificación.
 - Los alimentos guardan nutrientes por 100 g. Cada registro del diario guarda la cantidad en gramos y un snapshot de sus nutrientes: si luego se edita el alimento, el historial no cambia.
 - El "día" del diario es la fecha local del usuario (por defecto `America/Lima`, UTC-5). Los timestamps se guardan en UTC.
 - Redondea solo al mostrar: kcal enteras, macros con un decimal.
 - La lógica de cálculo nutricional vive en funciones puras con tests (backend `app/services/nutrition.py`; el frontend solo previsualiza).
-- Frontend organizado por features (`src/features/diary`, `src/features/foods`, ...). Estado del servidor con TanStack Query, sin duplicarlo en estados globales.
+- Frontend organizado por features (`src/features/diario`, `src/features/alimentos`, ...). Estado del servidor con TanStack Query, sin duplicarlo en estados globales.
 - Mobile-first: todo debe funcionar a 360 px de ancho. Tokens de diseño en variables CSS (sección 9); no metas colores ni tamaños sueltos en los componentes.
 - Accesibilidad: foco visible, labels reales en inputs, contraste AA, objetivos táctiles de 44 px y nunca el color como única señal.
 

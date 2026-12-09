@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 
-import { AddIcon, ProfileIcon, ProgressIcon, TodayIcon } from '../components/icons';
+import { IconoAgregar, IconoPerfil, IconoProgreso, IconoHoy } from '../components/iconos';
 
 export type NavItem = {
   to: string;
@@ -9,8 +9,8 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/', label: 'Hoy', Icon: TodayIcon },
-  { to: '/agregar', label: 'Agregar', Icon: AddIcon },
-  { to: '/progreso', label: 'Progreso', Icon: ProgressIcon },
-  { to: '/perfil', label: 'Perfil', Icon: ProfileIcon },
+  { to: '/', label: 'Hoy', Icon: IconoHoy },
+  { to: '/agregar', label: 'Agregar', Icon: IconoAgregar },
+  { to: '/progreso', label: 'Progreso', Icon: IconoProgreso },
+  { to: '/perfil', label: 'Perfil', Icon: IconoPerfil },
 ];
