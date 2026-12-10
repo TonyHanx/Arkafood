@@ -21,10 +21,297 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/foods/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Categorías de alimentos, en orden */
+        get: operations["read_categories_api_v1_foods_categories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buscar alimentos */
+        get: operations["read_foods_api_v1_foods_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/{food_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detalle de un alimento */
+        get: operations["read_food_api_v1_foods__food_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ErrorBody */
+        ErrorBody: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Details */
+            details?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * ErrorResponse
+         * @example {
+         *       "error": {
+         *         "code": "not_found",
+         *         "message": "No encontramos lo que buscas."
+         *       }
+         *     }
+         */
+        ErrorResponse: {
+            error: components["schemas"]["ErrorBody"];
+        };
+        /**
+         * FoodCategoryResponse
+         * @example {
+         *       "id": "platos_fondo",
+         *       "name": "Platos de fondo",
+         *       "sort_order": 0
+         *     }
+         */
+        FoodCategoryResponse: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Sort Order */
+            sort_order: number;
+        };
+        /** FoodComponent */
+        FoodComponent: {
+            /** Position */
+            position: number;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Grams
+             * @description Gramos tal como se sirven.
+             */
+            grams: number;
+        };
+        /**
+         * FoodDetail
+         * @example {
+         *       "animal_protein_pct": 75,
+         *       "category_id": "platos_fondo",
+         *       "components": [
+         *         {
+         *           "food_id": "0b8d1f0e-6a43-4f7e-9d0b-2a51c3e4f6a7",
+         *           "grams": 120,
+         *           "name": "Bistec de res a la plancha",
+         *           "position": 1
+         *         }
+         *       ],
+         *       "data_origin": "receta",
+         *       "high_protein": false,
+         *       "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
+         *       "is_archived": false,
+         *       "name": "Lomo saltado con arroz y papas fritas",
+         *       "per_100g": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 18.78,
+         *         "fat_g": 7.56,
+         *         "fiber_g": 1.31,
+         *         "kcal": 174.3,
+         *         "protein_g": 7.76
+         *       },
+         *       "per_serving": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 112.3,
+         *         "fat_g": 45.21,
+         *         "fiber_g": 7.83,
+         *         "kcal": 1042.31,
+         *         "protein_g": 46.4
+         *       },
+         *       "protein_group": "mixta",
+         *       "serving_g": 598,
+         *       "serving_label": "1 plato",
+         *       "state": "preparado"
+         *     }
+         */
+        FoodDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Category Id */
+            category_id: string;
+            /**
+             * Serving Label
+             * @description Porción típica en lenguaje casero.
+             */
+            serving_label: string;
+            /**
+             * Serving G
+             * @description Gramos de la porción típica.
+             */
+            serving_g: number;
+            /** High Protein */
+            high_protein: boolean;
+            /**
+             * Protein Group
+             * @description Vacío si el alimento tiene menos de 1 g de proteína por 100 g.
+             */
+            protein_group: ("animal" | "vegetal" | "mixta") | null;
+            /** @description Nutrientes por 100 g, tal como se guardan. */
+            per_100g: components["schemas"]["NutrientValues"];
+            /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
+            per_serving: components["schemas"]["NutrientValues"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "crudo" | "cocido" | "frito" | "preparado" | "fresco" | "procesado" | "bebida";
+            /**
+             * Animal Protein Pct
+             * @description Porcentaje de la proteína que es de origen animal.
+             */
+            animal_protein_pct: number;
+            /**
+             * Data Origin
+             * @enum {string}
+             */
+            data_origin: "referencia" | "estimado" | "receta" | "usuario";
+            /** Notes */
+            notes: string | null;
+            /**
+             * Is Archived
+             * @description Los archivados no salen en la búsqueda.
+             */
+            is_archived: boolean;
+            /**
+             * Components
+             * @description Ingredientes si es receta; si no, vacío.
+             */
+            components: components["schemas"]["FoodComponent"][];
+        };
+        /**
+         * FoodPage
+         * @example {
+         *       "items": [
+         *         {
+         *           "category_id": "platos_fondo",
+         *           "high_protein": false,
+         *           "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
+         *           "name": "Lomo saltado con arroz y papas fritas",
+         *           "per_100g": {
+         *             "alcohol_g": 0,
+         *             "carbs_g": 18.78,
+         *             "fat_g": 7.56,
+         *             "fiber_g": 1.31,
+         *             "kcal": 174.3,
+         *             "protein_g": 7.76
+         *           },
+         *           "per_serving": {
+         *             "alcohol_g": 0,
+         *             "carbs_g": 112.3,
+         *             "fat_g": 45.21,
+         *             "fiber_g": 7.83,
+         *             "kcal": 1042.31,
+         *             "protein_g": 46.4
+         *           },
+         *           "protein_group": "mixta",
+         *           "serving_g": 598,
+         *           "serving_label": "1 plato"
+         *         }
+         *       ],
+         *       "limit": 20,
+         *       "offset": 0,
+         *       "total": 1
+         *     }
+         */
+        FoodPage: {
+            /** Items */
+            items: components["schemas"]["FoodSummary"][];
+            /**
+             * Total
+             * @description Cantidad de alimentos que cumplen los filtros.
+             */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** FoodSummary */
+        FoodSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Category Id */
+            category_id: string;
+            /**
+             * Serving Label
+             * @description Porción típica en lenguaje casero.
+             */
+            serving_label: string;
+            /**
+             * Serving G
+             * @description Gramos de la porción típica.
+             */
+            serving_g: number;
+            /** High Protein */
+            high_protein: boolean;
+            /**
+             * Protein Group
+             * @description Vacío si el alimento tiene menos de 1 g de proteína por 100 g.
+             */
+            protein_group: ("animal" | "vegetal" | "mixta") | null;
+            /** @description Nutrientes por 100 g, tal como se guardan. */
+            per_100g: components["schemas"]["NutrientValues"];
+            /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
+            per_serving: components["schemas"]["NutrientValues"];
+        };
         /**
          * HealthResponse
          * @example {
@@ -43,6 +330,21 @@ export interface components {
              * @enum {string}
              */
             database: "ok" | "error";
+        };
+        /** NutrientValues */
+        NutrientValues: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+            /** Alcohol G */
+            alcohol_g: number;
         };
     };
     responses: never;
@@ -84,6 +386,154 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    read_categories_api_v1_foods_categories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodCategoryResponse"][];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "limit": "Debe ser menor o igual que 50."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_foods_api_v1_foods_get: {
+        parameters: {
+            query?: {
+                /** @description Texto a buscar. Ignora tildes, mayúsculas y signos. */
+                q?: string | null;
+                /** @description Id de una categoría. */
+                category?: string | null;
+                /** @description Solo altos en proteína. */
+                high_protein?: boolean | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodPage"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "limit": "Debe ser menor o igual que 50."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_food_api_v1_foods__food_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodDetail"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "limit": "Debe ser menor o igual que 50."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

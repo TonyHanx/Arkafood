@@ -14,6 +14,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    unstubGlobals: true,
     // Vitest blanks CSS imports by default; the token contrast test reads tokens.css.
     css: { include: [/tokens\.css/] },
   },

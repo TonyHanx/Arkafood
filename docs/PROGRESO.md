@@ -7,7 +7,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | Fase | Estado | Fecha | Notas |
 |---|---|---|---|
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
-| 1. Base de alimentos | en curso | 2026-12-09 | API lista: seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados; 77 pruebas y 100 % de cobertura en `app/services`. Faltan las pantallas |
+| 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
 | 2. Cuentas y metas | pendiente | | |
 | 3. Diario | pendiente | | |
 | 4. Proteína y progreso | pendiente | | |
@@ -69,7 +69,15 @@ Formato: fecha, decisión y motivo.
 - 2026-12-09: `recipe_components.position` empieza en 1 y `component_id` lleva índice, para consultar en qué recetas aparece un alimento.
 - 2026-12-09: Los errores 404 y 422 se documentan en OpenAPI con `ErrorResponse` (`error_response_doc` en `app/errors.py`). FastAPI ya no publica su `HTTPValidationError`.
 - 2026-12-09: Las pruebas de la API de alimentos cargan el dataset una vez por módulo en una transacción abierta; cada prueba trabaja en un savepoint que se revierte.
-- 2026-12-09: Búsqueda medida con `EXPLAIN ANALYZE` en desarrollo: unos 1 ms por consulta SQL, de 7 a 10 ms en el servicio y 15 ms por HTTP (meta: menos de 150 ms). Con 222 filas PostgreSQL prefiere leer la tabla completa; forzando índices, `LIKE` y `%>` usan `ix_foods_search_text_trgm` con un `BitmapOr`.
+- 2026-12-09: Búsqueda medida con `EXPLAIN ANALYZE` en desarrollo: unos 1 ms por consulta SQL, de 7 a 10 ms en el servicio y 15 ms por HTTP (meta: menos de 150 ms). Con 222 filas PostgreSQL prefiere leer la tabla completa; forzando índices, `LIKE` y `%>` usan `ix_foods_search_text_trgm` con un `BitmapOr`. Repetida al cerrar las pantallas: 1 ms en SQL, de 9 a 27 ms en el servicio y de 15 a 43 ms por HTTP a través del proxy de Vite.
+- 2026-12-09: La web pide datos con TanStack Query. `src/lib/api.ts` convierte el sobre de error en `ApiError` con el mensaje en español (estado 0 = sin conexión) y `createQueryClient` reintenta dos veces solo los errores de red y de servidor, nunca los 4xx. Las categorías no se vuelven a pedir; el resto vale 5 minutos.
+- 2026-12-09: La búsqueda vive en la URL (`q`, `categoria`, `proteina=alta`, con `replace` para no llenar el historial). Cada resultado pasa la búsqueda en el estado del router, y "Volver a la búsqueda" regresa a ella; ese estado solo se acepta si apunta a `/agregar`.
+- 2026-12-09: Los números se redondean con `Intl.NumberFormat('es-PE')`, que redondea la mitad hacia arriba sobre la forma decimal más corta del número (1.15 → 1.2), igual que `ROUND_HALF_UP` en la API. No hace falta una función propia; las pruebas fijan los casos de mitades.
+- 2026-12-09: La línea de cada resultado pone la proteína primero ("46.4 g de proteína en 1 plato ........ 1,042 kcal"). Los datos son los del ejemplo de la sección 8.2, en otro orden, porque `LineaCarta` recorta el final con "…" y, en 360 px, una porción larga se comía la proteína.
+- 2026-12-09: Desde 1280 px los filtros pasan a una columna a la derecha; debajo de ese ancho son una fila con desplazamiento horizontal. En las dos formas el orden del teclado es buscador, filtros y resultados.
+- 2026-12-09: Mientras carga otra búsqueda se ven los resultados anteriores atenuados (`aria-busy`); el esqueleto solo aparece en la primera carga y después de 300 ms (`useDelayedFlag`).
+- 2026-12-09: En el detalle, un id mal formado (422) se muestra igual que uno inexistente (404): "No encontramos este alimento" con "Buscar alimentos". Los demás errores usan `EstadoError` con "Reintentar".
+- 2026-12-09: Las pruebas de la web usan una API de alimentos falsa (`src/test/fakeFoodsApi.ts`) que reemplaza `fetch`, y `renderApp` monta el router completo. Sin MSW ni user-event, para no sumar dependencias; `unstubGlobals` restaura `fetch` después de cada prueba. Se comprobó que fallan al quitar el estado de vuelta, la `q` de la URL, la paginación, el 422 como no encontrado, la fila de alcohol o el segundo toque de un chip.
 
 ## Pendientes y deuda técnica
 
@@ -82,9 +90,11 @@ Más adelante:
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
-- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~100 KB gzip.
+- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~115 KB gzip.
+- Al cambiar de pantalla, el foco queda en el `body` y un lector de pantalla no anuncia la página nueva. Mover el foco al `h1` (o anunciar el título) desde el layout; a más tardar en la fase 6.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).
+- Fase de mejoras de diseño: en `/alimentos/:id` no queda marcado ningún ítem del menú. Debería seguir activo "Agregar", porque el detalle se abre desde la búsqueda (hoy `NavegacionPrincipal` solo marca la ruta exacta de cada `NavLink`).
 
 ## Problemas conocidos
 

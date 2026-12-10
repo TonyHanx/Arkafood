@@ -58,3 +58,36 @@ export function IconoPerfil(props: IconProps) {
     </Icon>
   );
 }
+
+export function IconoBuscar(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5" />
+    </Icon>
+  );
+}
+
+export function IconoCerrar(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m6 6 12 12M18 6 6 18" />
+    </Icon>
+  );
+}
+
+export function IconoCheck(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </Icon>
+  );
+}
+
+export function IconoAtras(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M15 5.5 8.5 12l6.5 6.5" />
+    </Icon>
+  );
+}

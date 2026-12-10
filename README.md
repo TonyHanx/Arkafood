@@ -58,6 +58,7 @@ Comprueba que todo responde:
 - http://127.0.0.1:8000/api/v1/foods?q=lomo%20saltado → el lomo saltado con su porción
 - http://localhost:5173/api/v1/health → lo mismo, a través del proxy de Vite
 - http://localhost:5173 → la app con su navegación
+- http://localhost:5173/agregar → el buscador de alimentos; toca un resultado para ver su detalle
 
 ## Comandos del día a día
 

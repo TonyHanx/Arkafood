@@ -1,0 +1,150 @@
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+
+import {
+  FOODS,
+  manyFoods,
+  mockFetch,
+  respondLikeFoodsApi,
+  searchRequests,
+} from '../../test/fakeFoodsApi';
+import { renderApp } from '../../test/renderApp';
+
+function searchInput() {
+  return screen.getByRole('searchbox', { name: 'Busca un alimento o plato' });
+}
+
+function typeSearch(text: string) {
+  fireEvent.change(searchInput(), { target: { value: text } });
+}
+
+function filterChip(name: string) {
+  return within(screen.getByRole('group', { name: 'Filtros' })).getByRole('button', { name });
+}
+
+async function resultLinks() {
+  const list = await screen.findByRole('list', { name: 'Resultados' });
+  return within(list).getAllByRole('link');
+}
+
+describe('PaginaAgregar', () => {
+  it('shows the catalog while the search is empty', async () => {
+    const fetchMock = mockFetch();
+    renderApp('/agregar');
+
+    expect(await screen.findByText('3 alimentos')).toBeInTheDocument();
+    expect(searchInput()).toHaveFocus();
+    expect(searchRequests(fetchMock)[0]?.has('q')).toBe(false);
+    expect(await resultLinks()).toHaveLength(FOODS.length);
+  });
+
+  it('searches as you type and shows protein and kcal per serving', async () => {
+    const fetchMock = mockFetch();
+    const router = renderApp('/agregar');
+    await screen.findByText('3 alimentos');
+
+    typeSearch('lomo');
+
+    expect(await screen.findByText('1 resultado para «lomo»')).toBeInTheDocument();
+    const [lomo] = await resultLinks();
+    expect(lomo).toHaveTextContent('Lomo saltado con arroz y papas fritas');
+    expect(lomo).toHaveTextContent('46.4 g de proteína en 1 plato');
+    expect(lomo).toHaveTextContent('1,042 kcal');
+    expect(searchRequests(fetchMock).at(-1)?.get('q')).toBe('lomo');
+    expect(router.state.location.search).toBe('?q=lomo');
+  });
+
+  it('marks high-protein foods with a text badge', async () => {
+    mockFetch();
+    renderApp('/agregar?q=pechuga');
+
+    const [pechuga] = await resultLinks();
+    expect(pechuga).toHaveTextContent('Alto en proteína');
+    expect(pechuga).toHaveTextContent('33.8 g de proteína en 1 filete');
+  });
+
+  it('filters by category and high protein, and a second tap removes the filter', async () => {
+    const fetchMock = mockFetch();
+    const router = renderApp('/agregar');
+    await screen.findByText('3 alimentos');
+
+    fireEvent.click(filterChip('Bebidas'));
+    expect(await screen.findByText('1 alimento')).toBeInTheDocument();
+    expect(filterChip('Bebidas')).toHaveAttribute('aria-pressed', 'true');
+    expect(searchRequests(fetchMock).at(-1)?.get('category')).toBe('bebidas');
+    expect(router.state.location.search).toBe('?categoria=bebidas');
+
+    fireEvent.click(filterChip('Bebidas'));
+    fireEvent.click(filterChip('Alto en proteína'));
+    expect(await screen.findByText('1 alimento')).toBeInTheDocument();
+    expect(filterChip('Bebidas')).toHaveAttribute('aria-pressed', 'false');
+    expect(filterChip('Alto en proteína')).toHaveAttribute('aria-pressed', 'true');
+    const lastRequest = searchRequests(fetchMock).at(-1);
+    expect(lastRequest?.get('high_protein')).toBe('true');
+    expect(lastRequest?.has('category')).toBe(false);
+  });
+
+  it('explains an empty search and clears the filters', async () => {
+    mockFetch();
+    renderApp('/agregar?q=pechuga&categoria=bebidas&proteina=alta');
+
+    expect(
+      await screen.findByText(
+        'No encontramos «pechuga». Revisa cómo se escribe o crea el alimento.',
+      ),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+
+    expect(await screen.findByText('1 resultado para «pechuga»')).toBeInTheDocument();
+    expect(filterChip('Bebidas')).toHaveAttribute('aria-pressed', 'false');
+    expect(filterChip('Alto en proteína')).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('shows the network error and retries', async () => {
+    let failSearch = true;
+    mockFetch((url) => {
+      if (url.pathname === '/api/v1/foods' && failSearch) {
+        throw new TypeError('Failed to fetch');
+      }
+      return respondLikeFoodsApi(url);
+    });
+    renderApp('/agregar');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No pudimos conectar con el servidor. Revisa tu conexión y vuelve a intentarlo.',
+    );
+
+    failSearch = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    expect(await screen.findByText('3 alimentos')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('loads the next page with "Mostrar más alimentos"', async () => {
+    const fetchMock = mockFetch((url) => respondLikeFoodsApi(url, manyFoods(25)));
+    renderApp('/agregar');
+
+    expect(await resultLinks()).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar más alimentos' }));
+
+    expect(await screen.findByText('Bebida de prueba 25')).toBeInTheDocument();
+    expect(await resultLinks()).toHaveLength(25);
+    expect(searchRequests(fetchMock).at(-1)?.get('offset')).toBe('20');
+    expect(screen.queryByRole('button', { name: 'Mostrar más alimentos' })).not.toBeInTheDocument();
+  });
+
+  it('comes back from a food to the same search', async () => {
+    mockFetch();
+    renderApp('/agregar?q=lomo&categoria=platos_fondo');
+
+    fireEvent.click(await screen.findByRole('link', { name: /Lomo saltado/ }));
+    await screen.findByRole('heading', { level: 1, name: 'Lomo saltado con arroz y papas fritas' });
+    fireEvent.click(screen.getByRole('link', { name: 'Volver a la búsqueda' }));
+
+    expect(await screen.findByText('1 resultado para «lomo»')).toBeInTheDocument();
+    expect(searchInput()).toHaveValue('lomo');
+    expect(filterChip('Platos de fondo')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
