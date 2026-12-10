@@ -28,7 +28,7 @@ docker compose up -d db                               # PostgreSQL en 127.0.0.1:
 docker compose down -v                                # borra la base local; al subir se recrea arkafood_test
 cd apps/api && uv sync                                # dependencias de la API
 cd apps/api && uv run alembic upgrade head            # migraciones
-cd apps/api && uv run python -m app.scripts.seed_foods  # carga data/alimentos_peru.json (desde la fase 1)
+cd apps/api && uv run python -m app.scripts.seed_foods  # carga data/alimentos_peru.json (idempotente)
 cd apps/api && uv run fastapi dev app/main.py         # API en 127.0.0.1:8000 (docs en /docs)
 cd apps/api && uv run pytest                          # tests API (contra arkafood_test)
 cd apps/api && uv run ruff check . && uv run ruff format --check .

@@ -7,7 +7,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | Fase | Estado | Fecha | Notas |
 |---|---|---|---|
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
-| 1. Base de alimentos | pendiente | | |
+| 1. Base de alimentos | en curso | 2026-12-09 | API lista: seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados; 77 pruebas y 100 % de cobertura en `app/services`. Faltan las pantallas |
 | 2. Cuentas y metas | pendiente | | |
 | 3. Diario | pendiente | | |
 | 4. Proteína y progreso | pendiente | | |
@@ -62,6 +62,15 @@ Formato: fecha, decisión y motivo.
 - 2026-12-09: Carpetas de features y archivos de componentes y páginas en español, para que al recorrer el proyecto se entienda qué es cada cosa; el código sigue en inglés (regla en CLAUDE.md, "Convenciones"). El componente se llama igual que su archivo (`PaginaAgregar.tsx` exporta `PaginaAgregar`) para que los imports y la búsqueda sigan siendo directos. Features: `acceso` (login y registro), `bienvenida` (onboarding), `diario`, `alimentos`, `progreso` y `perfil`.
 - 2026-12-07: Con la v8, que se publica solo como ESM, desaparecen las copias duplicadas en Vitest: `RouterProvider` vuelve a importarse de `react-router/dom`, como recomienda la documentación para apps web.
 
+- 2026-12-09: Los resultados y el detalle traen `per_100g` y `per_serving`. La porción se calcula en el backend con `nutrition.scale_nutrients` (2 decimales, medio hacia arriba), así la web solo da formato.
+- 2026-12-09: Los alimentos archivados no salen en la búsqueda, pero su detalle sigue disponible con `is_archived`, porque el historial del diario los va a enlazar. Una categoría que no existe devuelve una lista vacía, no un error.
+- 2026-12-09: La lógica del seed vive en `app/services/food_catalog.py` y el comando en `app/scripts/seed_foods.py`. El esquema del dataset (`app/schemas/food_dataset.py`) usa nombres en inglés con alias a las claves en español del JSON, y exige los mismos decimales que las columnas: si un valor tuviera más, PostgreSQL lo redondearía y cada corrida lo contaría como actualizado.
+- 2026-12-09: El seed reconoce los alimentos del dataset por su `slug`; los de usuarios no tienen. En la fase 2, al agregar `owner_id`, se suma el filtro `owner_id IS NULL`.
+- 2026-12-09: `recipe_components.position` empieza en 1 y `component_id` lleva índice, para consultar en qué recetas aparece un alimento.
+- 2026-12-09: Los errores 404 y 422 se documentan en OpenAPI con `ErrorResponse` (`error_response_doc` en `app/errors.py`). FastAPI ya no publica su `HTTPValidationError`.
+- 2026-12-09: Las pruebas de la API de alimentos cargan el dataset una vez por módulo en una transacción abierta; cada prueba trabaja en un savepoint que se revierte.
+- 2026-12-09: Búsqueda medida con `EXPLAIN ANALYZE` en desarrollo: unos 1 ms por consulta SQL, de 7 a 10 ms en el servicio y 15 ms por HTTP (meta: menos de 150 ms). Con 222 filas PostgreSQL prefiere leer la tabla completa; forzando índices, `LIKE` y `%>` usan `ix_foods_search_text_trgm` con un `BitmapOr`.
+
 ## Pendientes y deuda técnica
 
 Antes de la fase 1:
@@ -72,7 +81,7 @@ Más adelante:
 
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
-- Fase 1: documentar en el OpenAPI las respuestas 422 con `ErrorResponse` (hoy FastAPI publica su `HTTPValidationError`), para que `api-types.ts` tenga el formato de error real.
+- Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
 - Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~100 KB gzip.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).

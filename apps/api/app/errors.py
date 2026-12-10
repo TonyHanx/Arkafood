@@ -37,6 +37,7 @@ VALIDATION_MESSAGES: dict[str, str] = {
     "int_from_float": "Debe ser un número entero.",
     "float_parsing": "Debe ser un número.",
     "decimal_parsing": "Debe ser un número.",
+    "decimal_max_places": "Debe tener como máximo {decimal_places} decimales.",
     "bool_parsing": "Debe ser verdadero o falso.",
     "date_parsing": "Debe ser una fecha con el formato AAAA-MM-DD.",
     "date_from_datetime_parsing": "Debe ser una fecha con el formato AAAA-MM-DD.",
@@ -71,6 +72,22 @@ def error_response(
     return JSONResponse(status_code=status_code, content=body.model_dump(), headers=headers)
 
 
+def error_response_doc(
+    status_code: int, message: str | None = None, details: dict[str, str] | None = None
+) -> dict[str, Any]:
+    """OpenAPI entry for an error response, so /docs and the generated types show the
+    real error envelope instead of FastAPI's default validation schema."""
+    code, default_message = DEFAULT_ERRORS[status_code]
+    example = ErrorResponse(
+        error=ErrorBody(code=code, message=message or default_message, details=details)
+    )
+    return {
+        "model": ErrorResponse,
+        "description": message or default_message,
+        "content": {"application/json": {"example": example.model_dump()}},
+    }
+
+
 def _field_name(error: dict[str, Any]) -> str:
     location = [str(part) for part in error.get("loc", ())]
     if error.get("type") == "json_invalid":
@@ -80,7 +97,7 @@ def _field_name(error: dict[str, Any]) -> str:
     return ".".join(location) or "body"
 
 
-def _validation_message(error: dict[str, Any]) -> str:
+def validation_message(error: dict[str, Any]) -> str:
     context = error.get("ctx") or {}
     if error.get("type") == "value_error" and "error" in context:
         return str(context["error"])
@@ -94,7 +111,7 @@ def _validation_message(error: dict[str, Any]) -> str:
 def validation_details(errors: list[dict[str, Any]]) -> dict[str, str]:
     details: dict[str, str] = {}
     for error in errors:
-        details.setdefault(_field_name(error), _validation_message(error))
+        details.setdefault(_field_name(error), validation_message(error))
     return details
 
 

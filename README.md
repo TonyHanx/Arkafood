@@ -40,6 +40,7 @@ API (terminal 1):
 cd apps/api
 uv sync
 uv run alembic upgrade head
+uv run python -m app.scripts.seed_foods   # carga los 222 alimentos; se puede repetir
 uv run fastapi dev app/main.py    # http://127.0.0.1:8000/docs
 ```
 
@@ -54,6 +55,7 @@ npm run dev                       # http://localhost:5173 (reenvía /api a la AP
 Comprueba que todo responde:
 
 - http://127.0.0.1:8000/api/v1/health → `{"status": "ok", "database": "ok"}`
+- http://127.0.0.1:8000/api/v1/foods?q=lomo%20saltado → el lomo saltado con su porción
 - http://localhost:5173/api/v1/health → lo mismo, a través del proxy de Vite
 - http://localhost:5173 → la app con su navegación
 
@@ -64,6 +66,8 @@ Comprueba que todo responde:
 | Pruebas de la API | `apps/api` | `uv run pytest` |
 | Lint y formato de la API | `apps/api` | `uv run ruff check . && uv run ruff format --check .` |
 | Nueva migración | `apps/api` | `uv run alembic revision --autogenerate -m "describe el cambio"` |
+| Recargar la base de alimentos | `apps/api` | `uv run python -m app.scripts.seed_foods` (después de cambiar `data/`) |
+| Cobertura de la API | `apps/api` | `uv run --with pytest-cov pytest --cov=app` |
 | Pruebas de la web | `apps/web` | `npm test` |
 | Lint y tipos de la web | `apps/web` | `npm run lint && npm run typecheck` |
 | Formatear la web | `apps/web` | `npm run format` |
@@ -86,6 +90,7 @@ Comprueba que todo responde:
 | `docker` no responde | Abre Docker Desktop y espera a que diga que está corriendo. |
 | El puerto 5433 está ocupado | Cambia el puerto en `docker-compose.yml` y en `DATABASE_URL` y `DATABASE_URL_TEST` del `.env`. |
 | Falta la base `arkafood_test` | El script de inicio solo corre con el volumen vacío. Recrea la base local con `docker compose down -v` y `docker compose up -d db` (borra los datos locales). |
+| El seed dice que no existe la tabla `foods` | Corre antes las migraciones: `uv run alembic upgrade head`. |
 | La API dice que falta `DATABASE_URL` | Te falta el `.env` en la raíz: `cp .env.example .env`. |
 | Prettier marca todos los archivos | Algún archivo quedó con CRLF. `.gitattributes` fija LF; ejecuta `npm run format` en `apps/web`. |
 | Las tildes se ven mal en la consola | Usa Windows Terminal o ejecuta `chcp 65001` antes de los scripts de Python. |

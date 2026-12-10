@@ -1,1 +1,3 @@
-# Import every model module here so Alembic autogenerate sees it on Base.metadata.
+from app.models.food import Food, FoodCategory, RecipeComponent
+
+__all__ = ["Food", "FoodCategory", "RecipeComponent"]
