@@ -21,6 +21,170 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crear una cuenta e iniciar sesión */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Iniciar sesión con la cookie de la web */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Token Bearer para /docs y la app móvil
+         * @description Formulario OAuth2: el correo va en `username`.
+         */
+        post: operations["issue_token_api_v1_auth_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cerrar sesión
+         * @description Borra la cookie. Un token Bearer ya emitido sigue valiendo hasta que vence.
+         */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usuario, perfil y metas vigentes */
+        get: operations["read_me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tu perfil */
+        get: operations["read_profile_api_v1_profile_get"];
+        /**
+         * Guardar tu perfil
+         * @description La primera vez completa el onboarding y exige `weight_kg`. Si las metas no son personalizadas, se recalculan desde hoy.
+         */
+        put: operations["update_profile_api_v1_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/targets/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calcular metas sin guardarlas */
+        post: operations["preview_targets_api_v1_targets_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/targets/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metas vigentes hoy */
+        get: operations["read_current_targets_api_v1_targets_current_get"];
+        /** Fijar metas personalizadas desde hoy */
+        put: operations["update_current_targets_api_v1_targets_current_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/targets/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Volver a las metas sugeridas */
+        post: operations["reset_targets_api_v1_targets_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/foods/categories": {
         parameters: {
             query?: never;
@@ -76,6 +240,49 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_issue_token_api_v1_auth_token_post */
+        Body_issue_token_api_v1_auth_token_post: {
+            /** Grant Type */
+            grant_type?: string | null;
+            /** Username */
+            username: string;
+            /**
+             * Password
+             * Format: password
+             */
+            password: string;
+            /**
+             * Scope
+             * @default
+             */
+            scope: string;
+            /** Client Id */
+            client_id?: string | null;
+            /**
+             * Client Secret
+             * Format: password
+             */
+            client_secret?: string | null;
+        };
+        /**
+         * CustomTargetsRequest
+         * @example {
+         *       "carbs_g": 400,
+         *       "fat_g": 85,
+         *       "kcal": 3000,
+         *       "protein_g": 150
+         *     }
+         */
+        CustomTargetsRequest: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+        };
         /** ErrorBody */
         ErrorBody: {
             /** Code */
@@ -331,6 +538,37 @@ export interface components {
              */
             database: "ok" | "error";
         };
+        /**
+         * LoginRequest
+         * @example {
+         *       "email": "arka@correo.com",
+         *       "password": "una clave larga"
+         *     }
+         */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /**
+         * MeResponse
+         * @example {
+         *       "onboarding_completed": false,
+         *       "user": {
+         *         "display_name": "Arka",
+         *         "email": "arka@correo.com",
+         *         "id": "8d6c8f0e-2c4f-4a7a-9d2e-3f1b6a5c9e10"
+         *       }
+         *     }
+         */
+        MeResponse: {
+            user: components["schemas"]["UserResponse"];
+            profile: components["schemas"]["ProfileResponse"] | null;
+            current_targets: components["schemas"]["TargetsResponse"] | null;
+            /** Onboarding Completed */
+            onboarding_completed: boolean;
+        };
         /** NutrientValues */
         NutrientValues: {
             /** Kcal */
@@ -345,6 +583,304 @@ export interface components {
             fiber_g: number;
             /** Alcohol G */
             alcohol_g: number;
+        };
+        /**
+         * ProfileResponse
+         * @example {
+         *       "activity_level": "high",
+         *       "birth_date": "2005-03-10",
+         *       "fat_pct": 25,
+         *       "goal": "gain",
+         *       "goal_rate_kg_week": 0.25,
+         *       "height_cm": 175,
+         *       "protein_g_per_kg": 1.8,
+         *       "sex": "male",
+         *       "timezone": "America/Lima",
+         *       "weight_kg": 75
+         *     }
+         */
+        ProfileResponse: {
+            /**
+             * Sex
+             * @enum {string}
+             */
+            sex: "male" | "female";
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Height Cm */
+            height_cm: number;
+            /**
+             * Activity Level
+             * @enum {string}
+             */
+            activity_level: "sedentary" | "light" | "moderate" | "high" | "very_high";
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "lose" | "maintain" | "gain";
+            /** Goal Rate Kg Week */
+            goal_rate_kg_week: number;
+            /** Protein G Per Kg */
+            protein_g_per_kg: number;
+            /** Fat Pct */
+            fat_pct: number;
+            /** Timezone */
+            timezone: string;
+            /**
+             * Weight Kg
+             * @description El peso más reciente.
+             */
+            weight_kg: number | null;
+        };
+        /**
+         * ProfileUpdate
+         * @example {
+         *       "activity_level": "high",
+         *       "birth_date": "2005-03-10",
+         *       "fat_pct": 25,
+         *       "goal": "gain",
+         *       "goal_rate_kg_week": 0.25,
+         *       "height_cm": 175,
+         *       "protein_g_per_kg": 1.8,
+         *       "sex": "male",
+         *       "weight_kg": 75
+         *     }
+         */
+        ProfileUpdate: {
+            /**
+             * Sex
+             * @description Sexo para el cálculo: solo se usa en la fórmula de la TMB.
+             * @enum {string}
+             */
+            sex: "male" | "female";
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Height Cm */
+            height_cm: number | string;
+            /**
+             * Activity Level
+             * @enum {string}
+             */
+            activity_level: "sedentary" | "light" | "moderate" | "high" | "very_high";
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "lose" | "maintain" | "gain";
+            /**
+             * Goal Rate Kg Week
+             * @description Depende del objetivo (4.3).
+             */
+            goal_rate_kg_week: number | string;
+            /** Protein G Per Kg */
+            protein_g_per_kg: number | string;
+            /**
+             * Fat Pct
+             * @default 25
+             */
+            fat_pct: number | string;
+            /**
+             * Weight Kg
+             * @description Peso de hoy. Obligatorio la primera vez; si llega, se guarda como el de hoy.
+             */
+            weight_kg?: number | string | null;
+        };
+        /**
+         * RegisterRequest
+         * @example {
+         *       "display_name": "Arka",
+         *       "email": "arka@correo.com",
+         *       "password": "una clave larga"
+         *     }
+         */
+        RegisterRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
+            /** Display Name */
+            display_name: string;
+        };
+        /**
+         * SessionResponse
+         * @example {
+         *       "user": {
+         *         "display_name": "Arka",
+         *         "email": "arka@correo.com",
+         *         "id": "8d6c8f0e-2c4f-4a7a-9d2e-3f1b6a5c9e10"
+         *       }
+         *     }
+         */
+        SessionResponse: {
+            user: components["schemas"]["UserResponse"];
+        };
+        /**
+         * TargetsPreview
+         * @example {
+         *       "adjustment": 275,
+         *       "bmr": 1743.75,
+         *       "carbs_g": 480,
+         *       "fat_g": 91,
+         *       "fiber_g": 46,
+         *       "floor_applied": false,
+         *       "kcal": 3280,
+         *       "protein_g": 135,
+         *       "tdee": 3007.97
+         *     }
+         */
+        TargetsPreview: {
+            /**
+             * Bmr
+             * @description Tasa metabólica basal (Mifflin-St Jeor).
+             */
+            bmr: number;
+            /**
+             * Tdee
+             * @description Gasto energético total.
+             */
+            tdee: number;
+            /**
+             * Adjustment
+             * @description Ajuste diario por el objetivo, ya con su tope.
+             */
+            adjustment: number;
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+            /** Floor Applied */
+            floor_applied: boolean;
+            /** Warning */
+            warning: "targets_inconsistent" | null;
+        };
+        /**
+         * TargetsPreviewRequest
+         * @example {
+         *       "activity_level": "high",
+         *       "birth_date": "2005-03-10",
+         *       "fat_pct": 25,
+         *       "goal": "gain",
+         *       "goal_rate_kg_week": 0.25,
+         *       "height_cm": 175,
+         *       "protein_g_per_kg": 1.8,
+         *       "sex": "male",
+         *       "weight_kg": 75
+         *     }
+         */
+        TargetsPreviewRequest: {
+            /**
+             * Sex
+             * @description Sexo para el cálculo: solo se usa en la fórmula de la TMB.
+             * @enum {string}
+             */
+            sex: "male" | "female";
+            /**
+             * Birth Date
+             * Format: date
+             */
+            birth_date: string;
+            /** Height Cm */
+            height_cm: number | string;
+            /**
+             * Activity Level
+             * @enum {string}
+             */
+            activity_level: "sedentary" | "light" | "moderate" | "high" | "very_high";
+            /**
+             * Goal
+             * @enum {string}
+             */
+            goal: "lose" | "maintain" | "gain";
+            /**
+             * Goal Rate Kg Week
+             * @description Depende del objetivo (4.3).
+             */
+            goal_rate_kg_week: number | string;
+            /** Protein G Per Kg */
+            protein_g_per_kg: number | string;
+            /**
+             * Fat Pct
+             * @default 25
+             */
+            fat_pct: number | string;
+            /** Weight Kg */
+            weight_kg: number | string;
+        };
+        /**
+         * TargetsResponse
+         * @example {
+         *       "carbs_g": 480,
+         *       "effective_from": "2026-09-24",
+         *       "fat_g": 91,
+         *       "fiber_g": 46,
+         *       "floor_applied": false,
+         *       "is_custom": false,
+         *       "kcal": 3280,
+         *       "protein_g": 135
+         *     }
+         */
+        TargetsResponse: {
+            /**
+             * Effective From
+             * Format: date
+             */
+            effective_from: string;
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+            /** Is Custom */
+            is_custom: boolean;
+            /** Floor Applied */
+            floor_applied: boolean;
+        };
+        /**
+         * TokenResponse
+         * @example {
+         *       "access_token": "eyJhbGciOi...",
+         *       "token_type": "bearer"
+         *     }
+         */
+        TokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             * @constant
+             */
+            token_type: "bearer";
+        };
+        /** UserResponse */
+        UserResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Email */
+            email: string;
+            /** Display Name */
+            display_name: string;
         };
     };
     responses: never;
@@ -390,6 +926,626 @@ export interface operations {
             };
         };
     };
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description Ya existe una cuenta con ese correo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya existe una cuenta con ese correo.",
+                     *         "details": {
+                     *           "email": "Ya existe una cuenta con ese correo."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "password": "Debe tener al menos 8 caracteres."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            /** @description Correo o contraseña incorrectos. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Correo o contraseña incorrectos."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "email": "Este campo es obligatorio."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    issue_token_api_v1_auth_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_issue_token_api_v1_auth_token_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Correo o contraseña incorrectos. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Correo o contraseña incorrectos."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "username": "Este campo es obligatorio."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_profile_api_v1_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Todavía no completas tu perfil. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Todavía no completas tu perfil."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_profile_api_v1_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "weight_kg": "Ingresa tu peso de hoy."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    preview_targets_api_v1_targets_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TargetsPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsPreview"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "birth_date": "Debes tener entre 14 y 100 años."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_current_targets_api_v1_targets_current_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Todavía no tienes metas. Completa tu perfil para calcularlas. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Todavía no tienes metas. Completa tu perfil para calcularlas."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_current_targets_api_v1_targets_current_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomTargetsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Todavía no completas tu perfil. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Todavía no completas tu perfil."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "kcal": "Debe ser mayor o igual que 1000."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reset_targets_api_v1_targets_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TargetsResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Todavía no completas tu perfil. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Todavía no completas tu perfil."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     read_categories_api_v1_foods_categories_get: {
         parameters: {
             query?: never;
@@ -408,8 +1564,8 @@ export interface operations {
                     "application/json": components["schemas"]["FoodCategoryResponse"][];
                 };
             };
-            /** @description Revisa los datos enviados. */
-            422: {
+            /** @description Inicia sesión para continuar. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -417,11 +1573,8 @@ export interface operations {
                     /**
                      * @example {
                      *       "error": {
-                     *         "code": "validation_error",
-                     *         "message": "Revisa los datos enviados.",
-                     *         "details": {
-                     *           "limit": "Debe ser menor o igual que 50."
-                     *         }
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
                      *       }
                      *     }
                      */
@@ -455,6 +1608,23 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FoodPage"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
             /** @description Revisa los datos enviados. */
@@ -499,6 +1669,23 @@ export interface operations {
                     "application/json": components["schemas"]["FoodDetail"];
                 };
             };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description No encontramos ese alimento. */
             404: {
                 headers: {
@@ -528,7 +1715,7 @@ export interface operations {
                      *         "code": "validation_error",
                      *         "message": "Revisa los datos enviados.",
                      *         "details": {
-                     *           "limit": "Debe ser menor o igual que 50."
+                     *           "food_id": "Debe ser un identificador válido."
                      *         }
                      *       }
                      *     }

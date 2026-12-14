@@ -84,6 +84,15 @@ export function IconoCheck(props: IconProps) {
   );
 }
 
+export function IconoAlerta(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 7.5v5.5M12 16.2v.1" />
+    </Icon>
+  );
+}
+
 export function IconoAtras(props: IconProps) {
   return (
     <Icon {...props}>

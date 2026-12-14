@@ -4,6 +4,7 @@ const LOCALE = 'es-PE';
 // which matches the API's ROUND_HALF_UP for these non-negative values.
 const integerFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const oneDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
+const twoDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 /** 1042.31 → "1,042" */
 export function formatKcalNumber(kcal: number): string {
@@ -18,6 +19,21 @@ export function formatKcal(kcal: number): string {
 /** 46.4 → "46.4 g"; 46 → "46 g" */
 export function formatGrams(grams: number): string {
   return `${oneDecimalFormat.format(grams)} g`;
+}
+
+/** 72.5 → "72.5 kg" */
+export function formatWeight(kilograms: number): string {
+  return `${twoDecimalFormat.format(kilograms)} kg`;
+}
+
+/** 175 → "175 cm" */
+export function formatHeight(centimeters: number): string {
+  return `${oneDecimalFormat.format(centimeters)} cm`;
+}
+
+/** 1.8 → "1.8" */
+export function formatNumber(value: number): string {
+  return twoDecimalFormat.format(value);
 }
 
 /** 75 → "75 %" */

@@ -57,8 +57,8 @@ Comprueba que todo responde:
 - http://127.0.0.1:8000/api/v1/health → `{"status": "ok", "database": "ok"}`
 - http://127.0.0.1:8000/docs → crea una cuenta con `POST /auth/register`, entra con "Authorize" (el correo va en `username`) y prueba `GET /foods?q=lomo saltado`
 - http://localhost:5173/api/v1/health → lo mismo, a través del proxy de Vite
-- http://localhost:5173 → la app con su navegación
-- http://localhost:5173/agregar → el buscador de alimentos; toca un resultado para ver su detalle
+- http://localhost:5173 → el inicio de sesión; crea una cuenta y completa los 4 pasos para ver tus metas en Hoy
+- http://localhost:5173/agregar → con sesión, el buscador de alimentos; toca un resultado para ver su detalle
 
 ## Comandos del día a día
 

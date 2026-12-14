@@ -29,6 +29,10 @@ export class ApiError extends Error {
   }
 }
 
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
 export type QueryParams = Record<string, string | number | boolean | undefined>;
 
 export function buildApiUrl(path: string, params: QueryParams = {}): string {
@@ -42,20 +46,38 @@ export function buildApiUrl(path: string, params: QueryParams = {}): string {
   return `${API_BASE}${path}${query ? `?${query}` : ''}`;
 }
 
-export async function apiGet<T>(
+export function apiGet<T>(
   path: string,
   params: QueryParams = {},
   signal?: AbortSignal,
 ): Promise<T> {
+  return request<T>(buildApiUrl(path, params), { signal });
+}
+
+export function apiSend<T = void>(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  return request<T>(buildApiUrl(path), {
+    method,
+    signal,
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
+async function request<T>(url: string, init: RequestInit): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(buildApiUrl(path, params), {
+    response = await fetch(url, {
+      ...init,
       credentials: 'same-origin',
-      headers: { Accept: 'application/json' },
-      signal,
+      headers: { Accept: 'application/json', ...init.headers },
     });
   } catch (error) {
-    if (signal?.aborted) {
+    if (init.signal?.aborted) {
       throw error;
     }
     throw new ApiError(0, 'network_error', NETWORK_ERROR_MESSAGE);
@@ -63,7 +85,7 @@ export async function apiGet<T>(
   if (!response.ok) {
     throw await toApiError(response);
   }
-  return (await response.json()) as T;
+  return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

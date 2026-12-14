@@ -1,13 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import {
-  FOODS,
-  manyFoods,
-  mockFetch,
-  respondLikeFoodsApi,
-  searchRequests,
-} from '../../test/fakeFoodsApi';
+import { FOODS, manyFoods, respondWithFoods } from '../../test/fakeFoodsApi';
+import { mockFetch, searchRequests } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
 
 function searchInput() {
@@ -107,7 +102,7 @@ describe('PaginaAgregar', () => {
       if (url.pathname === '/api/v1/foods' && failSearch) {
         throw new TypeError('Failed to fetch');
       }
-      return respondLikeFoodsApi(url);
+      return undefined;
     });
     renderApp('/agregar');
 
@@ -123,7 +118,7 @@ describe('PaginaAgregar', () => {
   });
 
   it('loads the next page with "Mostrar más alimentos"', async () => {
-    const fetchMock = mockFetch((url) => respondLikeFoodsApi(url, manyFoods(25)));
+    const fetchMock = mockFetch((url) => respondWithFoods(url, manyFoods(25)));
     renderApp('/agregar');
 
     expect(await resultLinks()).toHaveLength(20);

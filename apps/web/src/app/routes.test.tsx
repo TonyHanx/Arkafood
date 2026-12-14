@@ -1,36 +1,60 @@
 import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { mockFetch } from '../test/fakeFoodsApi';
+import { createAccountApi, NEWCOMER } from '../test/fakeAccountApi';
+import { mockFetch } from '../test/mockFetch';
 import { renderApp } from '../test/renderApp';
 
 beforeEach(() => {
   mockFetch();
 });
 
+const GUEST_TITLES = [
+  ['/login', 'Iniciar sesión'],
+  ['/registro', 'Crear cuenta'],
+] as const;
+
+const MEMBER_TITLES = [
+  ['/', 'Hoy'],
+  ['/agregar', 'Agregar'],
+  ['/alimentos/123', 'No encontramos este alimento'],
+  ['/alimentos/nuevo', 'Nuevo alimento personalizado'],
+  ['/progreso', 'Progreso'],
+  ['/perfil', 'Perfil'],
+] as const;
+
+async function findTitle(name: string) {
+  return screen.findByRole('heading', { level: 1, name });
+}
+
 function mainNav() {
   return screen.getByRole('navigation', { name: 'Principal' });
 }
 
 describe('routes', () => {
-  it.each([
-    ['/', 'Hoy'],
-    ['/agregar', 'Agregar'],
-    ['/alimentos/123', 'No encontramos este alimento'],
-    ['/alimentos/nuevo', 'Nuevo alimento personalizado'],
-    ['/progreso', 'Progreso'],
-    ['/perfil', 'Perfil'],
-    ['/login', 'Iniciar sesión'],
-    ['/registro', 'Crear cuenta'],
-    ['/bienvenida', 'Te damos la bienvenida'],
-  ])('renders %s with its title', async (path, title) => {
+  it.each(MEMBER_TITLES)('renders %s with its title', async (path, title) => {
     renderApp(path);
 
-    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+    expect(await findTitle(title)).toBeInTheDocument();
   });
 
-  it('shows the four destinations and marks the active one', () => {
+  it.each(GUEST_TITLES)('renders %s without a session', async (path, title) => {
+    mockFetch(createAccountApi(null));
+    renderApp(path);
+
+    expect(await findTitle(title)).toBeInTheDocument();
+  });
+
+  it('renders /bienvenida for an account without a profile', async () => {
+    mockFetch(createAccountApi(NEWCOMER));
+    renderApp('/bienvenida');
+
+    expect(await findTitle('Te damos la bienvenida')).toBeInTheDocument();
+  });
+
+  it('shows the four destinations and marks the active one', async () => {
     renderApp('/progreso');
+    await findTitle('Progreso');
 
     const links = within(mainNav()).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(['Hoy', 'Agregar', 'Progreso', 'Perfil']);
@@ -43,18 +67,18 @@ describe('routes', () => {
     );
   });
 
-  it('hides the navigation on access screens', () => {
+  it('hides the navigation on access screens', async () => {
+    mockFetch(createAccountApi(null));
     renderApp('/login');
+    await findTitle('Iniciar sesión');
 
     expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
-  it('offers a way back to today on unknown routes', () => {
+  it('offers a way back to today on unknown routes', async () => {
     renderApp('/no-existe');
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'No encontramos esta página' }),
-    ).toBeInTheDocument();
+    expect(await findTitle('No encontramos esta página')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ir a hoy' })).toHaveAttribute('href', '/');
   });
 });

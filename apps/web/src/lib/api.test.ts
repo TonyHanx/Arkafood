@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { errorResponse, jsonResponse, mockFetch } from '../test/fakeFoodsApi';
-import { ApiError, apiGet, buildApiUrl } from './api';
+import { mockFetch } from '../test/mockFetch';
+import { errorResponse, jsonResponse } from '../test/responses';
+import { ApiError, apiGet, apiSend, buildApiUrl } from './api';
 
 describe('buildApiUrl', () => {
   it('adds the API prefix and skips empty params', () => {
@@ -75,5 +76,28 @@ describe('apiGet', () => {
     controller.abort();
 
     await expect(apiGet('/foods', {}, controller.signal)).rejects.toBe(abort);
+  });
+});
+
+describe('apiSend', () => {
+  it('sends the body as JSON, with the cookie of the same origin', async () => {
+    const fetchMock = mockFetch(() => jsonResponse({ saved: true }));
+
+    await expect(apiSend('PUT', '/profile', { height_cm: 175 })).resolves.toEqual({ saved: true });
+
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('/api/v1/profile');
+    expect(init).toMatchObject({
+      method: 'PUT',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"height_cm":175}',
+    });
+  });
+
+  it('accepts an answer without content', async () => {
+    mockFetch(() => new Response(null, { status: 204 }));
+
+    await expect(apiSend('POST', '/auth/logout')).resolves.toBeUndefined();
   });
 });

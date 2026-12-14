@@ -1,14 +1,10 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import {
-  CERVEZA,
-  LOMO_SALTADO,
-  errorResponse,
-  mockFetch,
-  respondLikeFoodsApi,
-} from '../../test/fakeFoodsApi';
+import { CERVEZA, LOMO_SALTADO } from '../../test/fakeFoodsApi';
+import { mockFetch } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
+import { errorResponse } from '../../test/responses';
 
 function nutrientRow(name: string) {
   return screen.getByRole('row', { name: new RegExp(`^${name}`) });
@@ -112,7 +108,7 @@ describe('PaginaDetalleAlimento', () => {
             'internal_error',
             'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.',
           )
-        : respondLikeFoodsApi(url),
+        : undefined,
     );
     renderApp(`/alimentos/${CERVEZA.id}`);
 

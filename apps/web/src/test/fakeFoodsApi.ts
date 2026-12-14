@@ -1,6 +1,5 @@
-import { vi } from 'vitest';
-
 import type { FoodCategory, FoodDetail, FoodPage, FoodSummary } from '../features/alimentos/api';
+import { errorResponse, jsonResponse } from './responses';
 
 export const CATEGORIES: FoodCategory[] = [
   { id: 'platos_fondo', name: 'Platos de fondo', sort_order: 1 },
@@ -143,22 +142,6 @@ export function manyFoods(count: number): FoodDetail[] {
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-export function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-export function errorResponse(
-  status: number,
-  code: string,
-  message: string,
-  details: Record<string, string> | null = null,
-): Response {
-  return jsonResponse({ error: { code, message, details } }, status);
-}
-
 function toSummary(food: FoodDetail): FoodSummary {
   const { id, name, category_id, serving_label, serving_g, high_protein, protein_group } = food;
   const { per_100g, per_serving } = food;
@@ -196,7 +179,10 @@ function searchPage(foods: FoodDetail[], params: URLSearchParams): FoodPage {
 }
 
 /** Answers like the foods endpoints of the API, with a plain substring search. */
-export function respondLikeFoodsApi(url: URL, foods: FoodDetail[] = FOODS): Response {
+export function respondWithFoods(url: URL, foods: FoodDetail[]): Response | undefined {
+  if (!url.pathname.startsWith('/api/v1/foods')) {
+    return undefined;
+  }
   if (url.pathname === '/api/v1/foods/categories') {
     return jsonResponse(CATEGORIES);
   }
@@ -215,20 +201,6 @@ export function respondLikeFoodsApi(url: URL, foods: FoodDetail[] = FOODS): Resp
     : errorResponse(404, 'not_found', 'No encontramos ese alimento.');
 }
 
-type FetchHandler = (url: URL) => Response | Promise<Response>;
-
-/** Replaces the global fetch; the returned mock records every request. */
-export function mockFetch(handler: FetchHandler = (url) => respondLikeFoodsApi(url)) {
-  const fetchMock = vi.fn((input: string) =>
-    Promise.resolve().then(() => handler(new URL(input, 'http://localhost'))),
-  );
-  vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
-}
-
-export function searchRequests(fetchMock: ReturnType<typeof mockFetch>): URLSearchParams[] {
-  return fetchMock.mock.calls
-    .map(([input]) => new URL(input, 'http://localhost'))
-    .filter((url) => url.pathname === '/api/v1/foods')
-    .map((url) => url.searchParams);
+export function respondLikeFoodsApi(url: URL): Response | undefined {
+  return respondWithFoods(url, FOODS);
 }

@@ -8,7 +8,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 |---|---|---|---|
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
-| 2. Cuentas y metas | en curso | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Falta la web (registro, login, bienvenida, perfil y metas en Hoy) |
+| 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 3. Diario | pendiente | | |
 | 4. Proteína y progreso | pendiente | | |
 | 5. Productividad | pendiente | | |
@@ -94,6 +94,14 @@ Formato: fecha, decisión y motivo.
 - 2026-12-10: Las restricciones UNIQUE llevan el nombre de todas sus columnas (`column_0_N_name`), porque con la convención anterior dos de una misma tabla podían chocar.
 - 2026-12-14: Búsqueda medida otra vez con `EXPLAIN ANALYZE`, ahora con el filtro por dueño: 1.1 ms en SQL y de 5 a 8 ms en el servicio. PostgreSQL sigue prefiriendo leer la tabla completa con 222 filas.
 - 2026-12-14: En `/docs`, cada ruta anuncia solo los errores que puede devolver; el 422 ya no aparece en las que no reciben datos.
+- 2026-12-14: La sesión de la web es una sola consulta de TanStack Query a `/auth/me` (`src/lib/session.ts`) con tres estados: activa, sin sesión y terminada. Perfil y metas vigentes salen de ahí, y cada cambio la vuelve a pedir. Un 401 en cualquier petición solo cuenta como sesión terminada si había una activa, porque un login fallido también responde 401. Al terminar la sesión se borra el resto de la caché.
+- 2026-12-14: Un solo componente protege las rutas (`RutaConAcceso`) en vez de los dos del plan: hay tres tipos de visitante (sin sesión, con sesión sin onboarding y con todo completo) y cada uno tiene su pantalla de inicio. Una dirección desconocida sin sesión también lleva a `/login`.
+- 2026-12-14: La bienvenida guarda el paso en la URL (`?paso=2`) para que el botón atrás del celular vuelva al paso anterior, y las respuestas solo en memoria. Al recargar se empieza de nuevo; un paso al que le faltan respuestas anteriores lleva al primero incompleto.
+- 2026-12-14: Los formularios usan React Hook Form + Zod con los mismos nombres de campo que la API, así sus errores caen junto al campo. Los números se escriben en inputs de texto con teclado numérico y aceptan coma o punto decimal ("72,5") y separador de miles ("3,280").
+- 2026-12-14: Al editar los datos en Perfil, el peso solo se envía si cambió: la API lo guarda como el peso de hoy y no queremos registros que la persona no hizo.
+- 2026-12-14: Al elegir otro objetivo se proponen su ritmo y su proteína sugerida; una proteína que la persona cambió a mano se respeta. Ritmos propuestos: bajar 0.5 kg y subir 0.25 kg por semana (la spec no fija cuál viene marcado).
+- 2026-12-14: Los errores de formulario se marcan con ícono, negrita y borde, sin un color de error nuevo: el rojo de la paleta es el de la proteína.
+- 2026-12-14: JS inicial de la web: 161 KB gzip (antes ~115), por React Hook Form y Zod; el límite de la sección 10 es 250 KB.
 
 ## Pendientes y deuda técnica
 
@@ -107,10 +115,11 @@ Más adelante:
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
-- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa ~115 KB gzip.
+- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa 161 KB gzip y Vite avisa que el archivo pasa de 500 KB sin comprimir.
 - Al cambiar de pantalla, el foco queda en el `body` y un lector de pantalla no anuncia la página nueva. Mover el foco al `h1` (o anunciar el título) desde el layout; a más tardar en la fase 6.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).
+- Fase de mejoras de diseño: revisar el color de la proteína (`--protein`, hoy rojo rocoto) para que los errores de formulario puedan volver a usar rojo, que es la convención que la gente reconoce. Hoy se marcan con ícono, negrita y borde (`MensajeError`, `CampoTexto`, `GrupoOpciones`).
 - Fase de mejoras de diseño: en `/alimentos/:id` no queda marcado ningún ítem del menú. Debería seguir activo "Agregar", porque el detalle se abre desde la búsqueda (hoy `NavegacionPrincipal` solo marca la ruta exacta de cada `NavLink`).
 
 ## Problemas conocidos
