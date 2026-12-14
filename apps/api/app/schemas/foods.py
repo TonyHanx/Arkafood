@@ -13,6 +13,7 @@ LOMO_SALTADO_SUMMARY = {
     "serving_g": 598.0,
     "high_protein": False,
     "protein_group": "mixta",
+    "animal_protein_pct": 75,
     "per_100g": {
         "kcal": 174.3,
         "protein_g": 7.76,
@@ -63,6 +64,9 @@ class FoodSummary(BaseModel):
     protein_group: ProteinGroup | None = Field(
         description="Vacío si el alimento tiene menos de 1 g de proteína por 100 g."
     )
+    animal_protein_pct: int = Field(
+        description="Porcentaje de la proteína que es de origen animal."
+    )
     per_100g: NutrientValues = Field(description="Nutrientes por 100 g, tal como se guardan.")
     per_serving: NutrientValues = Field(
         description="Nutrientes de la porción típica, con 2 decimales (medio hacia arriba)."
@@ -96,7 +100,6 @@ class FoodDetail(FoodSummary):
                 {
                     **LOMO_SALTADO_SUMMARY,
                     "state": "preparado",
-                    "animal_protein_pct": 75,
                     "data_origin": "receta",
                     "notes": None,
                     "is_archived": False,
@@ -114,9 +117,6 @@ class FoodDetail(FoodSummary):
     )
 
     state: FoodState
-    animal_protein_pct: int = Field(
-        description="Porcentaje de la proteína que es de origen animal."
-    )
     data_origin: DataOrigin
     notes: str | None
     is_archived: bool = Field(description="Los archivados no salen en la búsqueda.")

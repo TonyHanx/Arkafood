@@ -83,7 +83,6 @@ def get_food_detail(session: Session, food_id: UUID, viewer_id: UUID) -> FoodDet
     return FoodDetail(
         **_summary_fields(food),
         state=food.state,
-        animal_protein_pct=food.animal_protein_pct,
         data_origin=food.data_origin,
         notes=food.notes,
         is_archived=food.is_archived,
@@ -137,6 +136,7 @@ def _summary_fields(food: Food) -> dict[str, Any]:
         "serving_g": float(food.serving_g),
         "high_protein": food.high_protein,
         "protein_group": food.protein_group,
+        "animal_protein_pct": food.animal_protein_pct,
         "per_100g": _nutrient_values(per_100g),
         "per_serving": _nutrient_values(scale_nutrients(per_100g, food.serving_g)),
     }

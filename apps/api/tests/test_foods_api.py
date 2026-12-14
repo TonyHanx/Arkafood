@@ -119,6 +119,16 @@ def test_unknown_category_returns_nothing(catalog_client: TestClient) -> None:
     assert search(catalog_client, category="inventada")["total"] == 0
 
 
+def test_results_say_how_much_of_the_protein_is_animal(catalog_client: TestClient) -> None:
+    """The diary shows it as soon as a food is added, before the API answers."""
+    items = search(catalog_client, q="lomo saltado")["items"]
+
+    assert (items[0]["name"], items[0]["animal_protein_pct"]) == (
+        "Lomo saltado con arroz y papas fritas",
+        75,
+    )
+
+
 def test_filters_high_protein(catalog_client: TestClient, catalog_session: Session) -> None:
     expected = catalog_session.scalar(
         select(func.count()).select_from(Food).where(Food.high_protein.is_(True))
