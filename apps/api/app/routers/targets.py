@@ -70,7 +70,7 @@ def update_current_targets(
 def reset_targets(user: CurrentUser, db: DbSession, now: Now) -> TargetsResponse:
     profile = profiles.require_profile(db, user.id)
     today = profiles.user_today(db, user.id, now)
-    weight_kg = profiles.require_current_weight(db, user.id)
+    weight_kg = profiles.require_target_weight(db, user.id, today)
     row = targets.reset_to_suggested_targets(db, profile, weight_kg, today)
     db.commit()
     return TargetsResponse.model_validate(row)

@@ -107,16 +107,26 @@ El campo se presenta como "sexo para el cálculo" y solo se usa en esta fórmula
 
 **Meta de kcal:** `redondear_a_10(max(GET + ajuste, min(piso, GET)))`, con piso de seguridad de 1500 kcal (masculino) y 1200 kcal (femenino). El piso solo limita el déficit: nunca sube la meta por encima del GET, así que si el GET es menor que el piso, la meta queda en el GET. Si el piso cambia el resultado (`GET + ajuste < min(piso, GET)`), la respuesta incluye `floor_applied: true` y la UI lo explica en una línea.
 
+**Peso para las metas:** `peso_kg` es el promedio de los pesos registrados en los 7 días que terminan en la fecha de la meta, esa fecha incluida, y no el último peso suelto. Así las fluctuaciones diarias de agua no hacen saltar la meta todos los días.
+
+- Con un solo peso en esa ventana, se usa ese.
+- Sin ninguno (por ejemplo, si editas tu perfil un mes después de pesarte), se usa el último peso registrado.
+- El promedio no se redondea antes de calcular; solo se redondean las metas.
+
+Vale para toda meta no personalizada: al guardar el perfil, al cambiar un peso y al volver a las metas sugeridas.
+
 **Macros:**
 
-- Proteína: g/kg de peso actual. Por defecto `lose` 2.0, `maintain` 1.6, `gain` 1.8. Editable entre 1.2 y 2.4.
+- Proteína: g/kg del peso para las metas. Por defecto `lose` 2.0, `maintain` 1.6, `gain` 1.8. Editable entre 1.2 y 2.4.
 - Grasa: 25 % de las kcal por defecto (editable entre 20 y 35 %), con mínimo de 0.6 g/kg.
 - Carbohidratos: el resto, `round((kcal − 4 × proteína − 9 × grasa) / 4)`. Si sale negativo, baja la grasa a su mínimo y recalcula; si sigue negativo, carbohidratos = 0 y la respuesta incluye `warning: "targets_inconsistent"`.
 - Fibra (referencia): `round(14 × kcal / 1000)`.
 
 **Metas personalizadas:** el usuario puede fijar kcal y macros a mano (`is_custom = true`), en enteros: kcal entre 1000 y 6000 y cada macro entre 0 y 1000 g. No se exige que los macros sumen las kcal; la UI muestra cuánto suman. La fibra se calcula con la fórmula de arriba desde las kcal elegidas y `floor_applied` es `false`. Mientras sean personalizadas, cambiar el perfil no las recalcula; la UI ofrece "Volver a las metas sugeridas".
 
-**Cambio de peso:** cuando cambia el peso más reciente (al registrar, editar o borrar un peso), las metas que no son personalizadas se recalculan con ese peso y se guardan desde hoy. Editar un peso que no es el más reciente no cambia las metas.
+**Cambio de peso:** al registrar, corregir o borrar un peso que cuenta para la meta de hoy (está en los últimos 7 días o es el último registrado), las metas que no son personalizadas se recalculan y se guardan desde hoy. Cambiar un peso más antiguo no las toca, y las metas de días pasados nunca cambian. La app avisa "Tu meta ahora es 3,290 kcal" solo si las kcal de la meta cambiaron.
+
+Ejemplo con el caso A (75 kg y 3280 kcal): 74.4 kg sueltos darían 3270 kcal y 75.7 kg, 3300; pero una semana que fluctúa entre 74.4 y 75.7 kg promedia 75 kg y la meta sigue en 3280 kcal.
 
 **Historial de metas:** cada cambio crea una fila con `effective_from` = hoy (o actualiza la de hoy si ya existe). Cada día se compara con la meta vigente en esa fecha: la última con `effective_from <= fecha`. Si no hay ninguna (días anteriores a la primera meta), se usa la meta más antigua.
 
@@ -270,7 +280,7 @@ Convenciones: ids `uuid`; `created_at` y `updated_at` en `timestamptz` (UTC); nu
 | `weight_kg` | numeric(5,2) | 25 a 350 |
 | `created_at`, `updated_at` | timestamptz | |
 
-El peso "actual" es el último registro. El onboarding crea el primero con `PUT /profile` (campo `weight_kg`), por eso la tabla se crea en la fase 2; la fase 4 agrega sus endpoints y la pantalla de progreso.
+El peso "actual" es el último registro; las metas usan el promedio de 7 días (4.3). El onboarding crea el primero con `PUT /profile` (campo `weight_kg`), por eso la tabla se crea en la fase 2; la fase 4 agrega sus endpoints y la pantalla de progreso.
 
 **food_categories**
 
@@ -375,10 +385,10 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | PATCH | `/diary/entries/{id}` | sí | `quantity_g` o `servings`, `meal` y `date`, todos opcionales | 3 |
 | DELETE | `/diary/entries/{id}` | sí | 204. Lo marca como borrado al instante (`deleted_at`) | 3 |
 | POST | `/diary/entries/{id}/restore` | sí | Deshace el borrado y responde el registro tal como estaba. Si no estaba borrado, no cambia nada | 3 |
-| GET | `/weights?from=&to=` | sí | Lista de pesos | 4 |
-| PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día; si cambia el peso más reciente, recalcula las metas no personalizadas (4.3) | 4 |
-| GET | `/stats/daily?from=&to=` | sí | Por día: totales, meta vigente y proteína animal/vegetal (máximo 92 días) | 4 |
-| GET | `/stats/summary?days=7` | sí | Promedios, días registrados, % de días dentro de ±10 % de la meta de kcal y % de días que llegaron a la meta de proteína (`days` = 7 o 30). Los porcentajes se calculan sobre los días con al menos un registro; llegar a la meta de proteína es consumir el 100 % o más | 4 |
+| GET | `/weights?from=&to=` | sí | Lista de `{date, weight_kg, average_kg}`, del más antiguo al más reciente; `average_kg` es el promedio de los 7 días que terminan en esa fecha. Sin fechas, los últimos 90 días | 4 |
+| PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día; recalcula las metas no personalizadas según 4.3 y responde `new_target_kcal` con la nueva meta, o null si no cambió (por eso DELETE responde 200 y no 204). Una fecha futura da 422 y borrar el único peso, 409 | 4 |
+| GET | `/stats/daily?from=&to=` | sí | Un elemento por día, también los vacíos (`has_entries: false`): totales, meta vigente ese día y proteína animal/vegetal (máximo 92 días) | 4 |
+| GET | `/stats/summary?days=7` | sí | Promedios, días registrados, días (y %) dentro de ±10 % de la meta de kcal y días (y %) que llegaron a la meta de proteína, de los 7 o 30 días anteriores a hoy. Hoy no entra porque aún no termina. Promedios y porcentajes se calculan sobre los días con al menos un registro; llegar a la meta de proteína es consumir el 100 % o más | 4 |
 | GET | `/foods/recent?limit=15` | sí | Alimentos usados recientemente | 5 |
 | POST / PATCH / DELETE | `/foods`, `/foods/{id}` | sí | Alimentos personalizados (solo propios; DELETE archiva) | 5 |
 | PUT / DELETE | `/foods/{id}/favorite` | sí | Favoritos | 5 |
@@ -475,7 +485,7 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 **Onboarding** (4 pasos con progreso visible y sin perder datos al volver): 1) sexo para el cálculo, fecha de nacimiento y talla; 2) peso de hoy; 3) nivel de actividad con sus descripciones; 4) objetivo, ritmo y proteína en g/kg con su valor por defecto. Al final, un resumen de metas con una línea de explicación por número y el botón "Empezar".
 
-**Progreso** (fase 4): peso (línea de 30 o 90 días y "Registrar peso de hoy"), kcal por día frente a la meta (barras de 7 o 30 días), proteína por día frente a la meta, promedios y cumplimiento.
+**Progreso** (fase 4): peso (línea de 30 o 90 días con el promedio de 7 días al lado, que es la tendencia real, "Registrar peso de hoy" y los últimos pesos para corregirlos o eliminarlos), kcal por día frente a la meta (barras de 7 o 30 días), proteína por día frente a la meta, promedios y cumplimiento.
 
 **Perfil:** datos personales, metas (sugeridas o personalizadas), tema (fase 6), exportar y eliminar cuenta (fase 6) y cerrar sesión.
 
@@ -741,7 +751,7 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 4: Proteína y progreso
 
-**Alcance:** bloque "Tu proteína de hoy" (animal y vegetal, top de alimentos y reparto por tiempo de comida con la referencia de 0.4 g/kg); endpoints de pesos (la tabla existe desde la fase 2), con recálculo de metas cuando cambia el peso más reciente; `/stats/daily` y `/stats/summary`; pantalla Progreso con gráficos de Recharts cargados de forma diferida.
+**Alcance:** bloque "Tu proteína de hoy" (animal y vegetal, top de alimentos y reparto por tiempo de comida con la referencia de 0.4 g/kg); endpoints de pesos (la tabla existe desde la fase 2), con recálculo de metas según el promedio de 7 días (4.3); `/stats/daily` y `/stats/summary`; pantalla Progreso con gráficos de Recharts cargados de forma diferida.
 
 **Criterios:** con el día del ejemplo de la sección 7, la proteína total es 59.1 g y 70 % animal; los promedios de 7 y 30 días coinciden con datos sembrados en un test; los gráficos se leen bien a 360 px.
 

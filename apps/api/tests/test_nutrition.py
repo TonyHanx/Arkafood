@@ -1,6 +1,15 @@
+from datetime import date
 from decimal import Decimal
 
-from app.services.nutrition import Nutrients, scale_nutrients
+import pytest
+
+from app.services.nutrition import (
+    Nutrients,
+    average_weight,
+    is_near_kcal_target,
+    reaches_protein_target,
+    scale_nutrients,
+)
 
 
 def per_100g(**values: str) -> Nutrients:
@@ -42,3 +51,42 @@ def test_keeps_the_requested_precision() -> None:
     bread = per_100g(kcal="293")
 
     assert scale_nutrients(bread, Decimal("5.6"), Decimal("0.0001")).kcal == Decimal("16.4080")
+
+
+WEIGHTS = {
+    date(2026, 9, 17): Decimal("80"),
+    date(2026, 9, 18): Decimal("74"),
+    date(2026, 9, 24): Decimal("75"),
+    date(2026, 9, 25): Decimal("90"),
+}
+
+
+@pytest.mark.parametrize(
+    ("day", "expected"),
+    [
+        (date(2026, 9, 24), "74.5"),
+        (date(2026, 9, 23), "77"),
+        (date(2026, 9, 17), "80"),
+        (date(2026, 10, 1), "90"),
+    ],
+)
+def test_the_average_covers_the_7_days_that_end_that_day(day: date, expected: str) -> None:
+    assert average_weight(WEIGHTS, day) == Decimal(expected)
+
+
+def test_there_is_no_average_without_weights_in_those_days() -> None:
+    assert average_weight(WEIGHTS, date(2026, 10, 2)) is None
+    assert average_weight(WEIGHTS, date(2026, 9, 16)) is None
+
+
+@pytest.mark.parametrize(
+    ("kcal", "expected"),
+    [("2951.9999", False), ("2952", True), ("3608", True), ("3608.0001", False)],
+)
+def test_near_the_kcal_target_is_up_to_10_percent_away(kcal: str, expected: bool) -> None:
+    assert is_near_kcal_target(Decimal(kcal), 3280) is expected
+
+
+def test_the_protein_target_needs_all_of_it() -> None:
+    assert reaches_protein_target(Decimal("135"), 135)
+    assert not reaches_protein_target(Decimal("134.9999"), 135)

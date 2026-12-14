@@ -10,7 +10,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 3. Diario | completa | 2026-12-14 | API completa: registros con snapshot, resumen del día y borrado con deshacer, con 224 pruebas. Web con 247 pruebas: Hoy completa, hoja de cantidad, agregar desde la búsqueda y el detalle, editar, mover y eliminar. Los 4 criterios comprobados en Chrome con la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
-| 4. Proteína y progreso | pendiente | | |
+| 4. Proteína y progreso | en curso | 2026-12-14 | API completa: pesos con su promedio de 7 días y estadísticas, con 284 pruebas y 99 % de cobertura. Faltan las pantallas |
 | 5. Productividad | pendiente | | |
 | 6. Pulido y despliegue | pendiente | | |
 
@@ -112,6 +112,12 @@ Formato: fecha, decisión y motivo.
 - 2026-12-14: Hoy cambia de día a la medianoche de Lima aunque la app quede abierta, y la fecha de hoy no va en la URL: un enlace a Hoy siempre abre el día actual.
 - 2026-12-14: La hoja usa `<dialog>` nativo, sin dependencias nuevas. Las pruebas usan un sustituto mínimo porque jsdom no implementa `showModal`; el foco y la tecla Escape se comprobaron en Chrome.
 - 2026-12-14: JS inicial de la web: 168 KB gzip.
+- 2026-12-14: Las metas no personalizadas se calculan con el promedio de los pesos de los últimos 7 días y ya no con el último peso (cambia la decisión del 2026-12-05), para que el agua de un día a otro no mueva la meta. Si no hay ningún peso en esos 7 días, se usa el último registrado: es el último que quedaba en la ventana, así que la meta no salta solo porque pase el tiempo.
+- 2026-12-14: Corregir un peso fuera de los últimos 7 días no recalcula nada, aunque la ventana se haya movido desde la última vez: la meta de hoy solo cambia por un peso que cuenta para hoy. Tampoco cambian las metas de días pasados.
+- 2026-12-14: El aviso de meta nueva compara solo las kcal. Si el promedio mueve la proteína 1 g y las kcal quedan igual, el aviso dice solo "Peso registrado".
+- 2026-12-14: `DELETE /weights/{date}` responde 200 con la nueva meta en vez de 204, porque borrar un peso también puede cambiarla. El único peso no se puede borrar (409). No hace falta borrado lógico: volver a guardar la fecha y el valor lo deja igual.
+- 2026-12-14: Los promedios y el cumplimiento cuentan solo los días con registros y no incluyen hoy, que aún no termina.
+- 2026-12-14: Estadísticas medidas con `EXPLAIN ANALYZE` (73,000 registros de 20 personas): el índice parcial del diario también sirve para rangos, 0.3 ms en SQL y 6 ms en el servicio para 92 días.
 
 ## Pendientes y deuda técnica
 

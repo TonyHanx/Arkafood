@@ -134,7 +134,7 @@ def test_a_change_that_keeps_the_targets_adds_no_row(
     assert len(target_rows(db_session, user)) == 1
 
 
-def test_a_new_weight_recalculates_suggested_targets(
+def test_a_new_weight_recalculates_suggested_targets_with_the_average(
     user_client: TestClient, user: User, db_session: Session, clock: Clock
 ) -> None:
     save_profile(user_client, weight_kg=75)
@@ -144,7 +144,7 @@ def test_a_new_weight_recalculates_suggested_targets(
 
     assert response.json()["weight_kg"] == 80.0
     rows = target_rows(db_session, user)
-    assert rows[-1].protein_g == 144
+    assert rows[-1].protein_g == 140  # 1.8 g for each of the 77.5 kg on average
     weights = db_session.scalars(select(WeightLog.date).where(WeightLog.user_id == user.id))
     assert sorted(weights) == [date(2026, 9, 24), date(2026, 9, 25)]
 

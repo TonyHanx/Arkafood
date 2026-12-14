@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import select
@@ -12,7 +12,7 @@ from app.schemas.auth import MeResponse, UserResponse
 from app.schemas.profile import ProfileResponse, ProfileUpdate
 from app.schemas.targets import TargetsResponse
 from app.services.dates import local_today
-from app.services.nutrition import age_on
+from app.services.nutrition import WEIGHT_WINDOW_DAYS, age_on, average_weight
 from app.services.targets import PROFILE_INPUTS, current_targets, refresh_suggested_targets
 
 PROFILE_NOT_FOUND_MESSAGE = "Todavía no completas tu perfil."
@@ -58,8 +58,26 @@ def weight_on(session: Session, user_id: uuid.UUID, day: date) -> Decimal | None
     return session.scalar(logs.order_by(WeightLog.date).limit(1))
 
 
-def require_current_weight(session: Session, user_id: uuid.UUID) -> Decimal:
-    weight = current_weight(session, user_id)
+def weights_between(
+    session: Session, user_id: uuid.UUID, first: date, last: date
+) -> dict[date, Decimal]:
+    rows = session.execute(
+        select(WeightLog.date, WeightLog.weight_kg)
+        .where(WeightLog.user_id == user_id, WeightLog.date.between(first, last))
+        .order_by(WeightLog.date)
+    )
+    return {day: weight_kg for day, weight_kg in rows}
+
+
+def first_day_of_weight_window(day: date) -> date:
+    return day - timedelta(days=WEIGHT_WINDOW_DAYS - 1)
+
+
+def require_target_weight(session: Session, user_id: uuid.UUID, day: date) -> Decimal:
+    """The weight for the targets that start on `day`: the 7-day average, or the last weight
+    when none was logged in those days."""
+    window = weights_between(session, user_id, first_day_of_weight_window(day), day)
+    weight = average_weight(window, day) or weight_on(session, user_id, day)
     if weight is None:
         raise validation_error("weight_kg", WEIGHT_REQUIRED_MESSAGE)
     return weight
@@ -81,11 +99,10 @@ def save_profile(session: Session, user: User, data: ProfileUpdate, now: datetim
     profile = session.get(Profile, user.id)
     today = local_today(now, profile.timezone if profile else DEFAULT_TIMEZONE)
     check_age(data.birth_date, today)
-    if data.weight_kg is None:
-        weight_kg = require_current_weight(session, user.id)
-    else:
-        weight_kg = data.weight_kg
-        record_weight(session, user.id, today, weight_kg)
+    if data.weight_kg is not None:
+        record_weight(session, user.id, today, data.weight_kg)
+        session.flush()
+    target_weight = require_target_weight(session, user.id, today)
 
     if profile is None:
         profile = Profile(user_id=user.id, onboarding_completed_at=now)
@@ -93,7 +110,7 @@ def save_profile(session: Session, user: User, data: ProfileUpdate, now: datetim
     for name in PROFILE_INPUTS:
         setattr(profile, name, getattr(data, name))
     session.flush()
-    refresh_suggested_targets(session, profile, weight_kg, today)
+    refresh_suggested_targets(session, profile, target_weight, today)
     return profile
 
 

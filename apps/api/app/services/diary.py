@@ -180,17 +180,17 @@ def _sum(entries: Iterable[MealEntry], nutrient: str) -> Decimal:
     return sum((getattr(entry, nutrient) for entry in entries), Decimal(0))
 
 
-def _rounded(value: Decimal) -> float:
+def rounded_total(value: Decimal) -> float:
     return float(round_half_up(value, DAY_TOTAL_PLACES))
 
 
 def _totals(entries: list[MealEntry], nutrients: Iterable[str]) -> dict[str, float]:
-    return {name: _rounded(_sum(entries, name)) for name in nutrients}
+    return {name: rounded_total(_sum(entries, name)) for name in nutrients}
 
 
 def _remaining(entries: list[MealEntry], targets: NutritionTarget) -> MacroTotals:
     return MacroTotals(
-        **{name: _rounded(getattr(targets, name) - _sum(entries, name)) for name in MACROS}
+        **{name: rounded_total(getattr(targets, name) - _sum(entries, name)) for name in MACROS}
     )
 
 
@@ -210,19 +210,19 @@ def _day_protein(entries: list[MealEntry], weight_kg: Decimal | None) -> DayProt
         (food for food in foods if food[0] > 0), key=lambda food: (-food[0], food[1])
     )
     return DayProtein(
-        animal_g=_rounded(animal),
-        plant_g=_rounded(total - animal),
+        animal_g=rounded_total(animal),
+        plant_g=rounded_total(total - animal),
         animal_pct=percentage(animal, total),
         per_meal_reference_g=(
-            _rounded(meal_protein_reference(weight_kg)) if weight_kg is not None else None
+            rounded_total(meal_protein_reference(weight_kg)) if weight_kg is not None else None
         ),
         by_meal=[
-            MealProtein(meal=meal, protein_g=_rounded(_sum(by_meal[meal], "protein_g")))
+            MealProtein(meal=meal, protein_g=rounded_total(_sum(by_meal[meal], "protein_g")))
             for meal in MEALS
             if meal in by_meal
         ],
         top_foods=[
-            FoodProtein(food_id=food_id, name=name, protein_g=_rounded(protein))
+            FoodProtein(food_id=food_id, name=name, protein_g=rounded_total(protein))
             for protein, name, food_id in top_foods[:TOP_FOODS]
         ],
     )

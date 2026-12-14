@@ -1,4 +1,6 @@
 import uuid
+from bisect import bisect_right
+from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
 
@@ -63,6 +65,23 @@ def current_targets(session: Session, user_id: uuid.UUID, today: date) -> Nutrit
     if in_effect is not None:
         return in_effect
     return session.scalar(rows.order_by(NutritionTarget.effective_from).limit(1))
+
+
+def targets_by_day(
+    session: Session, user_id: uuid.UUID, days: Iterable[date]
+) -> dict[date, NutritionTarget]:
+    """`current_targets` for many days with one query. Empty for someone without targets."""
+    history = list(
+        session.scalars(
+            select(NutritionTarget)
+            .where(NutritionTarget.user_id == user_id)
+            .order_by(NutritionTarget.effective_from)
+        )
+    )
+    if not history:
+        return {}
+    starts = [row.effective_from for row in history]
+    return {day: history[max(bisect_right(starts, day) - 1, 0)] for day in days}
 
 
 def require_current_targets(session: Session, user_id: uuid.UUID, today: date) -> NutritionTarget:

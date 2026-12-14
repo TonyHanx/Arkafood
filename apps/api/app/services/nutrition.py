@@ -1,5 +1,6 @@
 """Pure nutrition calculations (spec section 4). Every rounding is half up, never banker's."""
 
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -41,6 +42,8 @@ MAX_SURPLUS_SHARE = Decimal("0.15")
 KCAL_FLOOR: dict[Sex, Decimal] = {"male": Decimal(1500), "female": Decimal(1200)}
 MIN_FAT_G_PER_KG = Decimal("0.6")
 MEAL_PROTEIN_G_PER_KG = Decimal("0.4")
+WEIGHT_WINDOW_DAYS = 7
+KCAL_TARGET_TOLERANCE = Decimal("0.1")
 FIBER_G_PER_1000_KCAL = Decimal(14)
 KCAL_PER_G_PROTEIN = KCAL_PER_G_CARBS = 4
 KCAL_PER_G_FAT = 9
@@ -112,6 +115,29 @@ def meal_protein_reference(weight_kg: Decimal) -> Decimal:
 
 def percentage(part: Decimal, total: Decimal) -> int:
     return to_whole(part * 100 / total) if total else 0
+
+
+def mean(values: Sequence[Decimal]) -> Decimal:
+    return sum(values, Decimal(0)) / len(values)
+
+
+def average_weight(weights: Mapping[date, Decimal], day: date) -> Decimal | None:
+    """Mean of the weights of the 7 days that end on `day`, that day included (spec 4.3).
+    The daily changes in body water cancel out, so it shows the real trend."""
+    window = [
+        weight
+        for logged, weight in weights.items()
+        if 0 <= (day - logged).days < WEIGHT_WINDOW_DAYS
+    ]
+    return mean(window) if window else None
+
+
+def is_near_kcal_target(kcal: Decimal, target: int) -> bool:
+    return abs(kcal - target) <= target * KCAL_TARGET_TOLERANCE
+
+
+def reaches_protein_target(protein_g: Decimal, target: int) -> bool:
+    return protein_g >= target
 
 
 @dataclass(frozen=True)
