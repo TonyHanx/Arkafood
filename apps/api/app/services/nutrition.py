@@ -1,12 +1,14 @@
 """Pure nutrition calculations (spec section 4). Every rounding is half up, never banker's."""
 
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass, fields
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 GRAMS_PER_REFERENCE = Decimal(100)
 API_NUTRIENT_PLACES = Decimal("0.01")
+ENTRY_NUTRIENT_PLACES = Decimal("0.0001")
+QUANTITY_PLACES = Decimal("0.1")
 WHOLE = Decimal(1)
 
 Sex = Literal["male", "female"]
@@ -38,6 +40,7 @@ MAX_DEFICIT_SHARE = Decimal("0.25")
 MAX_SURPLUS_SHARE = Decimal("0.15")
 KCAL_FLOOR: dict[Sex, Decimal] = {"male": Decimal(1500), "female": Decimal(1200)}
 MIN_FAT_G_PER_KG = Decimal("0.6")
+MEAL_PROTEIN_G_PER_KG = Decimal("0.4")
 FIBER_G_PER_1000_KCAL = Decimal(14)
 KCAL_PER_G_PROTEIN = KCAL_PER_G_CARBS = 4
 KCAL_PER_G_FAT = 9
@@ -67,6 +70,48 @@ def scale_nutrients(
         for field in fields(Nutrients)
     }
     return Nutrients(**scaled)
+
+
+@dataclass(frozen=True)
+class EntryNutrients(Nutrients):
+    """What a diary entry stores (spec 4.2), so editing the food never changes the past."""
+
+    animal_protein_g: Decimal
+
+
+def servings_to_grams(servings: Decimal, serving_g: Decimal) -> Decimal:
+    return round_half_up(servings * serving_g, QUANTITY_PLACES)
+
+
+def entry_nutrients(
+    per_100g: Nutrients, animal_protein_pct: int, quantity_g: Decimal
+) -> EntryNutrients:
+    per_100g_with_animal = EntryNutrients(
+        **asdict(per_100g),
+        animal_protein_g=per_100g.protein_g * animal_protein_pct / 100,
+    )
+    return rescale_entry(per_100g_with_animal, GRAMS_PER_REFERENCE, quantity_g)
+
+
+def rescale_entry(entry: EntryNutrients, from_g: Decimal, to_g: Decimal) -> EntryNutrients:
+    """Multiplies before dividing, so the division never adds a rounding of its own."""
+    return EntryNutrients(
+        **{
+            field.name: round_half_up(
+                getattr(entry, field.name) * to_g / from_g, ENTRY_NUTRIENT_PLACES
+            )
+            for field in fields(EntryNutrients)
+        }
+    )
+
+
+def meal_protein_reference(weight_kg: Decimal) -> Decimal:
+    """Protein to aim for in a main meal (spec 4.4). It is a guide, not a target."""
+    return weight_kg * MEAL_PROTEIN_G_PER_KG
+
+
+def percentage(part: Decimal, total: Decimal) -> int:
+    return to_whole(part * 100 / total) if total else 0
 
 
 @dataclass(frozen=True)

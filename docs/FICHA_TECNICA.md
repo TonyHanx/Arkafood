@@ -121,7 +121,7 @@ REST bajo `/api/v1`. FastAPI genera la documentación interactiva en `/docs` y e
 | Alimentos | `GET /foods`, `GET /foods/{id}`, `GET /foods/categories` | 1 |
 | Autenticación | `POST /auth/register`, `/auth/login`, `/auth/token`, `/auth/logout`, `GET /auth/me` | 2 |
 | Perfil y metas | `GET/PUT /profile`, `POST /targets/preview`, `GET/PUT /targets/current`, `POST /targets/reset` | 2 |
-| Diario | `GET /diary/{fecha}`, `POST /diary/entries`, `PATCH/DELETE /diary/entries/{id}` | 3 |
+| Diario | `GET /diary/{fecha}`, `POST /diary/entries`, `PATCH/DELETE /diary/entries/{id}`, `POST /diary/entries/{id}/restore` | 3 |
 | Peso y estadísticas | `GET /weights`, `PUT/DELETE /weights/{fecha}`, `GET /stats/daily`, `GET /stats/summary` | 4 |
 | Productividad | alimentos personalizados, favoritos, recientes, copiar comidas, comidas guardadas | 5 |
 | Cuenta | `GET /account/export`, `DELETE /account` | 6 |

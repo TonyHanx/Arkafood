@@ -5,7 +5,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.errors import DEFAULT_ERRORS, AppError
+from app.errors import AppError, validation_error
 from app.models import Profile, User, WeightLog
 from app.models.user import DEFAULT_TIMEZONE
 from app.schemas.auth import MeResponse, UserResponse
@@ -24,11 +24,6 @@ MIN_AGE, MAX_AGE = 14, 100
 def user_today(session: Session, user_id: uuid.UUID, now: datetime) -> date:
     profile = session.get(Profile, user_id)
     return local_today(now, profile.timezone if profile else DEFAULT_TIMEZONE)
-
-
-def validation_error(field: str, message: str) -> AppError:
-    _, generic_message = DEFAULT_ERRORS[422]
-    return AppError(422, "validation_error", generic_message, {field: message})
 
 
 def check_age(birth_date: date, today: date) -> None:
@@ -50,6 +45,17 @@ def current_weight(session: Session, user_id: uuid.UUID) -> Decimal | None:
         .order_by(WeightLog.date.desc())
         .limit(1)
     )
+
+
+def weight_on(session: Session, user_id: uuid.UUID, day: date) -> Decimal | None:
+    """The weight on that day: the last one until then, or the first one for earlier days."""
+    logs = select(WeightLog.weight_kg).where(WeightLog.user_id == user_id)
+    until_then = session.scalar(
+        logs.where(WeightLog.date <= day).order_by(WeightLog.date.desc()).limit(1)
+    )
+    if until_then is not None:
+        return until_then
+    return session.scalar(logs.order_by(WeightLog.date).limit(1))
 
 
 def require_current_weight(session: Session, user_id: uuid.UUID) -> Decimal:

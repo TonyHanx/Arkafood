@@ -9,7 +9,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
-| 3. Diario | pendiente | | |
+| 3. Diario | en curso | 2026-12-14 | Plan aprobado |
 | 4. Proteína y progreso | pendiente | | |
 | 5. Productividad | pendiente | | |
 | 6. Pulido y despliegue | pendiente | | |
@@ -102,6 +102,10 @@ Formato: fecha, decisión y motivo.
 - 2026-12-14: Al elegir otro objetivo se proponen su ritmo y su proteína sugerida; una proteína que la persona cambió a mano se respeta. Ritmos propuestos: bajar 0.5 kg y subir 0.25 kg por semana (la spec no fija cuál viene marcado).
 - 2026-12-14: Los errores de formulario se marcan con ícono, negrita y borde, sin un color de error nuevo: el rojo de la paleta es el de la proteína.
 - 2026-12-14: JS inicial de la web: 161 KB gzip (antes ~115), por React Hook Form y Zod; el límite de la sección 10 es 250 KB.
+- 2026-12-14: Cada registro del diario guarda también `serving_g`, los gramos de su porción en ese momento. Sin eso, editar de 2 a 3 porciones usaría el tamaño actual del alimento y alteraría el historial.
+- 2026-12-14: No se registra comida en fechas futuras (422 en la API). Consultar un día futuro sí responde, vacío.
+- 2026-12-14: Borrado lógico en `meal_entries` (`deleted_at`): DELETE marca el registro al instante y `POST /diary/entries/{id}/restore` lo devuelve idéntico. Se descartó retrasar el borrado en el cliente, que dependía de que la página siguiera abierta, y volver a crear el registro, que recalcularía sus nutrientes con el alimento actual.
+- 2026-12-14: Tocar un resultado de la búsqueda abre la hoja de cantidad y ya no el detalle, como pide la spec; al agregar, la búsqueda sigue en pantalla.
 
 ## Pendientes y deuda técnica
 
@@ -112,6 +116,7 @@ Antes de la fase 1:
 Más adelante:
 
 - A más tardar en la fase 6: limitar los intentos de login por IP y por correo (sección 10: 5 por minuto), para frenar ataques de fuerza bruta. Detrás del proxy de Render hace falta `FORWARDED_ALLOW_IPS` para ver la IP real.
+- Fase 6: limpiar periódicamente los registros del diario con `deleted_at` antiguo (por ejemplo, de más de 30 días). Hoy se quedan en la tabla para siempre.
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.

@@ -70,6 +70,12 @@ class AppError(Exception):
         self.headers = headers
 
 
+def validation_error(field: str, message: str) -> AppError:
+    """A rule the schemas cannot check, reported next to its field like the other 422."""
+    code, generic_message = DEFAULT_ERRORS[422]
+    return AppError(422, code, generic_message, {field: message})
+
+
 def error_response(
     status_code: int,
     code: str,

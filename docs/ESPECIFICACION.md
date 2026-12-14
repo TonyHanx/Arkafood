@@ -69,7 +69,7 @@ nutriente         = nutriente_por_100g × factor        (kcal, proteína, carboh
 proteina_animal_g = proteina × proteina_animal_pct / 100
 ```
 
-- Si el usuario registra por porciones: `cantidad_g = redondear(porciones × porcion_g, 1 decimal)`. Se guardan también `servings` y `serving_label` para mostrarlo tal cual ("Pan francés × 2").
+- Si el usuario registra por porciones: `cantidad_g = redondear(porciones × porcion_g, 1 decimal)`. Se guardan también `servings`, `serving_label` y `serving_g` (los gramos de la porción en ese momento) para mostrarlo tal cual ("Pan francés × 2") y para que pasar de 2 a 3 porciones use siempre el mismo tamaño, aunque luego cambie en el alimento.
 - El snapshot se calcula siempre desde la cantidad ya redondeada: 0.25 × 22.5 g = 5.625 g se guarda como 5.6 g y los nutrientes salen de 5.6 g.
 - El snapshot no cambia si luego se edita el alimento. Si el usuario edita la cantidad del registro, el snapshot se reescala: `nuevo = snapshot × cantidad_nueva / cantidad_anterior`, redondeado a 4 decimales.
 - Ejemplo: 2 panes franceses = 60 g → 293 × 0.6 = 175.8 kcal (se muestra 176) y 5.9 g de proteína.
@@ -146,6 +146,7 @@ Caso B. Femenino, nacida el 1996-01-15 (30 años), 158 cm, 52 kg, `sedentary`, `
 
 - `profiles.timezone` (IANA, por defecto `America/Lima`). "Hoy" se calcula con esa zona; el backend nunca decide el día con la fecha UTC del servidor.
 - Las fechas del diario viajan como `YYYY-MM-DD`.
+- No se registra comida en fechas futuras: la API responde 422 y la web no deja avanzar más allá de hoy. El diario es lo que comiste, y así los promedios no mezclan días que no llegan.
 
 ### 4.6 Tiempos de comida
 
@@ -319,16 +320,19 @@ El peso "actual" es el último registro. El onboarding crea el primero con `PUT 
 | Columna | Tipo | Notas |
 |---|---|---|
 | `id` | uuid PK | |
-| `user_id` | uuid FK ON DELETE CASCADE | índice (`user_id`, `date`) |
+| `user_id` | uuid FK ON DELETE CASCADE | índice parcial (`user_id`, `date`) |
 | `date` | date | fecha local |
 | `meal` | text | `breakfast`, `mid_morning`, `lunch`, `afternoon_snack`, `dinner` |
 | `food_id` | uuid FK foods (NO ACTION) | Protege igual que RESTRICT, pero se verifica al final de la sentencia: así el borrado en cascada de una cuenta no falla según el orden en que se borren `foods` y `meal_entries` |
 | `food_name` | text | snapshot del nombre |
 | `quantity_g` | numeric(7,1) | mayor que 0 y hasta 5000; por porciones se redondea a 1 decimal (4.2) |
-| `servings` | numeric(5,2) NULL | |
-| `serving_label` | text NULL | |
+| `servings` | numeric(5,2) NULL | NULL si se registró por gramos |
+| `serving_label`, `serving_g` | text, numeric(7,1) | snapshot de la porción; se guardan siempre, para poder pasar de gramos a porciones al editar |
 | `kcal`, `protein_g`, `carbs_g`, `fat_g`, `fiber_g`, `alcohol_g`, `animal_protein_g` | numeric(10,4) | snapshot; 4 decimales para que el reescalado no acumule redondeo |
+| `deleted_at` | timestamptz NULL | borrado lógico: con valor, el registro no cuenta en el resumen ni en ninguna consulta |
 | `created_at`, `updated_at` | timestamptz | |
+
+El índice (`user_id`, `date`) de `meal_entries` es parcial (`WHERE deleted_at IS NULL`), porque todas las consultas del diario excluyen los registros borrados.
 
 **Fase 5:** `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta), `saved_meals` (`id`, `user_id`, `name`, `created_at`), `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`) y `food_servings` (`id`, `food_id`, `label`, `grams`, `position`) para porciones adicionales como "1 cucharada" o "1 taza".
 
@@ -369,7 +373,8 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | GET | `/diary/{date}` | sí | Resumen del día (ejemplo abajo) | 3 |
 | POST | `/diary/entries` | sí | `{date, meal, food_id}` + exactamente uno de `quantity_g` o `servings` → 201 | 3 |
 | PATCH | `/diary/entries/{id}` | sí | `quantity_g` o `servings`, `meal` y `date`, todos opcionales | 3 |
-| DELETE | `/diary/entries/{id}` | sí | 204 | 3 |
+| DELETE | `/diary/entries/{id}` | sí | 204. Lo marca como borrado al instante (`deleted_at`) | 3 |
+| POST | `/diary/entries/{id}/restore` | sí | Deshace el borrado y responde el registro tal como estaba. Si no estaba borrado, no cambia nada | 3 |
 | GET | `/weights?from=&to=` | sí | Lista de pesos | 4 |
 | PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día; si cambia el peso más reciente, recalcula las metas no personalizadas (4.3) | 4 |
 | GET | `/stats/daily?from=&to=` | sí | Por día: totales, meta vigente y proteína animal/vegetal (máximo 92 días) | 4 |
@@ -416,7 +421,7 @@ Usuario del caso A que desayunó 2 panes franceses y 1 huevo frito, y almorzó u
       "entries": [
         {
           "id": "…", "food_id": "…", "food_name": "Pan francés",
-          "quantity_g": 60, "servings": 2, "serving_label": "1 unidad",
+          "quantity_g": 60, "servings": 2, "serving_label": "1 unidad", "serving_g": 30,
           "kcal": 175.8, "protein_g": 5.94, "carbs_g": 31.62, "fat_g": 2.58,
           "fiber_g": 1.38, "alcohol_g": 0, "animal_protein_g": 0
         }
@@ -463,7 +468,7 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 - Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes y Favoritos (fase 5).
 - Cada resultado muestra nombre, porción típica con sus kcal y proteína ("1 plato: 1,042 kcal, 46 g de proteína") y una marca de "alto en proteína" cuando aplica.
-- Tocar un resultado abre la hoja de cantidad: porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo".
+- Tocar un resultado abre la hoja de cantidad, con un enlace "Ver detalle" (el detalle tiene a su vez el botón "Agregar"): porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo". Al agregar, la hoja se cierra y la búsqueda sigue ahí, con el aviso y un enlace a Hoy: una comida suele tener varios alimentos.
 - Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." (el botón de crear aparece en la fase 5).
 
 **Detalle de alimento:** macros por porción y por 100 g, grupo de proteína, origen del dato ("Valor estimado" con una explicación de una línea), notas y, si es receta, "Qué incluye este plato" con componentes y gramos.
@@ -479,7 +484,7 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 - Esqueletos de carga solo donde la espera supere 300 ms.
 - Errores con el mensaje de la API y la acción "Reintentar".
 - Actualizaciones optimistas al agregar, editar y eliminar registros, con reversión si falla.
-- Avisos breves que repiten el verbo del botón: "Agregado a almuerzo", "Registro eliminado" con "Deshacer".
+- Avisos breves que repiten el verbo del botón: "Agregado a almuerzo", "Registro eliminado" con "Deshacer". El aviso dura unos 6 segundos, pero el borrado ya está hecho en el servidor; "Deshacer" lo restaura.
 
 ### 8.4 Estructura sugerida
 
@@ -728,7 +733,7 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 3: Diario
 
-**Alcance:** `meal_entries` con snapshot; endpoints del diario; pantalla Hoy completa (resumen, macros, carta del día y navegación por fechas); agregar desde la búsqueda por porciones o gramos; editar, mover y eliminar registros; tiempo de comida sugerido por la hora; actualizaciones optimistas.
+**Alcance:** `meal_entries` con snapshot; endpoints del diario; pantalla Hoy completa (resumen, macros, carta del día y navegación por fechas); agregar desde la búsqueda por porciones o gramos; editar, mover y eliminar registros; tiempo de comida sugerido por la hora; actualizaciones optimistas; borrado lógico con deshacer.
 
 **Criterios:** 2 panes franceses en el desayuno suman 176 kcal y pasar a 3 muestra 264 kcal; mover un registro de tiempo de comida actualiza ambos subtotales; un usuario no puede ver ni editar registros de otro; el día cambia a la medianoche de Lima, no a la de UTC.
 
@@ -746,7 +751,7 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 
 ### Fase 6: Pulido y despliegue
 
-**Alcance:** PWA instalable (manifest, íconos y service worker que guarda el shell; sin escritura offline), tema manual, auditoría de accesibilidad (Lighthouse de 90 o más en accesibilidad y buenas prácticas), límite de intentos de login, exportar datos y eliminar cuenta, E2E con Playwright y despliegue en Render + Neon: Dockerfile multi-etapa, FastAPI sirviendo el build de React con fallback a `index.html`, migraciones en el arranque, despliegue automático desde `main` y una guía `docs/DESPLIEGUE.md` paso a paso.
+**Alcance:** PWA instalable (manifest, íconos y service worker que guarda el shell; sin escritura offline), tema manual, auditoría de accesibilidad (Lighthouse de 90 o más en accesibilidad y buenas prácticas), límite de intentos de login, limpieza periódica de los registros borrados hace más de 30 días, exportar datos y eliminar cuenta, E2E con Playwright y despliegue en Render + Neon: Dockerfile multi-etapa, FastAPI sirviendo el build de React con fallback a `index.html`, migraciones en el arranque, despliegue automático desde `main` y una guía `docs/DESPLIEGUE.md` paso a paso.
 
 **Despliegue:** un Web Service gratis de Render (API y web en el mismo dominio) y PostgreSQL gratis en Neon. El detalle y las limitaciones de los planes gratis están en la sección 10.
 

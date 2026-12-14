@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.models import User
 from tests.test_profile_api import save_profile
 
+ANY_ID = "0b1956b2-7d0d-4529-8879-b1b9c4eb51d2"
 PROTECTED_ROUTES = [
     ("POST", "/api/v1/auth/logout"),
     ("GET", "/api/v1/auth/me"),
@@ -17,8 +18,24 @@ PROTECTED_ROUTES = [
     ("POST", "/api/v1/targets/reset"),
     ("GET", "/api/v1/foods/categories"),
     ("GET", "/api/v1/foods"),
-    ("GET", "/api/v1/foods/0b1956b2-7d0d-4529-8879-b1b9c4eb51d2"),
+    ("GET", f"/api/v1/foods/{ANY_ID}"),
+    ("GET", "/api/v1/diary/2026-09-24"),
+    ("POST", "/api/v1/diary/entries"),
+    ("PATCH", f"/api/v1/diary/entries/{ANY_ID}"),
+    ("DELETE", f"/api/v1/diary/entries/{ANY_ID}"),
+    ("POST", f"/api/v1/diary/entries/{ANY_ID}/restore"),
 ]
+PATH_PARAMETERS = {
+    f"foods/{ANY_ID}": "foods/{food_id}",
+    f"entries/{ANY_ID}": "entries/{entry_id}",
+    "diary/2026-09-24": "diary/{date}",
+}
+
+
+def path_template(path: str) -> str:
+    for value, template in PATH_PARAMETERS.items():
+        path = path.replace(value, template)
+    return path
 
 
 @pytest.mark.parametrize(("method", "path"), PROTECTED_ROUTES)
@@ -38,11 +55,7 @@ def test_the_openapi_list_covers_every_protected_route(client: TestClient) -> No
         if operation.get("security")
     }
 
-    listed = {
-        (method, path.replace("0b1956b2-7d0d-4529-8879-b1b9c4eb51d2", "{food_id}"))
-        for method, path in PROTECTED_ROUTES
-    }
-    assert documented == listed
+    assert documented == {(method, path_template(path)) for method, path in PROTECTED_ROUTES}
 
 
 def test_users_only_see_their_own_profile_and_targets(

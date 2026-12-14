@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any
 from uuid import UUID
 
@@ -99,6 +99,18 @@ def get_food_detail(session: Session, food_id: UUID, viewer_id: UUID) -> FoodDet
     )
 
 
+def find_loggable_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
+    """Archived foods keep their detail, but they no longer enter the diary."""
+    food = session.get(Food, food_id)
+    if food is None or food.is_archived or not _is_visible(food, viewer_id):
+        raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
+    return food
+
+
+def food_nutrients(food: Food) -> Nutrients:
+    return Nutrients(**{field.name: getattr(food, field.name) for field in fields(Nutrients)})
+
+
 def _is_visible(food: Food, viewer_id: UUID) -> bool:
     return food.owner_id is None or food.owner_id == viewer_id
 
@@ -116,14 +128,7 @@ def _filter_conditions(filters: FoodFilters) -> list[ColumnElement[bool]]:
 
 
 def _summary_fields(food: Food) -> dict[str, Any]:
-    per_100g = Nutrients(
-        kcal=food.kcal,
-        protein_g=food.protein_g,
-        carbs_g=food.carbs_g,
-        fat_g=food.fat_g,
-        fiber_g=food.fiber_g,
-        alcohol_g=food.alcohol_g,
-    )
+    per_100g = food_nutrients(food)
     return {
         "id": food.id,
         "name": food.name,
