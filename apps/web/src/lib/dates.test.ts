@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { ageOn, formatLongDate, todayInLima } from './dates';
+import {
+  addDays,
+  ageOn,
+  formatDay,
+  formatDayTitle,
+  formatLongDate,
+  isIsoDate,
+  timeInLima,
+  todayInLima,
+} from './dates';
 
 describe('todayInLima', () => {
   it('changes at midnight in Lima, not in UTC', () => {
@@ -25,5 +34,42 @@ describe('formatLongDate', () => {
   it('writes the date in Peruvian Spanish without shifting the day', () => {
     expect(formatLongDate('2005-03-10')).toBe('10 de marzo de 2005');
     expect(formatLongDate('1996-09-01')).toBe('1 de setiembre de 1996');
+  });
+});
+
+describe('timeInLima', () => {
+  it('uses 24 hours, with midnight as 00', () => {
+    expect(timeInLima(new Date('2026-09-24T14:05:00Z'))).toBe('09:05');
+    expect(timeInLima(new Date('2026-09-25T05:00:00Z'))).toBe('00:00');
+  });
+});
+
+describe('isIsoDate', () => {
+  it.each([
+    ['2026-09-24', true],
+    ['2028-02-29', true],
+    ['2026-02-29', false],
+    ['2026-13-01', false],
+    ['24/09/2026', false],
+    ['', false],
+  ])('%j is %s', (text, expected) => {
+    expect(isIsoDate(text)).toBe(expected);
+  });
+});
+
+describe('addDays', () => {
+  it.each([
+    ['2026-09-30', 1, '2026-10-01'],
+    ['2027-01-01', -1, '2026-12-31'],
+    ['2028-02-28', 1, '2028-02-29'],
+  ])('%s plus %i is %s', (date, days, expected) => {
+    expect(addDays(date, days)).toBe(expected);
+  });
+});
+
+describe('formatDayTitle', () => {
+  it('writes the day without the comma of the default format', () => {
+    expect(formatDayTitle('2026-09-24')).toBe('Jueves 24 de setiembre');
+    expect(formatDay('2026-12-09')).toBe('miércoles 9 de diciembre');
   });
 });

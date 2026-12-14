@@ -17,9 +17,9 @@ function filterChip(name: string) {
   return within(screen.getByRole('group', { name: 'Filtros' })).getByRole('button', { name });
 }
 
-async function resultLinks() {
+async function results() {
   const list = await screen.findByRole('list', { name: 'Resultados' });
-  return within(list).getAllByRole('link');
+  return within(list).getAllByRole('button');
 }
 
 describe('PaginaAgregar', () => {
@@ -30,7 +30,7 @@ describe('PaginaAgregar', () => {
     expect(await screen.findByText('3 alimentos')).toBeInTheDocument();
     expect(searchInput()).toHaveFocus();
     expect(searchRequests(fetchMock)[0]?.has('q')).toBe(false);
-    expect(await resultLinks()).toHaveLength(FOODS.length);
+    expect(await results()).toHaveLength(FOODS.length);
   });
 
   it('searches as you type and shows protein and kcal per serving', async () => {
@@ -41,7 +41,7 @@ describe('PaginaAgregar', () => {
     typeSearch('lomo');
 
     expect(await screen.findByText('1 resultado para «lomo»')).toBeInTheDocument();
-    const [lomo] = await resultLinks();
+    const [lomo] = await results();
     expect(lomo).toHaveTextContent('Lomo saltado con arroz y papas fritas');
     expect(lomo).toHaveTextContent('46.4 g de proteína en 1 plato');
     expect(lomo).toHaveTextContent('1,042 kcal');
@@ -53,7 +53,7 @@ describe('PaginaAgregar', () => {
     mockFetch();
     renderApp('/agregar?q=pechuga');
 
-    const [pechuga] = await resultLinks();
+    const [pechuga] = await results();
     expect(pechuga).toHaveTextContent('Alto en proteína');
     expect(pechuga).toHaveTextContent('33.8 g de proteína en 1 filete');
   });
@@ -121,11 +121,11 @@ describe('PaginaAgregar', () => {
     const fetchMock = mockFetch((url) => respondWithFoods(url, manyFoods(25)));
     renderApp('/agregar');
 
-    expect(await resultLinks()).toHaveLength(20);
+    expect(await results()).toHaveLength(20);
     fireEvent.click(screen.getByRole('button', { name: 'Mostrar más alimentos' }));
 
     expect(await screen.findByText('Bebida de prueba 25')).toBeInTheDocument();
-    expect(await resultLinks()).toHaveLength(25);
+    expect(await results()).toHaveLength(25);
     expect(searchRequests(fetchMock).at(-1)?.get('offset')).toBe('20');
     expect(screen.queryByRole('button', { name: 'Mostrar más alimentos' })).not.toBeInTheDocument();
   });
@@ -134,7 +134,8 @@ describe('PaginaAgregar', () => {
     mockFetch();
     renderApp('/agregar?q=lomo&categoria=platos_fondo');
 
-    fireEvent.click(await screen.findByRole('link', { name: /Lomo saltado/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Lomo saltado/ }));
+    fireEvent.click(screen.getByRole('link', { name: 'Ver detalle' }));
     await screen.findByRole('heading', { level: 1, name: 'Lomo saltado con arroz y papas fritas' });
     fireEvent.click(screen.getByRole('link', { name: 'Volver a la búsqueda' }));
 

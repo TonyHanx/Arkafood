@@ -10,6 +10,8 @@ export type Opcion = {
 type Props = Omit<ComponentProps<'input'>, 'type' | 'value' | 'id' | 'className'> & {
   legend: string;
   options: readonly Opcion[];
+  /** Only for groups without react-hook-form, which keeps the selection by itself. */
+  selected?: string;
   hint?: ReactNode;
   error?: string;
   /** Options side by side; only for a few short labels. */
@@ -20,6 +22,7 @@ type Props = Omit<ComponentProps<'input'>, 'type' | 'value' | 'id' | 'className'
 export function GrupoOpciones({
   legend,
   options,
+  selected,
   hint,
   error,
   inline = false,
@@ -48,6 +51,7 @@ export function GrupoOpciones({
               {...inputProps}
               type="radio"
               value={value}
+              checked={selected === undefined ? undefined : value === selected}
               className="size-5 shrink-0 appearance-none rounded-full border-2 border-ink-soft checked:border-6 checked:border-primary focus-visible:outline-none"
             />
             {label}

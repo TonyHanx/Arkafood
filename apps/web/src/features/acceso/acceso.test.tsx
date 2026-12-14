@@ -2,7 +2,7 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createAccountApi, PASSWORD } from '../../test/fakeAccountApi';
-import { fill, findTitle, press } from '../../test/forms';
+import { fill, findTitle, findToday, press } from '../../test/forms';
 import { mockFetch, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
 
@@ -16,7 +16,7 @@ describe('PaginaIniciarSesion', () => {
     fill('Contraseña', PASSWORD);
     press('Iniciar sesión');
 
-    expect(await findTitle('Hoy')).toBeInTheDocument();
+    expect(await findToday()).toBeInTheDocument();
     expect(sentBodies(fetchMock, 'POST', '/auth/login')).toEqual([
       { email: 'arka@correo.com', password: PASSWORD },
     ]);

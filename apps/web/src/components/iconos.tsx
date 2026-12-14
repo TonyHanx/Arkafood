@@ -93,6 +93,38 @@ export function IconoAlerta(props: IconProps) {
   );
 }
 
+export function IconoMas(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 5.5v13M5.5 12h13" />
+    </Icon>
+  );
+}
+
+export function IconoMenos(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5.5 12h13" />
+    </Icon>
+  );
+}
+
+export function IconoSiguiente(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M9 5.5 15.5 12 9 18.5" />
+    </Icon>
+  );
+}
+
+export function IconoAbajo(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m6 9.5 6 6 6-6" />
+    </Icon>
+  );
+}
+
 export function IconoAtras(props: IconProps) {
   return (
     <Icon {...props}>

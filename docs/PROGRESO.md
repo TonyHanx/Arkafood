@@ -9,7 +9,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
-| 3. Diario | en curso | 2026-12-14 | Plan aprobado |
+| 3. Diario | completa | 2026-12-14 | API completa: registros con snapshot, resumen del día y borrado con deshacer, con 224 pruebas. Web con 247 pruebas: Hoy completa, hoja de cantidad, agregar desde la búsqueda y el detalle, editar, mover y eliminar. Los 4 criterios comprobados en Chrome con la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 4. Proteína y progreso | pendiente | | |
 | 5. Productividad | pendiente | | |
 | 6. Pulido y despliegue | pendiente | | |
@@ -106,6 +106,12 @@ Formato: fecha, decisión y motivo.
 - 2026-12-14: No se registra comida en fechas futuras (422 en la API). Consultar un día futuro sí responde, vacío.
 - 2026-12-14: Borrado lógico en `meal_entries` (`deleted_at`): DELETE marca el registro al instante y `POST /diary/entries/{id}/restore` lo devuelve idéntico. Se descartó retrasar el borrado en el cliente, que dependía de que la página siguiera abierta, y volver a crear el registro, que recalcularía sus nutrientes con el alimento actual.
 - 2026-12-14: Tocar un resultado de la búsqueda abre la hoja de cantidad y ya no el detalle, como pide la spec; al agregar, la búsqueda sigue en pantalla.
+- 2026-12-14: Un cambio en el diario se muestra al instante y, si falla, se deshace solo ese cambio (`useDiaryChange`), no una copia del día completo: así dos cambios seguidos no se pisan. Las peticiones salen de una en una, para que "Deshacer" nunca llegue antes que el borrado, y al terminar la última se piden los números oficiales.
+- 2026-12-14: Sin conexión, TanStack Query deja las peticiones en pausa sin avisar, y un cambio en pausa se pierde al cerrar la pestaña. Ahora fallan al instante (`networkMode: 'always'`), con su mensaje y "Reintentar".
+- 2026-12-14: Como los alimentos se agregan desde otra pantalla, Hoy recuerda cómo estaba el día la última vez que se vio: al volver, el número cuenta desde ahí y las filas nuevas se resaltan.
+- 2026-12-14: Hoy cambia de día a la medianoche de Lima aunque la app quede abierta, y la fecha de hoy no va en la URL: un enlace a Hoy siempre abre el día actual.
+- 2026-12-14: La hoja usa `<dialog>` nativo, sin dependencias nuevas. Las pruebas usan un sustituto mínimo porque jsdom no implementa `showModal`; el foco y la tecla Escape se comprobaron en Chrome.
+- 2026-12-14: JS inicial de la web: 168 KB gzip.
 
 ## Pendientes y deuda técnica
 
@@ -120,11 +126,12 @@ Más adelante:
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
-- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa 161 KB gzip y Vite avisa que el archivo pasa de 500 KB sin comprimir.
+- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa 168 KB gzip y Vite avisa que el archivo pasa de 500 KB sin comprimir.
 - Al cambiar de pantalla, el foco queda en el `body` y un lector de pantalla no anuncia la página nueva. Mover el foco al `h1` (o anunciar el título) desde el layout; a más tardar en la fase 6.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).
 - Fase de mejoras de diseño: revisar el color de la proteína (`--protein`, hoy rojo rocoto) para que los errores de formulario puedan volver a usar rojo, que es la convención que la gente reconoce. Hoy se marcan con ícono, negrita y borde (`MensajeError`, `CampoTexto`, `GrupoOpciones`).
+- Fase de mejoras de diseño: cuando se supera una meta (calorías o un macro), la barra solo se llena, así que 181 de 81 g se ve igual que llegar justo. El exceso debería verse distinto, por ejemplo con la parte excedida en otro tono (`BarraProgreso`, usada en `ResumenDia` y `FilaMacro`), sin caer en el rojo alarmista que descarta la sección 4.4.
 - Fase de mejoras de diseño: en `/alimentos/:id` no queda marcado ningún ítem del menú. Debería seguir activo "Agregar", porque el detalle se abre desde la búsqueda (hoy `NavegacionPrincipal` solo marca la ruta exacta de cada `NavLink`).
 
 ## Problemas conocidos

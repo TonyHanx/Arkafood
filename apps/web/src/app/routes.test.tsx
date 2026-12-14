@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createAccountApi, NEWCOMER } from '../test/fakeAccountApi';
+import { findToday } from '../test/forms';
 import { mockFetch } from '../test/mockFetch';
 import { renderApp } from '../test/renderApp';
 
@@ -15,7 +16,6 @@ const GUEST_TITLES = [
 ] as const;
 
 const MEMBER_TITLES = [
-  ['/', 'Hoy'],
   ['/agregar', 'Agregar'],
   ['/alimentos/123', 'No encontramos este alimento'],
   ['/alimentos/nuevo', 'Nuevo alimento personalizado'],
@@ -36,6 +36,12 @@ describe('routes', () => {
     renderApp(path);
 
     expect(await findTitle(title)).toBeInTheDocument();
+  });
+
+  it('renders / with the date of today', async () => {
+    renderApp('/');
+
+    expect(await findToday()).toBeInTheDocument();
   });
 
   it.each(GUEST_TITLES)('renders %s without a session', async (path, title) => {

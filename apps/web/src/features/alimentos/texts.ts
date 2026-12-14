@@ -15,6 +15,7 @@ export const FOOD_NOT_FOUND_TITLE = 'No encontramos este alimento';
 export const FOOD_NOT_FOUND_MESSAGE = 'Puede que el enlace esté incompleto. Búscalo de nuevo.';
 export const SEARCH_FOODS = 'Buscar alimentos';
 export const ARCHIVED_NOTICE = 'Este alimento ya no aparece en la búsqueda.';
+export const ADD = 'Agregar';
 export const RECIPE_TITLE = 'Qué incluye este plato';
 export const RECIPE_HINT = 'Ingredientes de la receta, en gramos tal como se sirven.';
 export const NUTRIENTS_CAPTION = 'Nutrientes por porción y por 100 g';
@@ -29,6 +30,10 @@ export function resultsSummary(total: number, query: string): string {
     return plural(total, 'alimento', 'alimentos');
   }
   return `${plural(total, 'resultado', 'resultados')} para «${query}»`;
+}
+
+export function savedOnDay(day: string): string {
+  return `Se guardará en el ${day}.`;
 }
 
 export function noResultsMessage(query: string): string {

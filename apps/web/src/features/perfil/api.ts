@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiSend } from '../../lib/api';
 import type { components } from '../../lib/api-types';
 import { refreshSession } from '../../lib/session';
+import { diaryKeys } from '../diario/api';
 
 type Schemas = components['schemas'];
 
@@ -23,10 +24,19 @@ export function useTargetsPreview(inputs: Schemas['TargetsPreviewRequest']) {
   });
 }
 
-/** The profile and the current targets live in the session, so every change refreshes it. */
+/**
+ * The profile and the current targets live in the session, so every change refreshes it.
+ * The diary shows the targets too, and its saved days would keep the old ones.
+ */
 function useSessionMutation<Body>(mutationFn: (body: Body) => Promise<unknown>) {
   const queryClient = useQueryClient();
-  return useMutation({ mutationFn, onSuccess: () => refreshSession(queryClient) });
+  return useMutation({
+    mutationFn,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: diaryKeys.all });
+      return refreshSession(queryClient);
+    },
+  });
 }
 
 export function useSaveProfile() {

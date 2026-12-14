@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createAccountApi, MEMBER } from '../../test/fakeAccountApi';
@@ -140,6 +140,23 @@ describe('PaginaPerfil', () => {
 
     fill(/^Carbohidratos/, '');
     await waitFor(() => expect(screen.queryByText(/Tus macros suman/)).not.toBeInTheDocument());
+  });
+
+  it('refreshes the days of the diary, which show the targets too', async () => {
+    const fetchMock = mockFetch(createAccountApi(MEMBER));
+    renderApp('/');
+    await screen.findByText('0 de 3,280 kcal');
+    const diaryRequests = () =>
+      fetchMock.mock.calls.filter(([input]) => input.startsWith('/api/v1/diary/')).length;
+    expect(diaryRequests()).toBe(1);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Perfil' }));
+    await findTitle('Perfil');
+    await customizeTargets();
+    fireEvent.click(screen.getByRole('link', { name: 'Hoy' }));
+
+    await screen.findByText('0 de 3,280 kcal');
+    await waitFor(() => expect(diaryRequests()).toBe(2));
   });
 
   it('checks the limits of the targets', async () => {

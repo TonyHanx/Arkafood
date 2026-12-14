@@ -236,6 +236,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/diary/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Resumen y registros de un día */
+        get: operations["read_day_api_v1_diary__date__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diary/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registrar un alimento
+         * @description Con `servings` o con `quantity_g`, exactamente uno de los dos.
+         */
+        post: operations["create_entry_api_v1_diary_entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diary/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Eliminar un registro
+         * @description Deja de contar al instante. `restore` lo devuelve tal como estaba.
+         */
+        delete: operations["delete_entry_api_v1_diary_entries__entry_id__delete"];
+        options?: never;
+        head?: never;
+        /** Cambiar la cantidad, el tiempo de comida o la fecha */
+        patch: operations["update_entry_api_v1_diary_entries__entry_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/diary/entries/{entry_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deshacer la eliminación de un registro */
+        post: operations["restore_entry_api_v1_diary_entries__entry_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -282,6 +357,351 @@ export interface components {
             carbs_g: number;
             /** Fat G */
             fat_g: number;
+        };
+        /** DayProtein */
+        DayProtein: {
+            /** Animal G */
+            animal_g: number;
+            /** Plant G */
+            plant_g: number;
+            /** Animal Pct */
+            animal_pct: number;
+            /**
+             * Per Meal Reference G
+             * @description 0.4 g por kg de peso, orientativa para las comidas principales.
+             */
+            per_meal_reference_g: number | null;
+            /**
+             * By Meal
+             * @description Solo los tiempos de comida con registros.
+             */
+            by_meal: components["schemas"]["MealProtein"][];
+            /**
+             * Top Foods
+             * @description Los 5 alimentos que más aportaron.
+             */
+            top_foods: components["schemas"]["FoodProtein"][];
+        };
+        /** DayTargets */
+        DayTargets: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+        };
+        /**
+         * DiaryDay
+         * @example {
+         *       "date": "2026-09-24",
+         *       "meals": [
+         *         {
+         *           "entries": [
+         *             {
+         *               "alcohol_g": 0,
+         *               "animal_protein_g": 0,
+         *               "carbs_g": 31.62,
+         *               "fat_g": 2.58,
+         *               "fiber_g": 1.38,
+         *               "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *               "food_name": "Pan francés",
+         *               "id": "3b1f8a52-6a0e-4d0c-8a3e-2f6a3d3c5b21",
+         *               "kcal": 175.8,
+         *               "protein_g": 5.94,
+         *               "quantity_g": 60,
+         *               "serving_g": 30,
+         *               "serving_label": "1 unidad",
+         *               "servings": 2
+         *             }
+         *           ],
+         *           "meal": "breakfast",
+         *           "totals": {
+         *             "carbs_g": 31.6,
+         *             "fat_g": 2.6,
+         *             "kcal": 175.8,
+         *             "protein_g": 5.9
+         *           }
+         *         },
+         *         {
+         *           "entries": [],
+         *           "meal": "mid_morning",
+         *           "totals": {
+         *             "carbs_g": 0,
+         *             "fat_g": 0,
+         *             "kcal": 0,
+         *             "protein_g": 0
+         *           }
+         *         },
+         *         {
+         *           "entries": [],
+         *           "meal": "lunch",
+         *           "totals": {
+         *             "carbs_g": 0,
+         *             "fat_g": 0,
+         *             "kcal": 0,
+         *             "protein_g": 0
+         *           }
+         *         },
+         *         {
+         *           "entries": [],
+         *           "meal": "afternoon_snack",
+         *           "totals": {
+         *             "carbs_g": 0,
+         *             "fat_g": 0,
+         *             "kcal": 0,
+         *             "protein_g": 0
+         *           }
+         *         },
+         *         {
+         *           "entries": [],
+         *           "meal": "dinner",
+         *           "totals": {
+         *             "carbs_g": 0,
+         *             "fat_g": 0,
+         *             "kcal": 0,
+         *             "protein_g": 0
+         *           }
+         *         }
+         *       ],
+         *       "protein": {
+         *         "animal_g": 0,
+         *         "animal_pct": 0,
+         *         "by_meal": [
+         *           {
+         *             "meal": "breakfast",
+         *             "protein_g": 5.9
+         *           }
+         *         ],
+         *         "per_meal_reference_g": 30,
+         *         "plant_g": 5.9,
+         *         "top_foods": [
+         *           {
+         *             "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *             "name": "Pan francés",
+         *             "protein_g": 5.9
+         *           }
+         *         ]
+         *       },
+         *       "remaining": {
+         *         "carbs_g": 448.4,
+         *         "fat_g": 88.4,
+         *         "kcal": 3104.2,
+         *         "protein_g": 129.1
+         *       },
+         *       "targets": {
+         *         "carbs_g": 480,
+         *         "fat_g": 91,
+         *         "fiber_g": 46,
+         *         "kcal": 3280,
+         *         "protein_g": 135
+         *       },
+         *       "totals": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 31.6,
+         *         "fat_g": 2.6,
+         *         "fiber_g": 1.4,
+         *         "kcal": 175.8,
+         *         "protein_g": 5.9
+         *       }
+         *     }
+         */
+        DiaryDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** @description Metas vigentes ese día. */
+            targets: components["schemas"]["DayTargets"] | null;
+            totals: components["schemas"]["NutrientValues"];
+            /** @description Meta menos consumido; puede ser negativo. */
+            remaining: components["schemas"]["MacroTotals"] | null;
+            protein: components["schemas"]["DayProtein"];
+            /**
+             * Meals
+             * @description Los 5 tiempos de comida, aunque estén vacíos.
+             */
+            meals: components["schemas"]["DiaryMeal"][];
+        };
+        /** DiaryEntry */
+        DiaryEntry: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+            /** Alcohol G */
+            alcohol_g: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Food Name */
+            food_name: string;
+            /** Quantity G */
+            quantity_g: number;
+            /**
+             * Servings
+             * @description Null si se registró en gramos.
+             */
+            servings: number | null;
+            /** Serving Label */
+            serving_label: string;
+            /**
+             * Serving G
+             * @description Gramos de una porción cuando se registró.
+             */
+            serving_g: number;
+            /** Animal Protein G */
+            animal_protein_g: number;
+        };
+        /**
+         * DiaryEntryResponse
+         * @example {
+         *       "alcohol_g": 0,
+         *       "animal_protein_g": 0,
+         *       "carbs_g": 31.62,
+         *       "date": "2026-09-24",
+         *       "fat_g": 2.58,
+         *       "fiber_g": 1.38,
+         *       "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *       "food_name": "Pan francés",
+         *       "id": "3b1f8a52-6a0e-4d0c-8a3e-2f6a3d3c5b21",
+         *       "kcal": 175.8,
+         *       "meal": "breakfast",
+         *       "protein_g": 5.94,
+         *       "quantity_g": 60,
+         *       "serving_g": 30,
+         *       "serving_label": "1 unidad",
+         *       "servings": 2
+         *     }
+         */
+        DiaryEntryResponse: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+            /** Fiber G */
+            fiber_g: number;
+            /** Alcohol G */
+            alcohol_g: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Food Name */
+            food_name: string;
+            /** Quantity G */
+            quantity_g: number;
+            /**
+             * Servings
+             * @description Null si se registró en gramos.
+             */
+            servings: number | null;
+            /** Serving Label */
+            serving_label: string;
+            /**
+             * Serving G
+             * @description Gramos de una porción cuando se registró.
+             */
+            serving_g: number;
+            /** Animal Protein G */
+            animal_protein_g: number;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+        };
+        /** DiaryMeal */
+        DiaryMeal: {
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+            totals: components["schemas"]["MacroTotals"];
+            /** Entries */
+            entries: components["schemas"]["DiaryEntry"][];
+        };
+        /**
+         * EntryCreate
+         * @example {
+         *       "date": "2026-09-24",
+         *       "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *       "meal": "breakfast",
+         *       "servings": 2
+         *     }
+         */
+        EntryCreate: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Servings */
+            servings?: number | string | null;
+            /** Quantity G */
+            quantity_g?: number | string | null;
+        };
+        /**
+         * EntryUpdate
+         * @description Only what changes. Without an amount, the quantity stays as it was.
+         * @example {
+         *       "meal": "lunch",
+         *       "servings": 3
+         *     }
+         */
+        EntryUpdate: {
+            /** Date */
+            date?: string | null;
+            /** Meal */
+            meal?: ("breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner") | null;
+            /** Servings */
+            servings?: number | string | null;
+            /** Quantity G */
+            quantity_g?: number | string | null;
         };
         /** ErrorBody */
         ErrorBody: {
@@ -486,6 +906,18 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /** FoodProtein */
+        FoodProtein: {
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Name */
+            name: string;
+            /** Protein G */
+            protein_g: number;
+        };
         /** FoodSummary */
         FoodSummary: {
             /**
@@ -551,6 +983,17 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** MacroTotals */
+        MacroTotals: {
+            /** Kcal */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /** Carbs G */
+            carbs_g: number;
+            /** Fat G */
+            fat_g: number;
+        };
         /**
          * MeResponse
          * @example {
@@ -568,6 +1011,16 @@ export interface components {
             current_targets: components["schemas"]["TargetsResponse"] | null;
             /** Onboarding Completed */
             onboarding_completed: boolean;
+        };
+        /** MealProtein */
+        MealProtein: {
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+            /** Protein G */
+            protein_g: number;
         };
         /** NutrientValues */
         NutrientValues: {
@@ -1716,6 +2169,373 @@ export interface operations {
                      *         "message": "Revisa los datos enviados.",
                      *         "details": {
                      *           "food_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_day_api_v1_diary__date__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryDay"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "date": "Debe ser una fecha con el formato AAAA-MM-DD."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_entry_api_v1_diary_entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryEntryResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "quantity_g": "Indica la cantidad en porciones o en gramos, solo una de las dos."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_entry_api_v1_diary_entries__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese registro. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese registro."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "entry_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_entry_api_v1_diary_entries__entry_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EntryUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryEntryResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese registro. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese registro."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "date": "No puedes registrar comidas en una fecha futura."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_entry_api_v1_diary_entries__entry_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryEntryResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese registro. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese registro."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "entry_id": "Debe ser un identificador válido."
                      *         }
                      *       }
                      *     }

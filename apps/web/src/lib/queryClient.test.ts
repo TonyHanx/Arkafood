@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from './api';
@@ -25,5 +26,22 @@ describe('createQueryClient', () => {
     expect(retryPolicy()(0, networkError)).toBe(true);
     expect(retryPolicy()(1, serverError)).toBe(true);
     expect(retryPolicy()(2, serverError)).toBe(false);
+  });
+
+  it('fails at once without connection, instead of waiting in silence', async () => {
+    const queryClient = createQueryClient();
+    const request = () => Promise.reject(new ApiError(0, 'network_error', 'Sin conexión'));
+    onlineManager.setOnline(false);
+
+    try {
+      await expect(
+        queryClient.fetchQuery({ queryKey: ['day'], queryFn: request, retry: false }),
+      ).rejects.toThrow('Sin conexión');
+      await expect(
+        queryClient.getMutationCache().build(queryClient, { mutationFn: request }).execute({}),
+      ).rejects.toThrow('Sin conexión');
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 });

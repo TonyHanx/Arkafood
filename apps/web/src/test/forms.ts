@@ -1,5 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 
+import { formatDayTitle, todayInLima } from '../lib/dates';
+
 export function fill(label: string | RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
@@ -14,4 +16,9 @@ export function press(button: string) {
 
 export function findTitle(name: string) {
   return screen.findByRole('heading', { level: 1, name });
+}
+
+/** The diary has today's date as its title. */
+export function findToday() {
+  return findTitle(formatDayTitle(todayInLima()));
 }

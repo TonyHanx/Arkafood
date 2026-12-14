@@ -1,0 +1,166 @@
+import { type Notice, useNotify } from '../../components/notices';
+import { apiSend, isClientError } from '../../lib/api';
+import { useToday } from '../../lib/useToday';
+import type { FoodSummary } from '../alimentos/api';
+import { type DiaryChange, useDiaryChange } from './api';
+import { type Placement, withEntry, withoutEntry } from './dayEntries';
+import type { Meal } from './meals';
+import { dayPath } from './navigation';
+import {
+  type Amount,
+  amountInGrams,
+  type DiaryEntry,
+  entryPortion,
+  foodPortion,
+  nutrientsFor,
+} from './quantity';
+import {
+  addedToMeal,
+  CHANGES_NOT_SAVED,
+  CHANGES_SAVED,
+  ENTRY_DELETED,
+  ENTRY_NOT_DELETED,
+  ENTRY_NOT_RESTORED,
+  ENTRY_RESTORED,
+  GO_TO_DAY,
+  GO_TO_TODAY,
+  notAdded,
+  RETRY,
+  UNDO,
+} from './texts';
+
+const PENDING_PREFIX = 'pending-';
+let pendingCount = 0;
+
+/** Added on screen but not yet confirmed: without its real id it cannot be edited. */
+export function isPendingEntry({ id }: DiaryEntry): boolean {
+  return id.startsWith(PENDING_PREFIX);
+}
+
+function withAmount(amount: Amount, servingG: number) {
+  return {
+    quantity_g: amountInGrams(amount, servingG),
+    servings: 'servings' in amount ? amount.servings : null,
+  };
+}
+
+function pendingEntry(food: FoodSummary, amount: Amount): DiaryEntry {
+  const quantity = withAmount(amount, food.serving_g);
+  pendingCount += 1;
+  return {
+    id: `${PENDING_PREFIX}${pendingCount}`,
+    food_id: food.id,
+    food_name: food.name,
+    serving_label: food.serving_label,
+    serving_g: food.serving_g,
+    animal_protein_g: 0,
+    ...quantity,
+    ...nutrientsFor(foodPortion(food), quantity.quantity_g),
+  };
+}
+
+function withNewAmount(entry: DiaryEntry, amount: Amount): DiaryEntry {
+  const quantity = withAmount(amount, entry.serving_g);
+  return { ...entry, ...quantity, ...nutrientsFor(entryPortion(entry), quantity.quantity_g) };
+}
+
+/** Changes to one day: each one shows at once, says so, and is taken back if it fails. */
+export function useDiaryActions(date: string) {
+  const today = useToday();
+  const notify = useNotify();
+  const { mutate } = useDiaryChange();
+
+  function run(
+    change: Pick<DiaryChange, 'send' | 'apply' | 'undo'>,
+    done: Notice,
+    failedMessage: string,
+  ) {
+    notify(done);
+    mutate({
+      ...change,
+      date,
+      onFailure: (error) =>
+        notify({
+          isError: true,
+          message: `${failedMessage} ${error.message}`,
+          action: isClientError(error)
+            ? undefined
+            : { label: RETRY, onPress: () => run(change, done, failedMessage) },
+        }),
+    });
+  }
+
+  function addEntry(food: FoodSummary, meal: Meal, amount: Amount) {
+    const entry = pendingEntry(food, amount);
+    run(
+      {
+        send: () => apiSend('POST', '/diary/entries', { date, meal, food_id: food.id, ...amount }),
+        apply: (day) => withEntry(day, { meal, index: Infinity, entry }),
+        undo: (day) => withoutEntry(day, entry.id),
+      },
+      {
+        message: addedToMeal(meal),
+        action: {
+          label: date === today ? GO_TO_TODAY : GO_TO_DAY,
+          to: dayPath(date, today),
+        },
+      },
+      notAdded(food.name),
+    );
+  }
+
+  function updateEntry(placement: Placement, meal: Meal, amount?: Amount) {
+    const { entry } = placement;
+    const isMoved = meal !== placement.meal;
+    if (!isMoved && !amount) {
+      return;
+    }
+    const changed: Placement = {
+      meal,
+      index: isMoved ? Infinity : placement.index,
+      entry: amount ? withNewAmount(entry, amount) : entry,
+    };
+    run(
+      {
+        send: () =>
+          apiSend('PATCH', `/diary/entries/${entry.id}`, {
+            ...(isMoved && { meal }),
+            ...amount,
+          }),
+        apply: (day) => withEntry(day, changed),
+        undo: (day) => withEntry(day, placement),
+      },
+      { message: CHANGES_SAVED },
+      CHANGES_NOT_SAVED,
+    );
+  }
+
+  function restoreEntry(placement: Placement) {
+    run(
+      {
+        send: () => apiSend('POST', `/diary/entries/${placement.entry.id}/restore`),
+        apply: (day) => withEntry(day, placement),
+        undo: (day) => withoutEntry(day, placement.entry.id),
+      },
+      { message: ENTRY_RESTORED },
+      ENTRY_NOT_RESTORED,
+    );
+  }
+
+  function deleteEntry(placement: Placement) {
+    run(
+      {
+        send: () => apiSend('DELETE', `/diary/entries/${placement.entry.id}`),
+        apply: (day) => withoutEntry(day, placement.entry.id),
+        undo: (day) => withEntry(day, placement),
+      },
+      {
+        message: ENTRY_DELETED,
+        action: { label: UNDO, onPress: () => restoreEntry(placement) },
+      },
+      ENTRY_NOT_DELETED,
+    );
+  }
+
+  return { addEntry, updateEntry, deleteEntry };
+}

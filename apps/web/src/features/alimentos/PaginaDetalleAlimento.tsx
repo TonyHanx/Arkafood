@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 
 import { primaryButton } from '../../components/buttonStyles';
@@ -6,12 +7,16 @@ import { IconoAtras } from '../../components/iconos';
 import { ApiError } from '../../lib/api';
 import { formatGrams, formatKcalNumber, formatPercent } from '../../lib/format';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
+import { useToday } from '../../lib/useToday';
+import { HojaAgregar } from '../diario/HojaAgregar';
+import { dayFromParams, mealFromParams } from '../diario/navigation';
 import { type FoodDetail, useFood, useFoodCategories } from './api';
 import { ListaIngredientes } from './ListaIngredientes';
 import { MarcaAltaProteina } from './MarcaAltaProteina';
-import { backToSearch } from './navigation';
+import { backToSearch, searchParamsOf } from './navigation';
 import { TablaNutrientes } from './TablaNutrientes';
 import {
+  ADD,
   ARCHIVED_NOTICE,
   BACK_TO_SEARCH,
   DATA_ORIGIN_TITLE,
@@ -69,6 +74,9 @@ type FichaProps = {
 };
 
 function FichaAlimento({ food, backTo }: FichaProps) {
+  const today = useToday();
+  const [isAdding, setIsAdding] = useState(false);
+  const target = searchParamsOf(backTo);
   const categories = useFoodCategories();
   const categoryName = categories.data?.find(({ id }) => id === food.category_id)?.name;
   const origin = DATA_ORIGINS[food.data_origin];
@@ -101,6 +109,16 @@ function FichaAlimento({ food, backTo }: FichaProps) {
             proteína.{' '}
             {proteinSourceText(food.protein_group, formatPercent(food.animal_protein_pct))}
           </p>
+          {!food.is_archived && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setIsAdding(true)}
+              className={`${primaryButton} mt-6 w-full sm:w-auto sm:px-10`}
+            >
+              {ADD}
+            </button>
+          )}
           <TablaNutrientes food={food} />
         </div>
 
@@ -116,6 +134,14 @@ function FichaAlimento({ food, backTo }: FichaProps) {
           )}
         </div>
       </div>
+      {isAdding && (
+        <HojaAgregar
+          food={food}
+          date={dayFromParams(target, today)}
+          meal={mealFromParams(target)}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
     </article>
   );
 }

@@ -7,6 +7,11 @@ export function foodLinkState(search: string): FoodLinkState {
   return { backTo: `${SEARCH_PATH}${search}` };
 }
 
+/** The search a food was opened from, which may say for which day and meal it was. */
+export function searchParamsOf(backTo: string): URLSearchParams {
+  return new URLSearchParams(backTo.slice(SEARCH_PATH.length));
+}
+
 export function backToSearch(state: unknown): string {
   if (
     typeof state === 'object' &&

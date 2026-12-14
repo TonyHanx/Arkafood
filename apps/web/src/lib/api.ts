@@ -33,6 +33,11 @@ export function isUnauthorized(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
 }
 
+/** The request itself was wrong, so sending it again would fail the same way. */
+export function isClientError(error: unknown): boolean {
+  return error instanceof ApiError && error.status >= 400 && error.status < 500;
+}
+
 export type QueryParams = Record<string, string | number | boolean | undefined>;
 
 export function buildApiUrl(path: string, params: QueryParams = {}): string {
@@ -55,7 +60,7 @@ export function apiGet<T>(
 }
 
 export function apiSend<T = void>(
-  method: 'POST' | 'PUT' | 'DELETE',
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   body?: unknown,
   signal?: AbortSignal,

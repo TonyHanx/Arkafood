@@ -129,6 +129,47 @@ export const CERVEZA: FoodDetail = {
   components: [],
 };
 
+const NOT_A_RECIPE = { notes: null, is_archived: false, components: [] };
+
+export const PAN_FRANCES: FoodDetail = {
+  id: '3c0b6a2e-51f7-4f0f-8c57-9f2c5f1b7a01',
+  name: 'Pan francés',
+  category_id: 'cereales',
+  serving_label: '1 unidad',
+  serving_g: 30,
+  high_protein: false,
+  protein_group: 'vegetal',
+  per_100g: { kcal: 293, protein_g: 9.9, carbs_g: 52.7, fat_g: 4.3, fiber_g: 2.3, ...NO_ALCOHOL },
+  per_serving: {
+    kcal: 87.9,
+    protein_g: 2.97,
+    carbs_g: 15.81,
+    fat_g: 1.29,
+    fiber_g: 0.69,
+    ...NO_ALCOHOL,
+  },
+  state: 'procesado',
+  animal_protein_pct: 0,
+  data_origin: 'estimado',
+  ...NOT_A_RECIPE,
+};
+
+export const HUEVO_FRITO: FoodDetail = {
+  id: '3c0b6a2e-51f7-4f0f-8c57-9f2c5f1b7a02',
+  name: 'Huevo frito',
+  category_id: 'huevos',
+  serving_label: '1 unidad',
+  serving_g: 50,
+  high_protein: true,
+  protein_group: 'animal',
+  per_100g: { kcal: 196, protein_g: 13.6, carbs_g: 0.8, fat_g: 15, fiber_g: 0, ...NO_ALCOHOL },
+  per_serving: { kcal: 98, protein_g: 6.8, carbs_g: 0.4, fat_g: 7.5, fiber_g: 0, ...NO_ALCOHOL },
+  state: 'frito',
+  animal_protein_pct: 100,
+  data_origin: 'referencia',
+  ...NOT_A_RECIPE,
+};
+
 export const FOODS = [LOMO_SALTADO, PECHUGA, CERVEZA];
 
 /** `count` plain foods in one category, to fill more than one page of results. */

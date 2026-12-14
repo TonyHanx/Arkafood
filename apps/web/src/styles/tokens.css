@@ -38,6 +38,8 @@
   --carbs: light-dark(var(--aji-700), var(--aji-300));
   --carbs-ink: light-dark(var(--aji-900), var(--aji-300));
   --fat: light-dark(var(--palta-700), var(--palta-300));
+  /* Covers the page behind a dialog; dark in both schemes. */
+  --scrim: color-mix(in srgb, var(--navy-950) 60%, transparent);
 }
 
 :root[data-theme='light'] {

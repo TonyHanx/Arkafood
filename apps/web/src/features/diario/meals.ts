@@ -1,0 +1,46 @@
+import type { components } from '../../lib/api-types';
+import { timeInLima } from '../../lib/dates';
+
+export type Meal = components['schemas']['DiaryMeal']['meal'];
+
+type MealInfo = {
+  meal: Meal;
+  name: string;
+  /** Value of "comida" in the URL. */
+  slug: string;
+  /** Suggested until this time in Lima, not included (spec 4.6). */
+  until: string;
+};
+
+export const MEALS: readonly MealInfo[] = [
+  { meal: 'breakfast', name: 'Desayuno', slug: 'desayuno', until: '10:30' },
+  { meal: 'mid_morning', name: 'Media mañana', slug: 'media-manana', until: '12:30' },
+  { meal: 'lunch', name: 'Almuerzo', slug: 'almuerzo', until: '16:00' },
+  { meal: 'afternoon_snack', name: 'Lonche', slug: 'lonche', until: '19:00' },
+  { meal: 'dinner', name: 'Cena', slug: 'cena', until: '24:00' },
+];
+
+function mealInfo(meal: Meal): MealInfo {
+  const info = MEALS.find((item) => item.meal === meal);
+  if (!info) {
+    throw new Error(`Unknown meal: ${meal}`);
+  }
+  return info;
+}
+
+export function mealName(meal: Meal): string {
+  return mealInfo(meal).name;
+}
+
+export function mealSlug(meal: Meal): string {
+  return mealInfo(meal).slug;
+}
+
+export function mealFromSlug(slug: string | null): Meal | undefined {
+  return MEALS.find((item) => item.slug === slug)?.meal;
+}
+
+export function suggestedMeal(now: Date = new Date()): Meal {
+  const time = timeInLima(now);
+  return MEALS.find(({ until }) => time < until)?.meal ?? 'dinner';
+}

@@ -484,7 +484,8 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 - Esqueletos de carga solo donde la espera supere 300 ms.
 - Errores con el mensaje de la API y la acción "Reintentar".
 - Actualizaciones optimistas al agregar, editar y eliminar registros, con reversión si falla.
-- Avisos breves que repiten el verbo del botón: "Agregado a almuerzo", "Registro eliminado" con "Deshacer". El aviso dura unos 6 segundos, pero el borrado ya está hecho en el servidor; "Deshacer" lo restaura.
+- Avisos breves que repiten el verbo del botón: "Agregado a almuerzo", "Registro eliminado" con "Deshacer". El aviso dura unos 6 segundos, pero el borrado ya está hecho en el servidor; "Deshacer" lo restaura. Los avisos de error se quedan hasta que se cierran.
+- Sin conexión, un cambio falla al instante y se revierte con su aviso y "Reintentar"; nunca queda en espera sin decirlo.
 
 ### 8.4 Estructura sugerida
 
@@ -522,6 +523,7 @@ Paleta: azul marino, blanco y dorado. Los tokens viven en `src/styles/tokens.css
 | `--carbs` | `#B97F00` | `#F2BE45` | Ají amarillo: relleno de barras de carbohidratos |
 | `--carbs-ink` | `#7E5300` | `#F2BE45` | Texto de carbohidratos |
 | `--fat` | `#4F7224` | `#9CC45F` | Palta: grasa |
+| `--scrim` | `#050A30` al 60 % | `#050A30` al 60 % | Velo detrás de hojas y diálogos |
 
 **Regla del dorado:** `--accent` nunca es color de texto (en modo claro da 2.2:1 sobre blanco). Sobre el dorado, el texto va en `--on-accent`. Una prueba (`src/styles/tokens.test.ts`) falla si algún componente usa `text-accent`.
 

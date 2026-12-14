@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createAccountApi, MEMBER, NEWCOMER } from '../test/fakeAccountApi';
+import { findToday } from '../test/forms';
 import { mockFetch } from '../test/mockFetch';
 import { renderApp } from '../test/renderApp';
 import { errorResponse } from '../test/responses';
@@ -42,7 +43,7 @@ describe('RutaConAcceso', () => {
       mockFetch(createAccountApi(MEMBER));
       const router = renderApp(path);
 
-      expect(await findTitle('Hoy')).toBeInTheDocument();
+      expect(await findToday()).toBeInTheDocument();
       expect(router.state.location.pathname).toBe('/');
     },
   );
@@ -80,6 +81,6 @@ describe('RutaConAcceso', () => {
     isDown = false;
     fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
 
-    expect(await findTitle('Hoy')).toBeInTheDocument();
+    expect(await findToday()).toBeInTheDocument();
   });
 });

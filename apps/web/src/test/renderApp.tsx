@@ -9,8 +9,10 @@ import { createQueryClient } from '../lib/queryClient';
 /** Renders the whole app at `path`, with a fresh cache and no automatic retries. */
 export function renderApp(path: string) {
   const queryClient = createQueryClient();
+  const defaults = queryClient.getDefaultOptions();
   queryClient.setDefaultOptions({
-    queries: { ...queryClient.getDefaultOptions().queries, retry: false },
+    ...defaults,
+    queries: { ...defaults.queries, retry: false },
   });
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(

@@ -4,7 +4,7 @@ import { secondaryButton } from '../../components/buttonStyles';
 import { EstadoError } from '../../components/EstadoError';
 import { EstadoVacio } from '../../components/EstadoVacio';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
-import type { FoodPage } from './api';
+import type { FoodPage, FoodSummary } from './api';
 import { ResultadoAlimento } from './ResultadoAlimento';
 import {
   CLEAR_FILTERS,
@@ -23,9 +23,16 @@ type Props = {
   query: string;
   hasFilters: boolean;
   onClearFilters: () => void;
+  onSelectFood: (food: FoodSummary) => void;
 };
 
-export function ListaResultados({ search, query, hasFilters, onClearFilters }: Props) {
+export function ListaResultados({
+  search,
+  query,
+  hasFilters,
+  onClearFilters,
+  onSelectFood,
+}: Props) {
   const isLoading = search.isPending || search.isPlaceholderData;
   const showSkeleton = useDelayedFlag(search.isPending, SKELETON_DELAY_MS);
   const pages = search.data?.pages ?? [];
@@ -64,7 +71,7 @@ export function ListaResultados({ search, query, hasFilters, onClearFilters }: P
             className={`mt-2 border-t border-line ${search.isPlaceholderData ? 'opacity-60' : ''}`}
           >
             {foods.map((food) => (
-              <ResultadoAlimento key={food.id} food={food} />
+              <ResultadoAlimento key={food.id} food={food} onSelect={() => onSelectFood(food)} />
             ))}
           </ul>
           {search.hasNextPage && (

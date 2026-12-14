@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 
+import { textButton } from '../../components/buttonStyles';
+import { formatDay } from '../../lib/dates';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
-import { useFoodCategories, useFoodSearch } from './api';
+import { useToday } from '../../lib/useToday';
+import { HojaAgregar } from '../diario/HojaAgregar';
+import { dayFromParams, mealFromParams } from '../diario/navigation';
+import { VIEW_DETAIL } from '../diario/texts';
+import { type FoodSummary, useFoodCategories, useFoodSearch } from './api';
 import { BuscadorAlimentos } from './BuscadorAlimentos';
 import { ChipsCategorias } from './ChipsCategorias';
 import { ListaResultados } from './ListaResultados';
+import { foodLinkState } from './navigation';
+import { savedOnDay } from './texts';
 
 const SEARCH_DELAY_MS = 250;
 const PARAMS = { query: 'q', category: 'categoria', protein: 'proteina' } as const;
@@ -22,7 +30,11 @@ function withParam(params: URLSearchParams, name: string, value: string | undefi
 }
 
 export function PaginaAgregar() {
+  const today = useToday();
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [selectedFood, setSelectedFood] = useState<FoodSummary | null>(null);
+  const date = dayFromParams(searchParams, today);
   const [text, setText] = useState(() => searchParams.get(PARAMS.query) ?? '');
   const query = useDebouncedValue(text.trim(), SEARCH_DELAY_MS);
   const categoryId = searchParams.get(PARAMS.category) ?? undefined;
@@ -54,7 +66,10 @@ export function PaginaAgregar() {
     <>
       <title>Agregar · ArkaFood</title>
       <div className="max-w-2xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,42rem)_15rem] xl:grid-rows-[auto_auto_1fr] xl:gap-x-12">
-        <h1 className="headline text-2xl xl:col-span-2">Agregar</h1>
+        <div className="xl:col-span-2">
+          <h1 className="headline text-2xl">Agregar</h1>
+          {date !== today && <p className="text-ink-soft">{savedOnDay(formatDay(date))}</p>}
+        </div>
         <BuscadorAlimentos value={text} onChange={setText} />
         <ChipsCategorias
           categories={categories.data ?? []}
@@ -71,8 +86,26 @@ export function PaginaAgregar() {
           query={query}
           hasFilters={Boolean(categoryId) || highProteinOnly}
           onClearFilters={clearFilters}
+          onSelectFood={setSelectedFood}
         />
       </div>
+      {selectedFood && (
+        <HojaAgregar
+          food={selectedFood}
+          date={date}
+          meal={mealFromParams(searchParams)}
+          onClose={() => setSelectedFood(null)}
+          link={
+            <Link
+              to={`/alimentos/${selectedFood.id}`}
+              state={foodLinkState(location.search)}
+              className={textButton}
+            >
+              {VIEW_DETAIL}
+            </Link>
+          }
+        />
+      )}
     </>
   );
 }

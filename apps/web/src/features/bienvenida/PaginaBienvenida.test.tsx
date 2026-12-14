@@ -2,7 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { createAccountApi, NEWCOMER } from '../../test/fakeAccountApi';
-import { choose, fill, findTitle, press } from '../../test/forms';
+import { choose, fill, findTitle, findToday, press } from '../../test/forms';
 import { mockFetch, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
 import { errorResponse } from '../../test/responses';
@@ -72,10 +72,10 @@ describe('PaginaBienvenida', () => {
 
     press('Empezar');
 
-    expect(await findTitle('Hoy')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tus metas de hoy' })).toBeInTheDocument();
+    expect(await findToday()).toBeInTheDocument();
+    expect(await screen.findByText('0 de 3,280 kcal')).toBeInTheDocument();
     expect(screen.getByText('3,280')).toBeInTheDocument();
-    expect(screen.getByText('135 g')).toBeInTheDocument();
+    expect(screen.getByText(/0 de 135 g/)).toBeInTheDocument();
     expect(sentBodies(fetchMock, 'PUT', '/profile')).toEqual([CASE_A]);
   });
 
