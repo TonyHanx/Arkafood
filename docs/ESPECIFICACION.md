@@ -114,7 +114,7 @@ El campo se presenta como "sexo para el cálculo" y solo se usa en esta fórmula
 - Carbohidratos: el resto, `round((kcal − 4 × proteína − 9 × grasa) / 4)`. Si sale negativo, baja la grasa a su mínimo y recalcula; si sigue negativo, carbohidratos = 0 y la respuesta incluye `warning: "targets_inconsistent"`.
 - Fibra (referencia): `round(14 × kcal / 1000)`.
 
-**Metas personalizadas:** el usuario puede fijar kcal y macros a mano (`is_custom = true`). Mientras lo sean, cambiar el perfil no las recalcula; la UI ofrece "Volver a las metas sugeridas".
+**Metas personalizadas:** el usuario puede fijar kcal y macros a mano (`is_custom = true`), en enteros: kcal entre 1000 y 6000 y cada macro entre 0 y 1000 g. No se exige que los macros sumen las kcal; la UI muestra cuánto suman. La fibra se calcula con la fórmula de arriba desde las kcal elegidas y `floor_applied` es `false`. Mientras sean personalizadas, cambiar el perfil no las recalcula; la UI ofrece "Volver a las metas sugeridas".
 
 **Cambio de peso:** cuando cambia el peso más reciente (al registrar, editar o borrar un peso), las metas que no son personalizadas se recalculan con ese peso y se guardan desde hoy. Editar un peso que no es el más reciente no cambia las metas.
 
@@ -269,7 +269,7 @@ Convenciones: ids `uuid`; `created_at` y `updated_at` en `timestamptz` (UTC); nu
 | `weight_kg` | numeric(5,2) | 25 a 350 |
 | `created_at`, `updated_at` | timestamptz | |
 
-El peso "actual" es el último registro. El onboarding crea el primero, por eso la tabla se crea en la fase 2; la fase 4 agrega sus endpoints y la pantalla de progreso.
+El peso "actual" es el último registro. El onboarding crea el primero con `PUT /profile` (campo `weight_kg`), por eso la tabla se crea en la fase 2; la fase 4 agrega sus endpoints y la pantalla de progreso.
 
 **food_categories**
 
@@ -361,10 +361,10 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | POST | `/auth/token` | no | Formulario OAuth2 (`username`, `password`) → `{access_token, token_type}` | 2 |
 | POST | `/auth/logout` | sí | 204 y borra la cookie | 2 |
 | GET | `/auth/me` | sí | `{user, profile, current_targets, onboarding_completed}` | 2 |
-| GET / PUT | `/profile` | sí | Leer y actualizar el perfil; si las metas no son personalizadas, crea nuevas desde hoy | 2 |
+| GET / PUT | `/profile` | sí | Leer y actualizar el perfil; si las metas no son personalizadas, crea nuevas desde hoy. `weight_kg` es opcional: si llega, se guarda como el peso de hoy, y es obligatorio la primera vez (el onboarding guarda perfil, peso y metas en una sola transacción) | 2 |
 | POST | `/targets/preview` | sí | Calcula sin guardar: `{bmr, tdee, adjustment, kcal, protein_g, carbs_g, fat_g, fiber_g, floor_applied, warning}` | 2 |
 | GET | `/targets/current` | sí | Metas vigentes hoy | 2 |
-| PUT | `/targets/current` | sí | Metas personalizadas `{kcal, protein_g, carbs_g, fat_g}` | 2 |
+| PUT | `/targets/current` | sí | Metas personalizadas `{kcal, protein_g, carbs_g, fat_g}`, con los límites de 4.3 | 2 |
 | POST | `/targets/reset` | sí | Vuelve a las metas sugeridas | 2 |
 | GET | `/diary/{date}` | sí | Resumen del día (ejemplo abajo) | 3 |
 | POST | `/diary/entries` | sí | `{date, meal, food_id}` + exactamente uno de `quantity_g` o `servings` → 201 | 3 |
@@ -488,7 +488,7 @@ apps/web/src/
   app/          router, providers, layout
   features/     acceso/ bienvenida/ diario/ alimentos/ progreso/ perfil/
   components/   UI compartida: Boton, Hoja, BarraProgreso, SelectorCantidad, NavegadorFecha...
-  lib/          cliente de API (fetch con credentials) y tipos generados, formateadores Intl es-PE, fechas
+  lib/          cliente de API (fetch con `credentials: 'same-origin'`) y tipos generados, formateadores Intl es-PE, fechas
   styles/       tokens.css, base.css
 ```
 
@@ -608,6 +608,7 @@ Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en m
 - Toda consulta de datos personales filtra por `user_id`, con tests que prueben que el usuario A no ve ni edita lo de B.
 - Límite de intentos de login (fase 6): 5 por minuto por IP y por correo.
 - Nunca registrar en logs contraseñas, tokens ni cuerpos de peticiones de auth.
+- **Requisito obligatorio de la sesión: la web y la API comparten origen** (mismo esquema, dominio y puerto). El cliente usa `fetch` con `credentials: 'same-origin'` y la cookie es SameSite=Lax, así que solo viaja dentro de ese origen. En desarrollo lo garantiza el proxy de Vite; en producción, el único Web Service de Render. `onrender.com` está en la Public Suffix List: dos servicios con subdominios distintos de `onrender.com` serían sitios distintos y la cookie no viajaría entre ellos. Separar la web y la API en dos servicios obliga a rediseñar la sesión antes de hacerlo.
 
 **Privacidad:** peso y hábitos alimentarios son datos personales. Solo su dueño los ve. Exportar y eliminar cuenta llegan en la fase 6. Sin analítica de terceros.
 
@@ -641,7 +642,7 @@ FOODS_DATA_PATH=../../data/alimentos_peru.json
   - si empieza con `/api`, nunca cae al frontend: una ruta inexistente responde el 404 JSON de la sección 7;
   - cualquier otra ruta devuelve `index.html` para que React Router la resuelva.
 
-  Web y API comparten el dominio `*.onrender.com` con el HTTPS de Render, así que la cookie funciona sin CORS. Despliegue automático con cada push a `main`. Sin Caddy y sin VM.
+  Web y API comparten un mismo origen (un solo subdominio de `onrender.com`) con el HTTPS de Render, así que la cookie funciona sin CORS. Es un requisito de la sesión (ver Seguridad). Despliegue automático con cada push a `main`. Sin Caddy y sin VM.
 - **Neon, plan gratis:** PostgreSQL administrado con `pg_trgm`. `DATABASE_URL` incluye `sslmode=require`. Las migraciones se aplican contra Neon en el comando de inicio del servicio (`alembic upgrade head` antes de levantar la API; es idempotente). El seed se corre a mano desde tu máquina, con la `DATABASE_URL` de Neon, cuando cambia el dataset.
 - **Variables en Render:** `DATABASE_URL` (Neon), `JWT_SECRET`, `JWT_EXPIRES_MINUTES`, `COOKIE_SECURE=true`, `APP_ENV=production`, `FOODS_DATA_PATH`, `WEB_DIST_PATH` (carpeta del build dentro de la imagen) y `FORWARDED_ALLOW_IPS` (Render está detrás de un proxy: sin ella, el límite de intentos de login vería la IP del proxy y no la del cliente). `CORS_ORIGINS` vacío.
 - **Limitaciones de los planes gratis:**

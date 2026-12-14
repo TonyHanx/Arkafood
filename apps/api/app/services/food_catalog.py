@@ -103,9 +103,11 @@ def _upsert_categories(session: Session, categories: list[DatasetCategory]) -> N
 
 
 def _dataset_foods_by_slug(session: Session) -> dict[str, Food]:
-    """Dataset foods are the ones with a slug; foods created by users never have one."""
+    """Dataset foods are global and have a slug; foods created by users never have one."""
     foods = session.scalars(
-        select(Food).where(Food.slug.is_not(None)).options(selectinload(Food.components))
+        select(Food)
+        .where(Food.slug.is_not(None), Food.owner_id.is_(None))
+        .options(selectinload(Food.components))
     )
     return {food.slug: food for food in foods if food.slug is not None}
 

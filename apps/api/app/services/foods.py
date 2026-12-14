@@ -27,6 +27,7 @@ SET_WORD_SIMILARITY_THRESHOLD = text("SET LOCAL pg_trgm.word_similarity_threshol
 
 @dataclass(frozen=True)
 class FoodFilters:
+    viewer_id: UUID
     query: str | None = None
     category_id: str | None = None
     high_protein: bool | None = None
@@ -69,14 +70,15 @@ def search_foods(session: Session, filters: FoodFilters, *, limit: int, offset: 
     return FoodPage(items=items, total=total, limit=limit, offset=offset)
 
 
-def get_food_detail(session: Session, food_id: UUID) -> FoodDetail:
-    """Archived foods are still returned: diary entries keep pointing to them."""
+def get_food_detail(session: Session, food_id: UUID, viewer_id: UUID) -> FoodDetail:
+    """Archived foods are still returned: diary entries keep pointing to them. Another
+    user's food answers 404, so its existence is not revealed."""
     food = session.get(
         Food,
         food_id,
         options=[selectinload(Food.components).joinedload(RecipeComponent.component)],
     )
-    if food is None:
+    if food is None or not _is_visible(food, viewer_id):
         raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
     return FoodDetail(
         **_summary_fields(food),
@@ -97,8 +99,15 @@ def get_food_detail(session: Session, food_id: UUID) -> FoodDetail:
     )
 
 
+def _is_visible(food: Food, viewer_id: UUID) -> bool:
+    return food.owner_id is None or food.owner_id == viewer_id
+
+
 def _filter_conditions(filters: FoodFilters) -> list[ColumnElement[bool]]:
-    conditions = [Food.is_archived.is_(False)]
+    conditions = [
+        Food.is_archived.is_(False),
+        or_(Food.owner_id.is_(None), Food.owner_id == filters.viewer_id),
+    ]
     if filters.category_id is not None:
         conditions.append(Food.category_id == filters.category_id)
     if filters.high_protein is not None:

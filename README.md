@@ -27,7 +27,7 @@ docs/      Especificación, ficha técnica y bitácora
 Desde la raíz del repo:
 
 ```bash
-cp .env.example .env              # configuración local (no se versiona)
+cp .env.example .env              # configuración local (no se versiona); cambia JWT_SECRET
 docker compose up -d db           # PostgreSQL 16 en 127.0.0.1:5433
 docker compose ps                 # espera a ver "healthy"
 ```
@@ -55,7 +55,7 @@ npm run dev                       # http://localhost:5173 (reenvía /api a la AP
 Comprueba que todo responde:
 
 - http://127.0.0.1:8000/api/v1/health → `{"status": "ok", "database": "ok"}`
-- http://127.0.0.1:8000/api/v1/foods?q=lomo%20saltado → el lomo saltado con su porción
+- http://127.0.0.1:8000/docs → crea una cuenta con `POST /auth/register`, entra con "Authorize" (el correo va en `username`) y prueba `GET /foods?q=lomo saltado`
 - http://localhost:5173/api/v1/health → lo mismo, a través del proxy de Vite
 - http://localhost:5173 → la app con su navegación
 - http://localhost:5173/agregar → el buscador de alimentos; toca un resultado para ver su detalle
@@ -92,7 +92,8 @@ Comprueba que todo responde:
 | El puerto 5433 está ocupado | Cambia el puerto en `docker-compose.yml` y en `DATABASE_URL` y `DATABASE_URL_TEST` del `.env`. |
 | Falta la base `arkafood_test` | El script de inicio solo corre con el volumen vacío. Recrea la base local con `docker compose down -v` y `docker compose up -d db` (borra los datos locales). |
 | El seed dice que no existe la tabla `foods` | Corre antes las migraciones: `uv run alembic upgrade head`. |
-| La API dice que falta `DATABASE_URL` | Te falta el `.env` en la raíz: `cp .env.example .env`. |
+| La API dice que falta `DATABASE_URL` o `JWT_SECRET` | Te falta el `.env` en la raíz: `cp .env.example .env`. |
+| La API rechaza `JWT_SECRET` | Debe tener al menos 32 caracteres. Genera uno con `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Al cambiarlo se cierran todas las sesiones. |
 | Prettier marca todos los archivos | Algún archivo quedó con CRLF. `.gitattributes` fija LF; ejecuta `npm run format` en `apps/web`. |
 | Las tildes se ven mal en la consola | Usa Windows Terminal o ejecuta `chcp 65001` antes de los scripts de Python. |
 

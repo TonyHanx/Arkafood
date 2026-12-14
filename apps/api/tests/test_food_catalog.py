@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.models import User
 from app.models.food import Food, FoodCategory, RecipeComponent
 from app.schemas.food_dataset import FoodDataset
 from app.scripts import seed_foods
@@ -17,6 +18,7 @@ from app.services.food_catalog import (
     load_food_dataset,
     seed_food_catalog,
 )
+from tests.conftest import create_user_food
 
 FOODS = 222
 CATEGORIES = 20
@@ -174,3 +176,16 @@ def test_seed_command_summary() -> None:
     assert seed_foods.format_summary("v1", summary) == (
         "Base de alimentos v1: 1 insertados, 2 actualizados, 3 sin cambios y 4 archivados."
     )
+
+
+def test_seed_leaves_user_foods_alone(
+    db_session: Session, food_dataset: FoodDataset, user: User
+) -> None:
+    seed_food_catalog(db_session, food_dataset)
+    whey = create_user_food(db_session, user, "Whey de mi marca")
+
+    summary = seed_food_catalog(db_session, food_dataset)
+
+    assert summary.archived == 0
+    db_session.refresh(whey)
+    assert (whey.is_archived, whey.owner_id) == (False, user.id)

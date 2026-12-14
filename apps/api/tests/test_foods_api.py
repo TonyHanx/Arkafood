@@ -6,7 +6,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models.food import Food
+from app.models import Food, User
+from tests.conftest import create_user, create_user_food
 
 FOODS_URL = "/api/v1/foods"
 
@@ -247,3 +248,21 @@ def test_openapi_documents_the_error_envelope(client: TestClient) -> None:
     assert schema_ref(FOODS_URL, "422").endswith("/ErrorResponse")
     assert schema_ref(f"{FOODS_URL}/{{food_id}}", "404").endswith("/ErrorResponse")
     assert "HTTPValidationError" not in spec["components"]["schemas"]
+
+
+def test_users_see_global_foods_and_only_their_own(
+    catalog_client: TestClient,
+    catalog_session: Session,
+    catalog_user: User,
+    test_password_hash: str,
+) -> None:
+    other_user = create_user(catalog_session, test_password_hash, "beto@correo.com")
+    mine = create_user_food(catalog_session, catalog_user, "Mazamorra de prueba de Arka")
+    theirs = create_user_food(catalog_session, other_user, "Mazamorra de prueba de Beto")
+
+    found = names(search(catalog_client, q="mazamorra de prueba", limit=50))
+
+    assert mine.name in found
+    assert theirs.name not in found
+    assert catalog_client.get(f"{FOODS_URL}/{mine.id}").status_code == 200
+    assert catalog_client.get(f"{FOODS_URL}/{theirs.id}").status_code == 404

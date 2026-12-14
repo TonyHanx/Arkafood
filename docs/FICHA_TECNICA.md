@@ -163,9 +163,9 @@ Regla de oro: si un número se guarda o se compara con una meta, lo calcula el b
 
 ### 7.3 Comunicación
 
-- El cliente usa `fetch` con `credentials: 'include'`, envuelto en `src/lib/api.ts`, y TanStack Query para la caché.
+- El cliente usa `fetch` con `credentials: 'same-origin'`, envuelto en `src/lib/api.ts`, y TanStack Query para la caché. La cookie solo viaja al mismo origen, que es el único que usamos.
 - Sesión: la cookie httpOnly `arkafood_session` la pone el backend; el frontend nunca lee ni guarda el token.
-- Mismo origen: en desarrollo, Vite (`:5173`) reenvía `/api` a FastAPI (`:8000`); en producción, FastAPI sirve la web y la API en el mismo dominio de Render.
+- Mismo origen, requisito obligatorio de la sesión: en desarrollo, Vite (`:5173`) reenvía `/api` a FastAPI (`:8000`); en producción, FastAPI sirve la web y la API desde un solo Web Service de Render. `onrender.com` está en la Public Suffix List, así que dos servicios con subdominios distintos serían sitios distintos y la cookie SameSite=Lax no viajaría entre ellos.
 - Errores con un solo formato: `{ "error": { "code", "message", "details" } }`.
 
 ### 7.4 Estructura del monorepo

@@ -8,7 +8,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 |---|---|---|---|
 | 0. Esqueleto | completa | 2026-12-07 | API con 17 pruebas y web con 41 (incluye el contraste de la paleta), en verde. `/health`, el 503, el 404 en español, `/docs` y el proxy verificados por HTTP. Revisión visual a mano hecha (360 y 1280 px, claro y oscuro, teclado, `/login`, 404). Paleta cambiada a azul marino, blanco y dorado |
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
-| 2. Cuentas y metas | pendiente | | |
+| 2. Cuentas y metas | en curso | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Falta la web (registro, login, bienvenida, perfil y metas en Hoy) |
 | 3. Diario | pendiente | | |
 | 4. Proteína y progreso | pendiente | | |
 | 5. Productividad | pendiente | | |
@@ -78,6 +78,22 @@ Formato: fecha, decisión y motivo.
 - 2026-12-09: Mientras carga otra búsqueda se ven los resultados anteriores atenuados (`aria-busy`); el esqueleto solo aparece en la primera carga y después de 300 ms (`useDelayedFlag`).
 - 2026-12-09: En el detalle, un id mal formado (422) se muestra igual que uno inexistente (404): "No encontramos este alimento" con "Buscar alimentos". Los demás errores usan `EstadoError` con "Reintentar".
 - 2026-12-09: Las pruebas de la web usan una API de alimentos falsa (`src/test/fakeFoodsApi.ts`) que reemplaza `fetch`, y `renderApp` monta el router completo. Sin MSW ni user-event, para no sumar dependencias; `unstubGlobals` restaura `fetch` después de cada prueba. Se comprobó que fallan al quitar el estado de vuelta, la `q` de la URL, la paginación, el 422 como no encontrado, la fila de alcohol o el segundo toque de un chip.
+- 2026-12-10: El cliente web mantiene `credentials: 'same-origin'`. La especificación y la ficha despliegan un solo Web Service de Render que sirve la web y la API, así que comparten origen; la ficha decía `include` y se corrigió. Queda escrito en la sección 10 que el mismo origen es obligatorio para la sesión: `onrender.com` está en la Public Suffix List y dos servicios con subdominios distintos serían sitios distintos, sin cookie SameSite=Lax entre ellos.
+- 2026-12-10: El onboarding guarda el primer peso con `PUT /profile`: `weight_kg` es opcional, se guarda como el peso de hoy y es obligatorio la primera vez. Perfil, peso y metas se guardan en una sola transacción, sin adelantar los endpoints de pesos de la fase 4.
+- 2026-12-10: Metas personalizadas en enteros: kcal entre 1000 y 6000 y cada macro entre 0 y 1000 g. No se exige que los macros sumen las kcal; la pantalla muestra cuánto suman.
+- 2026-12-10: El paso de la sección 4.3 que baja la grasa cuando los carbohidratos salen negativos no se alcanza con los rangos válidos del perfil (proteína hasta 2.4 g/kg y grasa hasta 35 %): cuando los carbohidratos no alcanzan, la grasa ya está en su mínimo de 0.6 g/kg. Se implementó igual, porque la spec lo pide y protege si cambian los rangos, y se prueba con una proteína de 3.0 g/kg directo en la función.
+- 2026-12-10: `get_now` (en `app/deps.py`) es el único reloj de perfil y metas; las pruebas lo reemplazan para mover el día. Los JWT usan la hora real, para que fijar la fecha no los venza.
+- 2026-12-10: `tzdata` se declara como dependencia: Windows no trae la base de zonas horarias y solo llegaba de rebote con psycopg.
+- 2026-12-10: El login responde el mismo 401 si el correo no existe o si la contraseña no coincide, y en los dos casos calcula un hash de argon2, para que ni el mensaje ni el tiempo revelen qué correos tienen cuenta. El registro sí avisa con 409 que el correo ya existe, porque sin eso la persona no sabría qué corregir.
+- 2026-12-10: Los correos se validan con `email-validator` (ya viene con FastAPI) sin consultar el DNS y con un mensaje propio, porque `EmailStr` de Pydantic responde en inglés. Se guardan en minúsculas, con un CHECK en la base.
+- 2026-12-10: `JWT_SECRET` es obligatorio, exige 32 caracteres y en producción no acepta el valor de `.env.example`: es mejor que la API no arranque a que firme sesiones con una clave pública.
+- 2026-12-10: Una petición con Bearer y cookie usa el Bearer, que es el explícito. Cerrar sesión borra la cookie, pero un Bearer ya emitido vale hasta que vence (7 días), porque no se guardan sesiones en la base.
+- 2026-12-10: Protección CSRF: cookie SameSite=Lax y login solo con `application/json`. Una prueba confirma que un formulario de otro sitio (`text/plain`) no inicia sesión.
+- 2026-12-10: Un cambio de perfil que deja las metas iguales no agrega fila al historial; varios cambios en el mismo día actualizan la fila de ese día.
+- 2026-12-10: El alimento de otro usuario responde 404 y no 403, para no revelar que existe.
+- 2026-12-10: Las restricciones UNIQUE llevan el nombre de todas sus columnas (`column_0_N_name`), porque con la convención anterior dos de una misma tabla podían chocar.
+- 2026-12-14: Búsqueda medida otra vez con `EXPLAIN ANALYZE`, ahora con el filtro por dueño: 1.1 ms en SQL y de 5 a 8 ms en el servicio. PostgreSQL sigue prefiriendo leer la tabla completa con 222 filas.
+- 2026-12-14: En `/docs`, cada ruta anuncia solo los errores que puede devolver; el 422 ya no aparece en las que no reciben datos.
 
 ## Pendientes y deuda técnica
 
@@ -87,6 +103,7 @@ Antes de la fase 1:
 
 Más adelante:
 
+- A más tardar en la fase 6: limitar los intentos de login por IP y por correo (sección 10: 5 por minuto), para frenar ataques de fuerza bruta. Detrás del proxy de Render hace falta `FORWARDED_ALLOW_IPS` para ver la IP real.
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.

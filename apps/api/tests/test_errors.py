@@ -6,7 +6,7 @@ from fastapi import Query
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
-from app.errors import AppError
+from app.errors import AppError, validation_message
 from app.main import create_app
 from app.observability import REQUEST_ID_HEADER
 
@@ -117,3 +117,16 @@ def test_unexpected_error_hides_details_and_returns_request_id(client: TestClien
     assert response.json()["error"]["code"] == "internal_error"
     assert "boom" not in response.text
     assert response.headers[REQUEST_ID_HEADER]
+
+
+@pytest.mark.parametrize(
+    ("error_type", "context", "message"),
+    [
+        ("string_too_short", {"min_length": 8}, "Debe tener al menos 8 caracteres."),
+        ("string_too_short", {"min_length": 1}, "Este campo es obligatorio."),
+        ("decimal_max_places", {"decimal_places": 2}, "Debe tener como máximo 2 decimales."),
+        ("decimal_max_places", {"decimal_places": 1}, "Debe tener como máximo 1 decimal."),
+    ],
+)
+def test_messages_agree_in_number(error_type: str, context: dict[str, int], message: str) -> None:
+    assert validation_message({"type": error_type, "ctx": context}) == message

@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.errors import register_error_handlers
 from app.observability import RequestIdMiddleware, configure_logging
-from app.routers import foods, health
+from app.routers import auth, foods, health, profile, targets
 
 API_PREFIX = "/api/v1"
 
@@ -29,6 +29,9 @@ def create_app() -> FastAPI:
         )
     register_error_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(auth.router, prefix=API_PREFIX)
+    app.include_router(profile.router, prefix=API_PREFIX)
+    app.include_router(targets.router, prefix=API_PREFIX)
     app.include_router(foods.router, prefix=API_PREFIX)
     return app
 

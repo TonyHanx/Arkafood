@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
+from app.models.constraints import one_of
 
 FoodState = Literal["crudo", "cocido", "frito", "preparado", "fresco", "procesado", "bebida"]
 DataOrigin = Literal["referencia", "estimado", "receta", "usuario"]
@@ -28,11 +29,6 @@ ProteinGroup = Literal["animal", "vegetal", "mixta"]
 FOOD_STATES: tuple[str, ...] = get_args(FoodState)
 DATA_ORIGINS: tuple[str, ...] = get_args(DataOrigin)
 PROTEIN_GROUPS: tuple[str, ...] = get_args(ProteinGroup)
-
-
-def _one_of(column: str, values: tuple[str, ...]) -> str:
-    allowed = ", ".join(f"'{value}'" for value in values)
-    return f"{column} IN ({allowed})"
 
 
 class FoodCategory(Base):
@@ -48,10 +44,10 @@ class Food(Base):
 
     __tablename__ = "foods"
     __table_args__ = (
-        CheckConstraint(_one_of("state", FOOD_STATES), name="state"),
-        CheckConstraint(_one_of("data_origin", DATA_ORIGINS), name="data_origin"),
+        CheckConstraint(one_of("state", FOOD_STATES), name="state"),
+        CheckConstraint(one_of("data_origin", DATA_ORIGINS), name="data_origin"),
         CheckConstraint(
-            f"protein_group IS NULL OR {_one_of('protein_group', PROTEIN_GROUPS)}",
+            f"protein_group IS NULL OR {one_of('protein_group', PROTEIN_GROUPS)}",
             name="protein_group",
         ),
         CheckConstraint("kcal BETWEEN 0 AND 900", name="kcal_range"),
@@ -73,6 +69,10 @@ class Food(Base):
         primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
     )
     slug: Mapped[str | None] = mapped_column(Text, unique=True)
+    # NULL for the shared catalog; set for foods a user creates (phase 5).
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
     name: Mapped[str] = mapped_column(Text)
     category_id: Mapped[str] = mapped_column(ForeignKey("food_categories.id"), index=True)
     state: Mapped[str] = mapped_column(Text)

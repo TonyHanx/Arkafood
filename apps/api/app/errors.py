@@ -47,18 +47,27 @@ VALIDATION_MESSAGES: dict[str, str] = {
     "json_invalid": "El cuerpo de la petición no es un JSON válido.",
 }
 DEFAULT_VALIDATION_MESSAGE = "Este valor no es válido."
+ONE_DECIMAL_MESSAGE = "Debe tener como máximo 1 decimal."
 REQUEST_LOCATIONS = {"body", "query", "path", "header", "cookie"}
 
 
 class AppError(Exception):
     """A business error whose message is ready to show to the user, in Spanish."""
 
-    def __init__(self, status_code: int, code: str, message: str, details: Any = None) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: str,
+        message: str,
+        details: Any = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.details = details
+        self.headers = headers
 
 
 def error_response(
@@ -101,6 +110,11 @@ def validation_message(error: dict[str, Any]) -> str:
     context = error.get("ctx") or {}
     if error.get("type") == "value_error" and "error" in context:
         return str(context["error"])
+    # An empty required text reads better as missing than as "al menos 1 caracteres".
+    if error.get("type") == "string_too_short" and context.get("min_length") == 1:
+        return VALIDATION_MESSAGES["missing"]
+    if error.get("type") == "decimal_max_places" and context.get("decimal_places") == 1:
+        return ONE_DECIMAL_MESSAGE
     template = VALIDATION_MESSAGES.get(error.get("type", ""), DEFAULT_VALIDATION_MESSAGE)
     try:
         return template.format(**context)
@@ -116,7 +130,7 @@ def validation_details(errors: list[dict[str, Any]]) -> dict[str, str]:
 
 
 async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
-    return error_response(exc.status_code, exc.code, exc.message, exc.details)
+    return error_response(exc.status_code, exc.code, exc.message, exc.details, exc.headers)
 
 
 async def handle_http_exception(request: Request, exc: StarletteHTTPException) -> JSONResponse:
