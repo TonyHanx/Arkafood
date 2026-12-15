@@ -1,8 +1,11 @@
+from decimal import Decimal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models.food import DataOrigin, FoodState, ProteinGroup
+from app.models.meal_entry import MAX_QUANTITY_G
 
 LOMO_SALTADO_ID = "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11"
 LOMO_SALTADO_SUMMARY = {
@@ -30,7 +33,18 @@ LOMO_SALTADO_SUMMARY = {
         "fiber_g": 7.83,
         "alcohol_g": 0.0,
     },
+    "is_favorite": False,
+    "extra_servings": [],
 }
+MAX_EXTRA_SERVINGS = 8
+# Wide on purpose: the real limits are checked per 100 g, after reading the label.
+MAX_LABEL_VALUE = 9999
+
+FoodName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+ServingLabel = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Grams = Annotated[Decimal, Field(ge=Decimal("0.1"), le=MAX_QUANTITY_G, decimal_places=1)]
+LabelGrams = Annotated[Decimal, Field(ge=0, le=MAX_LABEL_VALUE, decimal_places=2)]
+LabelKcal = Annotated[Decimal, Field(ge=0, le=MAX_LABEL_VALUE, decimal_places=1)]
 
 
 class NutrientValues(BaseModel):
@@ -54,6 +68,12 @@ class FoodCategoryResponse(BaseModel):
     sort_order: int
 
 
+class ExtraServing(BaseModel):
+    id: UUID
+    label: str
+    grams: float
+
+
 class FoodSummary(BaseModel):
     id: UUID
     name: str
@@ -70,6 +90,10 @@ class FoodSummary(BaseModel):
     per_100g: NutrientValues = Field(description="Nutrientes por 100 g, tal como se guardan.")
     per_serving: NutrientValues = Field(
         description="Nutrientes de la porción típica, con 2 decimales (medio hacia arriba)."
+    )
+    is_favorite: bool
+    extra_servings: list[ExtraServing] = Field(
+        description="Otras porciones además de la típica. Solo en alimentos propios."
     )
 
 
@@ -121,3 +145,84 @@ class FoodDetail(FoodSummary):
     notes: str | None
     is_archived: bool = Field(description="Los archivados no salen en la búsqueda.")
     components: list[FoodComponent] = Field(description="Ingredientes si es receta; si no, vacío.")
+
+
+class LastAmount(BaseModel):
+    quantity_g: float
+    servings: float | None = Field(description="Null si se registró en gramos.")
+    serving_label: str
+    serving_g: float
+
+
+class RecentFood(FoodSummary):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    **LOMO_SALTADO_SUMMARY,
+                    "last_amount": {
+                        "quantity_g": 299.0,
+                        "servings": 0.5,
+                        "serving_label": "1 plato",
+                        "serving_g": 598.0,
+                    },
+                }
+            ]
+        }
+    )
+
+    last_amount: LastAmount = Field(description="La cantidad de la última vez.")
+
+
+class ExtraServingInput(BaseModel):
+    label: ServingLabel
+    grams: Grams
+
+
+class FoodInput(BaseModel):
+    """A food of your own, with the values of its label (spec 5)."""
+
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Mi whey",
+                    "category_id": "suplementos",
+                    "serving_label": "1 scoop",
+                    "serving_g": 33,
+                    "nutrients_per": "serving",
+                    "kcal": 120,
+                    "protein_g": 24,
+                    "carbs_g": 3,
+                    "fat_g": 1.5,
+                    "fiber_g": 0,
+                    "alcohol_g": 0,
+                    "animal_protein_pct": 100,
+                    "extra_servings": [{"label": "1 cucharada", "grams": 10}],
+                    "confirm_kcal_mismatch": False,
+                }
+            ]
+        }
+    )
+
+    name: FoodName
+    category_id: str
+    serving_label: ServingLabel = Field(description='Por ejemplo, "1 scoop" o "1 unidad".')
+    serving_g: Grams
+    nutrients_per: Literal["serving", "100g"] = Field(
+        description="Si los valores de la etiqueta son por porción o por 100 g."
+    )
+    kcal: LabelKcal
+    protein_g: LabelGrams
+    carbs_g: LabelGrams = Field(description="Carbohidratos totales, con la fibra incluida.")
+    fat_g: LabelGrams
+    fiber_g: LabelGrams = Decimal(0)
+    alcohol_g: LabelGrams = Decimal(0)
+    animal_protein_pct: int = Field(ge=0, le=100)
+    extra_servings: list[ExtraServingInput] = Field(
+        default_factory=list, max_length=MAX_EXTRA_SERVINGS
+    )
+    confirm_kcal_mismatch: bool = Field(
+        default=False,
+        description="Guarda aunque las kcal no cuadren con los macros (la etiqueta lo dice así).",
+    )

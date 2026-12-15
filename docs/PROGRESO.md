@@ -11,7 +11,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 3. Diario | completa | 2026-12-14 | API completa: registros con snapshot, resumen del día y borrado con deshacer, con 224 pruebas. Web con 247 pruebas: Hoy completa, hoja de cantidad, agregar desde la búsqueda y el detalle, editar, mover y eliminar. Los 4 criterios comprobados en Chrome con la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 4. Proteína y progreso | completa | 2026-12-15 | API completa: pesos con su promedio de 7 días y estadísticas, con 285 pruebas y 99 % de cobertura. Web con 303 pruebas: "Tu proteína de hoy" en Hoy y Progreso con peso, kcal, proteína, promedios y cumplimiento. Recorrido en Chrome a 360 y 1280 px, en claro y oscuro, con la consola limpia. Revisión visual aprobada. JS inicial: 174 KB gzip |
-| 5. Productividad | pendiente | | |
+| 5. Productividad | en curso | 2026-12-15 | Bloque A, API: alimentos propios (crear, editar, archivar y restaurar), porciones extra, favoritos y recientes, con 355 pruebas; las de mutación detectan las 27 variantes probadas. Faltan las pantallas del bloque A y el bloque B (copiar y comidas guardadas) |
 | 6. Pulido y despliegue | pendiente | | |
 
 Estados posibles: pendiente, en curso, completa.
@@ -124,6 +124,15 @@ Formato: fecha, decisión y motivo.
 - 2026-12-14: El eje del peso no empieza en cero, porque los cambios no se verían; el de kcal y el de proteína sí, porque son barras. Un día sin registros queda vacío y en la tabla dice "Sin registros": no es lo mismo que cero.
 - 2026-12-14: Un cambio de peso espera a la API antes de mostrarse, a diferencia del diario, porque solo ella sabe si la meta cambió. El aviso llega aunque la persona ya haya salido de la pantalla.
 - 2026-12-14: En Hoy, la columna del resumen solo queda fija en ventanas de 832 px de alto o más. Con el bloque de proteína es más larga, y en ventanas bajas su final quedaba oculto.
+- 2026-12-15: Fase 5 en dos bloques, cada uno con su commit de API y su revisión visual: A (alimentos propios, porciones extra, favoritos y recientes) y B (copiar y comidas guardadas).
+- 2026-12-15: La suma que no puede pasar de 100 g por cada 100 g es proteína + carbohidratos + grasa + alcohol, sin la fibra, porque los carbohidratos ya la incluyen (el script del dataset la resta para calcular kcal). Contarla dos veces rechazaba 12 alimentos reales de la base, como la chía (124 g) o la mantequilla de maní (101 g). A cambio, la fibra no puede superar a los carbohidratos.
+- 2026-12-15: El aviso de kcal compara con 4 × proteína + 4 × (carbohidratos − fibra) + 2 × fibra + 9 × grasa + 7 × alcohol, y salta si la diferencia pasa del 15 % y además de 15 kcal por cada 100 g. Con solo el 15 %, 6 alimentos de la base avisaban (café, té, limón, pimiento…); con las dos reglas, ninguno. Es un 422 en `confirm_kcal_mismatch` y no un aviso en la respuesta, para que la API nunca guarde sin que la persona lo confirme.
+- 2026-12-15: Un cero de más se detecta así: en la proteína, los carbohidratos o la grasa, por la suma de macros; en las kcal, por el tope de 900 kcal por cada 100 g; un cero de menos en las kcal, por el aviso. Las kcal solo se comparan cuando lo demás está bien, para no mostrar dos avisos por el mismo error.
+- 2026-12-15: Editar un alimento propio usa `PUT /foods/{id}` con el cuerpo completo, no `PATCH`: el formulario siempre envía todo y las validaciones necesitan todos los valores juntos.
+- 2026-12-15: Los alimentos propios se guardan con estado `procesado` (no se pide: ninguna pantalla lo muestra) y su nombre no se repite entre los activos de la misma persona (409), sin contar mayúsculas ni tildes.
+- 2026-12-15: Las porciones extra solo existen en alimentos propios (máximo 8). Un registro hecho con una guarda su nombre y gramos en el snapshot, así que editarla o quitarla no cambia el historial.
+- 2026-12-15: Recientes: alimentos distintos de los registros de los últimos 90 días, ordenados por cuándo se registraron (no por la fecha del diario), sin los archivados y con la cantidad del último registro.
+- 2026-12-15: Un favorito archivado se puede quitar, pero no marcar. Desaparece de la lista de favoritos mientras esté archivado y vuelve si se restaura.
 
 ## Pendientes y deuda técnica
 
@@ -148,4 +157,4 @@ Más adelante:
 
 ## Problemas conocidos
 
-- (vacío)
+- Dataset: `aji_gallina` tiene `proteina_animal_pct` = 80 pero `grupo_proteina` = "mixta". No es un error del cálculo: el script asigna el grupo con el valor sin redondear (79.6 %) y el JSON guarda 80. Es la única fila así; la prueba `test_protein_group_matches_the_dataset` la deja como excepción conocida. Pendiente de decidir si se guarda el % con un decimal, se cambia el grupo o se deja como está.

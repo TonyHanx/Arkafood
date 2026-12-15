@@ -2,13 +2,14 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, create_engine, select
+from sqlalchemy import Connection, Engine, create_engine, event, select
 from sqlalchemy.orm import Session
 
 from app.config import API_DIR, get_settings
@@ -85,8 +86,7 @@ NOT_COPIED_FOOD_COLUMNS = {
 
 
 def create_user_food(session: Session, owner: User, name: str) -> Food:
-    """A food owned by `owner`, copied from a dataset food; the endpoint to create them
-    arrives in phase 5."""
+    """A food owned by `owner`, copied from a dataset food without going through the API."""
     source = session.scalars(select(Food).where(Food.owner_id.is_(None)).limit(1)).one()
     values = {
         column.key: getattr(source, column.key)
@@ -105,6 +105,24 @@ def create_user_food(session: Session, owner: User, name: str) -> Food:
     session.add(food)
     session.flush()
     return food
+
+
+def count_selects(session: Session, request: Callable[[], object]) -> int:
+    """SELECTs that `request` runs with nothing loaded beforehand, as in a real request."""
+    session.expire_all()
+    statements: list[str] = []
+    connection = session.connection()
+
+    def record(_conn: Any, _cursor: Any, statement: str, *_: Any) -> None:
+        if statement.startswith("SELECT"):
+            statements.append(statement)
+
+    event.listen(connection, "before_cursor_execute", record)
+    try:
+        request()
+    finally:
+        event.remove(connection, "before_cursor_execute", record)
+    return len(statements)
 
 
 def log_in(client: TestClient, user: User) -> TestClient:

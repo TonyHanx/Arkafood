@@ -13,6 +13,7 @@ from sqlalchemy import (
     Numeric,
     SmallInteger,
     Text,
+    UniqueConstraint,
     func,
     text,
 )
@@ -106,6 +107,9 @@ class Food(Base):
         order_by="RecipeComponent.position",
         cascade="all, delete-orphan",
     )
+    extra_servings: Mapped[list["FoodServing"]] = relationship(
+        order_by="FoodServing.position", cascade="all, delete-orphan"
+    )
 
 
 class RecipeComponent(Base):
@@ -123,3 +127,33 @@ class RecipeComponent(Base):
 
     recipe: Mapped[Food] = relationship(foreign_keys=[recipe_id], back_populates="components")
     component: Mapped[Food] = relationship(foreign_keys=[component_id])
+
+
+class FoodServing(Base):
+    """Another way to measure a food besides its typical serving: "1 cucharada", "1 taza"."""
+
+    __tablename__ = "food_servings"
+    __table_args__ = (
+        CheckConstraint("grams > 0", name="grams_positive"),
+        UniqueConstraint("food_id", "position"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, default=uuid.uuid4, server_default=text("gen_random_uuid()")
+    )
+    food_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("foods.id", ondelete="CASCADE"))
+    label: Mapped[str] = mapped_column(Text)
+    grams: Mapped[Decimal] = mapped_column(Numeric(7, 1))
+    position: Mapped[int] = mapped_column(SmallInteger)
+
+
+class FoodFavorite(Base):
+    __tablename__ = "food_favorites"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    food_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("foods.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

@@ -43,6 +43,10 @@ class EntryCreate(BaseModel):
     food_id: uuid.UUID
     servings: Servings | None = None
     quantity_g: QuantityG | None = Field(default=None, validate_default=True)
+    serving_id: uuid.UUID | None = Field(
+        default=None,
+        description="Una de las porciones extra del alimento. Sin ella, la porción típica.",
+    )
 
     model_config = ConfigDict(
         json_schema_extra={

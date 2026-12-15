@@ -225,6 +225,19 @@ Los archivos están en `data/` (ver `data/README_DATOS.md`). El seed lee `data/a
 | `lomo zaltado` | Lomo saltado con arroz y papas fritas |
 | `pan frances` | Pan francés |
 
+**Alimentos propios** (fase 5). Se crean con los datos de su etiqueta y solo los ve su dueño.
+
+- Se piden nombre, categoría, porción típica (nombre y gramos), kcal, proteína, carbohidratos totales (con la fibra incluida), grasa, fibra y alcohol opcionales, el % de proteína animal (Animal = 100, Vegetal = 0, Mixta = el valor elegido) y hasta 8 porciones extra con nombres distintos entre sí y de la típica.
+- La etiqueta puede venir por porción o por 100 g. Se guarda por 100 g, con la precisión de las columnas: kcal con 1 decimal y el resto con 2.
+- Validaciones por cada 100 g, con el mensaje junto a su campo (422):
+  - proteína + carbohidratos + grasa + alcohol ≤ 100 g. La fibra no se suma porque ya está dentro de los carbohidratos (así vienen el dataset y las etiquetas peruanas); en cambio, la fibra no puede superar a los carbohidratos;
+  - kcal ≤ 900, como en la tabla.
+- Si lo anterior está bien, las kcal se comparan con las esperadas: 4 × proteína + 4 × (carbohidratos − fibra) + 2 × fibra + 9 × grasa + 7 × alcohol. Si difieren más de un 15 % y además más de 15 kcal por cada 100 g, la API responde 422 con `details.confirm_kcal_mismatch` = "Las calorías no cuadran con los macros. Revisa la etiqueta." y la web ofrece "Guardar de todas formas", que reenvía con `confirm_kcal_mismatch: true`. El mínimo de 15 kcal evita el aviso en verduras y bebidas de casi 0 kcal; con ambas reglas, ningún alimento del dataset lo dispara.
+- Se derivan `protein_group` y `high_protein` con las reglas de `data/README_DATOS.md`; `data_origin` es `usuario` y `state`, `procesado` (no se pide: ninguna pantalla lo muestra).
+- El nombre no puede repetirse entre tus alimentos activos, sin contar mayúsculas ni tildes (409). Sí puede llamarse igual que un alimento de la base.
+- Editar reemplaza el alimento completo; el diario no cambia porque cada registro guarda su snapshot. Eliminar lo archiva y "Deshacer" lo restaura (409 si mientras tanto creaste otro con el mismo nombre).
+- Los alimentos de la base no se editan ni se eliminan (403).
+
 ---
 
 ## 6. Modelo de datos (PostgreSQL)
@@ -344,7 +357,11 @@ El peso "actual" es el último registro; las metas usan el promedio de 7 días (
 
 El índice (`user_id`, `date`) de `meal_entries` es parcial (`WHERE deleted_at IS NULL`), porque todas las consultas del diario excluyen los registros borrados.
 
-**Fase 5:** `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta), `saved_meals` (`id`, `user_id`, `name`, `created_at`), `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`) y `food_servings` (`id`, `food_id`, `label`, `grams`, `position`) para porciones adicionales como "1 cucharada" o "1 taza".
+**Fase 5:**
+
+- `food_servings` (`id`, `food_id` FK foods ON DELETE CASCADE, `label`, `grams` numeric(7,1) > 0, `position`; único `food_id` + `position`): porciones extra como "1 cucharada" o "1 taza". Solo los alimentos propios las tienen. Un registro hecho con una de ellas guarda su nombre y gramos en el snapshot.
+- `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta, ambas FK ON DELETE CASCADE).
+- `saved_meals` (`id`, `user_id`, `name`, `created_at`) y `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`, `servings`, `serving_label`, `serving_g`): cada ítem guarda la cantidad tal como se escribió.
 
 ---
 
@@ -368,7 +385,7 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 |---|---|---|---|---|
 | GET | `/health` | no | 200 `{"status": "ok", "database": "ok"}`; si la BD no responde, 503 `{"status": "error", "database": "error"}` (mismo formato, sin el sobre de error) | 0 |
 | GET | `/foods/categories` | no → sí | Categorías ordenadas | 1 |
-| GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}` | 1 |
+| GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}`. Desde la fase 5, cada alimento trae `is_favorite` y `extra_servings`, y se puede filtrar con `favorite=true` o `mine=true` | 1 |
 | GET | `/foods/{id}` | no → sí | Detalle; incluye `components` si es receta | 1 |
 | POST | `/auth/register` | no | `{email, password, display_name}` → 201 `{user}` e inicia sesión | 2 |
 | POST | `/auth/login` | no | `{email, password}` → `{user}` y setea la cookie | 2 |
@@ -381,7 +398,7 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | PUT | `/targets/current` | sí | Metas personalizadas `{kcal, protein_g, carbs_g, fat_g}`, con los límites de 4.3 | 2 |
 | POST | `/targets/reset` | sí | Vuelve a las metas sugeridas | 2 |
 | GET | `/diary/{date}` | sí | Resumen del día (ejemplo abajo) | 3 |
-| POST | `/diary/entries` | sí | `{date, meal, food_id}` + exactamente uno de `quantity_g` o `servings` → 201 | 3 |
+| POST | `/diary/entries` | sí | `{date, meal, food_id}` + exactamente uno de `quantity_g` o `servings` → 201. Desde la fase 5, `serving_id` opcional elige una porción extra del alimento | 3 |
 | PATCH | `/diary/entries/{id}` | sí | `quantity_g` o `servings`, `meal` y `date`, todos opcionales | 3 |
 | DELETE | `/diary/entries/{id}` | sí | 204. Lo marca como borrado al instante (`deleted_at`) | 3 |
 | POST | `/diary/entries/{id}/restore` | sí | Deshace el borrado y responde el registro tal como estaba. Si no estaba borrado, no cambia nada | 3 |
@@ -389,9 +406,11 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | PUT / DELETE | `/weights/{date}` | sí | Upsert `{weight_kg}` o borrar el del día; recalcula las metas no personalizadas según 4.3 y responde `new_target_kcal` con la nueva meta, o null si no cambió (por eso DELETE responde 200 y no 204). Una fecha futura da 422 y borrar el único peso, 409 | 4 |
 | GET | `/stats/daily?from=&to=` | sí | Un elemento por día, también los vacíos (`has_entries: false`): totales, meta vigente ese día y proteína animal/vegetal (máximo 92 días) | 4 |
 | GET | `/stats/summary?days=7` | sí | Promedios, días registrados, días (y %) dentro de ±10 % de la meta de kcal y días (y %) que llegaron a la meta de proteína, de los 7 o 30 días anteriores a hoy. Hoy no entra porque aún no termina. Promedios y porcentajes se calculan sobre los días con al menos un registro; llegar a la meta de proteína es consumir el 100 % o más | 4 |
-| GET | `/foods/recent?limit=15` | sí | Alimentos usados recientemente | 5 |
-| POST / PATCH / DELETE | `/foods`, `/foods/{id}` | sí | Alimentos personalizados (solo propios; DELETE archiva) | 5 |
-| PUT / DELETE | `/foods/{id}/favorite` | sí | Favoritos | 5 |
+| GET | `/foods/recent?limit=15` | sí | Alimentos distintos de tus registros de los últimos 90 días, el último registrado primero, sin los archivados; cada uno con `last_amount` (la cantidad de su último registro). Máximo 50 | 5 |
+| POST | `/foods` | sí | Crea un alimento propio con las reglas de la sección 5 → 201 | 5 |
+| PUT / DELETE | `/foods/{id}` | sí | Reemplaza el alimento propio completo (mismo cuerpo que al crear) o lo archiva (204) | 5 |
+| POST | `/foods/{id}/restore` | sí | Deshace el archivado; si no estaba archivado, no cambia nada | 5 |
+| PUT / DELETE | `/foods/{id}/favorite` | sí | Marca o quita un favorito (204; repetirlo no cambia nada). Un archivado no se puede marcar, pero sí quitar | 5 |
 | POST | `/diary/{date}/copy` | sí | `{from_date, meal?}` copia registros | 5 |
 | CRUD | `/saved-meals`, `POST /saved-meals/{id}/log` | sí | Comidas guardadas | 5 |
 | GET | `/account/export` | sí | Exportar datos (CSV en zip) | 6 |
@@ -457,7 +476,8 @@ Usuario del caso A que desayunó 2 panes franceses y 1 huevo frito, y almorzó u
 | `/` | Hoy (diario), con `?fecha=AAAA-MM-DD` | con sesión |
 | `/agregar` | Buscar y agregar, con `?comida=almuerzo&fecha=…` | con sesión |
 | `/alimentos/:id` | Detalle del alimento | con sesión |
-| `/alimentos/nuevo` | Alimento personalizado (fase 5) | con sesión |
+| `/alimentos/nuevo` | Alimento propio (fase 5), con `?nombre=` para precargarlo | con sesión |
+| `/alimentos/:id/editar` | Editar un alimento propio (fase 5) | con sesión |
 | `/progreso` | Peso, gráficos y promedios | con sesión |
 | `/perfil` | Datos, metas, tema, cuenta | con sesión |
 
@@ -476,12 +496,15 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 **Agregar**
 
-- Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes y Favoritos (fase 5).
+- Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes, Favoritos y Creados por ti (fase 5); en Recientes, la cantidad sugerida es la de la última vez.
 - Cada resultado muestra nombre, porción típica con sus kcal y proteína ("1 plato: 1,042 kcal, 46 g de proteína") y una marca de "alto en proteína" cuando aplica.
 - Tocar un resultado abre la hoja de cantidad, con un enlace "Ver detalle" (el detalle tiene a su vez el botón "Agregar"): porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo". Al agregar, la hoja se cierra y la búsqueda sigue ahí, con el aviso y un enlace a Hoy: una comida suele tener varios alimentos.
-- Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." (el botón de crear aparece en la fase 5).
+- Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." y, desde la fase 5, el botón "Crear «texto»" con el nombre ya escrito. Al guardarlo, vuelves a Agregar con la hoja de cantidad del alimento nuevo abierta.
+- La hoja de cantidad tiene un botón de favorito y, si el alimento tiene porciones extra, un selector de porción.
 
-**Detalle de alimento:** macros por porción y por 100 g, grupo de proteína, origen del dato ("Valor estimado" con una explicación de una línea), notas y, si es receta, "Qué incluye este plato" con componentes y gramos.
+**Detalle de alimento:** macros por porción y por 100 g, grupo de proteína, origen del dato ("Valor estimado" con una explicación de una línea), notas y, si es receta, "Qué incluye este plato" con componentes y gramos. Desde la fase 5, un botón de favorito y, en los propios, "Creado por ti" con "Editar" y "Eliminar" (con "Deshacer").
+
+**Alimento propio** (fase 5): formulario con las reglas de la sección 5. Un selector dice si la etiqueta es por porción o por 100 g; el campo de carbohidratos dice "Carbohidratos totales (incluye fibra)"; la fuente de proteína es Animal, Vegetal o Mixta (con su %); las porciones extra se agregan y quitan en la misma pantalla, y una vista previa muestra lo que se guardará por porción.
 
 **Onboarding** (4 pasos con progreso visible y sin perder datos al volver): 1) sexo para el cálculo, fecha de nacimiento y talla; 2) peso de hoy; 3) nivel de actividad con sus descripciones; 4) objetivo, ritmo y proteína en g/kg con su valor por defecto. Al final, un resumen de metas con una línea de explicación por número y el botón "Empezar".
 

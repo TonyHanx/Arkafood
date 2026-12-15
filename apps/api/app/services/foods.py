@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from dataclasses import dataclass, fields
 from typing import Any
 from uuid import UUID
@@ -6,8 +7,9 @@ from sqlalchemy import ColumnElement, func, or_, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from app.errors import AppError
-from app.models.food import Food, FoodCategory, RecipeComponent
+from app.models.food import Food, FoodCategory, FoodFavorite, RecipeComponent
 from app.schemas.foods import (
+    ExtraServing,
     FoodCategoryResponse,
     FoodComponent,
     FoodDetail,
@@ -31,6 +33,8 @@ class FoodFilters:
     query: str | None = None
     category_id: str | None = None
     high_protein: bool | None = None
+    favorites_only: bool = False
+    own_only: bool = False
 
 
 def list_categories(session: Session) -> list[FoodCategoryResponse]:
@@ -61,12 +65,14 @@ def search_foods(session: Session, filters: FoodFilters, *, limit: int, offset: 
     foods = session.scalars(
         select(Food)
         .join(Food.category)
+        .options(selectinload(Food.extra_servings))
         .where(*conditions)
         .order_by(*ordering)
         .limit(limit)
         .offset(offset)
-    )
-    items = [FoodSummary(**_summary_fields(food)) for food in foods]
+    ).all()
+    favorites = favorite_ids(session, filters.viewer_id, foods)
+    items = [FoodSummary(**summary_fields(food, food.id in favorites)) for food in foods]
     return FoodPage(items=items, total=total, limit=limit, offset=offset)
 
 
@@ -80,8 +86,12 @@ def get_food_detail(session: Session, food_id: UUID, viewer_id: UUID) -> FoodDet
     )
     if food is None or not _is_visible(food, viewer_id):
         raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
+    return food_detail(session, food, viewer_id)
+
+
+def food_detail(session: Session, food: Food, viewer_id: UUID) -> FoodDetail:
     return FoodDetail(
-        **_summary_fields(food),
+        **summary_fields(food, food.id in favorite_ids(session, viewer_id, [food])),
         state=food.state,
         data_origin=food.data_origin,
         notes=food.notes,
@@ -98,12 +108,32 @@ def get_food_detail(session: Session, food_id: UUID, viewer_id: UUID) -> FoodDet
     )
 
 
-def find_loggable_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
-    """Archived foods keep their detail, but they no longer enter the diary."""
+def find_visible_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
     food = session.get(Food, food_id)
-    if food is None or food.is_archived or not _is_visible(food, viewer_id):
+    if food is None or not _is_visible(food, viewer_id):
         raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
     return food
+
+
+def find_loggable_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
+    """Archived foods keep their detail, but they no longer enter the diary."""
+    food = find_visible_food(session, food_id, viewer_id)
+    if food.is_archived:
+        raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
+    return food
+
+
+def favorite_ids(session: Session, viewer_id: UUID, foods: Sequence[Food]) -> set[UUID]:
+    if not foods:
+        return set()
+    return set(
+        session.scalars(
+            select(FoodFavorite.food_id).where(
+                FoodFavorite.user_id == viewer_id,
+                FoodFavorite.food_id.in_([food.id for food in foods]),
+            )
+        )
+    )
 
 
 def food_nutrients(food: Food) -> Nutrients:
@@ -123,10 +153,15 @@ def _filter_conditions(filters: FoodFilters) -> list[ColumnElement[bool]]:
         conditions.append(Food.category_id == filters.category_id)
     if filters.high_protein is not None:
         conditions.append(Food.high_protein.is_(filters.high_protein))
+    if filters.favorites_only:
+        favorites = select(FoodFavorite.food_id).where(FoodFavorite.user_id == filters.viewer_id)
+        conditions.append(Food.id.in_(favorites))
+    if filters.own_only:
+        conditions.append(Food.owner_id == filters.viewer_id)
     return conditions
 
 
-def _summary_fields(food: Food) -> dict[str, Any]:
+def summary_fields(food: Food, is_favorite: bool) -> dict[str, Any]:
     per_100g = food_nutrients(food)
     return {
         "id": food.id,
@@ -139,6 +174,11 @@ def _summary_fields(food: Food) -> dict[str, Any]:
         "animal_protein_pct": food.animal_protein_pct,
         "per_100g": _nutrient_values(per_100g),
         "per_serving": _nutrient_values(scale_nutrients(per_100g, food.serving_g)),
+        "is_favorite": is_favorite,
+        "extra_servings": [
+            ExtraServing(id=serving.id, label=serving.label, grams=float(serving.grams))
+            for serving in food.extra_servings
+        ],
     }
 
 

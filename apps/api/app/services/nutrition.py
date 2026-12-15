@@ -6,6 +6,8 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
+from app.models.food import ProteinGroup
+
 GRAMS_PER_REFERENCE = Decimal(100)
 API_NUTRIENT_PLACES = Decimal("0.01")
 ENTRY_NUTRIENT_PLACES = Decimal("0.0001")
@@ -47,6 +49,18 @@ KCAL_TARGET_TOLERANCE = Decimal("0.1")
 FIBER_G_PER_1000_KCAL = Decimal(14)
 KCAL_PER_G_PROTEIN = KCAL_PER_G_CARBS = 4
 KCAL_PER_G_FAT = 9
+KCAL_PER_G_FIBER = 2
+KCAL_PER_G_ALCOHOL = 7
+# Derived columns of the dataset (data/README_DATOS.md).
+MIN_PROTEIN_FOR_GROUP_G = Decimal(1)
+ANIMAL_GROUP_MIN_PCT = 80
+PLANT_GROUP_MAX_PCT = 20
+HIGH_PROTEIN_MIN_KCAL_PCT = 20
+HIGH_PROTEIN_MIN_SERVING_G = Decimal(5)
+# A label whose kcal are this far from its macros probably has a typo.
+KCAL_MISMATCH_SHARE = Decimal("0.15")
+KCAL_MISMATCH_MIN_PER_100G = Decimal(15)
+STORED_KCAL_PLACES = Decimal("0.1")
 
 
 @dataclass(frozen=True)
@@ -105,6 +119,77 @@ def rescale_entry(entry: EntryNutrients, from_g: Decimal, to_g: Decimal) -> Entr
             )
             for field in fields(EntryNutrients)
         }
+    )
+
+
+def per_100g_from_amount(nutrients: Nutrients, grams: Decimal) -> Nutrients:
+    """Values of a label given for `grams`, taken to 100 g and not rounded yet."""
+    return Nutrients(
+        **{
+            field.name: getattr(nutrients, field.name) * GRAMS_PER_REFERENCE / grams
+            for field in fields(Nutrients)
+        }
+    )
+
+
+def rounded_for_storage(per_100g: Nutrients) -> Nutrients:
+    """As foods keep them: kcal with 1 decimal and the rest with 2."""
+    return Nutrients(
+        **{
+            field.name: round_half_up(
+                getattr(per_100g, field.name),
+                STORED_KCAL_PLACES if field.name == "kcal" else API_NUTRIENT_PLACES,
+            )
+            for field in fields(Nutrients)
+        }
+    )
+
+
+def macro_grams(per_100g: Nutrients) -> Decimal:
+    """Grams of protein, carbs, fat and alcohol. The fiber is already inside the carbs."""
+    return per_100g.protein_g + per_100g.carbs_g + per_100g.fat_g + per_100g.alcohol_g
+
+
+def expected_kcal(per_100g: Nutrients) -> Decimal:
+    """Atwater factors, with the fiber at 2 kcal/g taken out of the total carbs."""
+    available_carbs = max(per_100g.carbs_g - per_100g.fiber_g, Decimal(0))
+    return (
+        KCAL_PER_G_PROTEIN * per_100g.protein_g
+        + KCAL_PER_G_CARBS * available_carbs
+        + KCAL_PER_G_FIBER * per_100g.fiber_g
+        + KCAL_PER_G_FAT * per_100g.fat_g
+        + KCAL_PER_G_ALCOHOL * per_100g.alcohol_g
+    )
+
+
+def kcal_match_macros(per_100g: Nutrients) -> bool:
+    """A difference counts only past both limits: foods with almost no energy, like
+    coffee or lettuce, go over 15 % with a few kcal."""
+    difference = abs(per_100g.kcal - expected_kcal(per_100g))
+    return difference <= max(
+        expected_kcal(per_100g) * KCAL_MISMATCH_SHARE, KCAL_MISMATCH_MIN_PER_100G
+    )
+
+
+def protein_group(protein_g: Decimal, animal_protein_pct: int) -> ProteinGroup | None:
+    if protein_g < MIN_PROTEIN_FOR_GROUP_G:
+        return None
+    if animal_protein_pct >= ANIMAL_GROUP_MIN_PCT:
+        return "animal"
+    if animal_protein_pct <= PLANT_GROUP_MAX_PCT:
+        return "vegetal"
+    return "mixta"
+
+
+def is_high_protein(per_100g: Nutrients, serving_g: Decimal) -> bool:
+    """More than 20 % of the kcal from protein, and at least 5 g in a typical serving."""
+    if per_100g.kcal <= 0:
+        return False
+    protein_kcal = KCAL_PER_G_PROTEIN * per_100g.protein_g
+    serving_protein = per_100g.protein_g * serving_g / GRAMS_PER_REFERENCE
+    return (
+        protein_kcal * 100 > HIGH_PROTEIN_MIN_KCAL_PCT * per_100g.kcal
+        and serving_protein >= HIGH_PROTEIN_MIN_SERVING_G
     )
 
 

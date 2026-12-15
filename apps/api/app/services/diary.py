@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError, validation_error
-from app.models import MealEntry, NutritionTarget
+from app.models import Food, FoodServing, MealEntry, NutritionTarget
 from app.models.meal_entry import MAX_QUANTITY_G, MEALS
 from app.schemas.diary import (
     DayProtein,
@@ -42,6 +42,7 @@ from app.services.targets import current_targets
 ENTRY_NOT_FOUND_MESSAGE = "No encontramos ese registro."
 FUTURE_DATE_MESSAGE = "No puedes registrar comidas en una fecha futura."
 QUANTITY_RANGE_MESSAGE = f"La cantidad debe estar entre 0.1 y {MAX_QUANTITY_G:,} g."
+OTHER_FOOD_SERVING_MESSAGE = "Elige una porción de este alimento."
 
 DAY_TOTAL_PLACES = Decimal("0.1")
 TOP_FOODS = 5
@@ -86,7 +87,8 @@ def create_entry(
 ) -> DiaryEntryResponse:
     _check_not_future(data.date, today)
     food = find_loggable_food(session, data.food_id, user_id)
-    quantity_g = _quantity(data.servings, data.quantity_g, food.serving_g)
+    serving_label, serving_g = _serving(session, food, data.serving_id)
+    quantity_g = _quantity(data.servings, data.quantity_g, serving_g)
     nutrients = entry_nutrients(food_nutrients(food), food.animal_protein_pct, quantity_g)
     entry = MealEntry(
         user_id=user_id,
@@ -96,8 +98,8 @@ def create_entry(
         food_name=food.name,
         quantity_g=quantity_g,
         servings=data.servings,
-        serving_label=food.serving_label,
-        serving_g=food.serving_g,
+        serving_label=serving_label,
+        serving_g=serving_g,
         **asdict(nutrients),
     )
     session.add(entry)
@@ -152,6 +154,16 @@ def _active_entry(session: Session, user_id: uuid.UUID, entry_id: uuid.UUID) -> 
 def _check_not_future(day: date, today: date) -> None:
     if day > today:
         raise validation_error("date", FUTURE_DATE_MESSAGE)
+
+
+def _serving(session: Session, food: Food, serving_id: uuid.UUID | None) -> tuple[str, Decimal]:
+    """The serving the entry keeps in its snapshot: the typical one or an extra one."""
+    if serving_id is None:
+        return food.serving_label, food.serving_g
+    serving = session.get(FoodServing, serving_id)
+    if serving is None or serving.food_id != food.id:
+        raise validation_error("serving_id", OTHER_FOOD_SERVING_MESSAGE)
+    return serving.label, serving.grams
 
 
 def _quantity(servings: Decimal | None, quantity_g: Decimal | None, serving_g: Decimal) -> Decimal:
