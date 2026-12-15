@@ -42,7 +42,10 @@ function meal(name: string) {
 
 /** Every meal with its kcal, as the headings read. */
 function mealHeadings() {
-  return screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
+  return screen
+    .getAllByRole('heading', { level: 2 })
+    .filter(({ id }) => id.startsWith('comida-'))
+    .map((heading) => heading.textContent);
 }
 
 function openEntry(name: RegExp) {
@@ -125,6 +128,124 @@ describe('PaginaHoy', () => {
     server.isDown = false;
     press('Reintentar');
     expect(await screen.findByText('1,964')).toBeInTheDocument();
+  });
+});
+
+describe('the protein of the day', () => {
+  function protein(name = 'Tu proteína de hoy') {
+    return within(screen.getByRole('region', { name }));
+  }
+
+  function rows(name?: string) {
+    return protein(name)
+      .getAllByRole('listitem')
+      .map((row) => row.textContent);
+  }
+
+  const SPEC_ROWS = [
+    '70 % animal (41.6 g)',
+    '30 % vegetal (17.5 g)',
+    'Lomo saltado con arroz y papas fritas46.4 g',
+    'Huevo frito6.8 g',
+    'Pan francés5.9 g',
+    'Desayuno12.7 g',
+    'Almuerzo46.4 g',
+  ];
+
+  it('shows where it comes from and how it is spread, like the spec example', async () => {
+    specDiary();
+    await openToday();
+
+    expect(rows()).toEqual(SPEC_ROWS);
+    expect(
+      protein().getByText('La marca es una guía: unos 30 g en desayuno, almuerzo y cena.'),
+    ).toBeInTheDocument();
+  });
+
+  it('follows a change before the API answers, and goes back if it fails', async () => {
+    let fail = () => {};
+    const respond = createDiaryApi(TODAY, SPEC_DAY);
+    mockFetch((url, request) =>
+      request.method === 'DELETE'
+        ? new Promise<Response>((resolve) => {
+            fail = () => resolve(errorResponse(500, 'internal_error', SERVER_ERROR));
+          })
+        : respond(url, request),
+    );
+    await openToday();
+    openEntry(/Huevo frito/);
+
+    press('Eliminar registro');
+    await waitFor(() =>
+      expect(rows()).toEqual([
+        '66 % animal (34.8 g)',
+        '34 % vegetal (17.5 g)',
+        'Lomo saltado con arroz y papas fritas46.4 g',
+        'Pan francés5.9 g',
+        'Desayuno5.9 g',
+        'Almuerzo46.4 g',
+      ]),
+    );
+
+    fail();
+    await waitFor(() => expect(rows()).toEqual(SPEC_ROWS));
+  });
+
+  it('adds up the same food and shows only the three that gave the most', async () => {
+    mockFetch(
+      createDiaryApi(TODAY, [
+        ...SPEC_DAY,
+        { meal: 'dinner', entry: { ...PAN_ENTRY, id: 'entry-pan-2', protein_g: 2.97 } },
+        { meal: 'dinner', entry: { ...PAN_ENTRY, id: 'x', food_id: 'x', food_name: 'Té' } },
+      ]),
+    );
+    await openToday();
+
+    expect(rows().slice(2, 5)).toEqual([
+      'Lomo saltado con arroz y papas fritas46.4 g',
+      'Pan francés8.9 g',
+      'Huevo frito6.8 g',
+    ]);
+    expect(rows()).not.toContain('Té5.9 g');
+  });
+
+  it('scales the animal share of an edited entry before the API answers', async () => {
+    const respond = createDiaryApi(TODAY, SPEC_DAY);
+    mockFetch((url, request) =>
+      request.method === 'PATCH' ? new Promise<Response>(() => {}) : respond(url, request),
+    );
+    await openToday();
+    openEntry(/Huevo frito/);
+
+    press('Media porción más');
+    press('Media porción más');
+    press('Guardar cambios');
+
+    await waitFor(() => expect(rows()).toContain('Huevo frito13.6 g'));
+    expect(rows().slice(0, 2)).toEqual(['73 % animal (48.4 g)', '27 % vegetal (17.5 g)']);
+  });
+
+  it('leaves the guide out when there are only snacks', async () => {
+    mockFetch(createDiaryApi(TODAY, [{ meal: 'afternoon_snack', entry: PAN_ENTRY }]));
+    await openToday();
+
+    expect(rows()).toContain('Lonche5.9 g');
+    expect(protein().queryByText(/guía/)).not.toBeInTheDocument();
+  });
+
+  it('is not there on a day without protein', async () => {
+    mockFetch();
+    await openToday();
+
+    expect(screen.queryByRole('region', { name: /proteína/ })).not.toBeInTheDocument();
+  });
+
+  it('changes its title on other days', async () => {
+    mockFetch(createDiaryApi('2026-09-23', SPEC_DAY));
+    renderApp('/?fecha=2026-09-23');
+    await screen.findByText('1,964');
+
+    expect(rows('Tu proteína del día')).toEqual(SPEC_ROWS);
   });
 });
 

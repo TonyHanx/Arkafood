@@ -46,6 +46,7 @@ function withAmount(amount: Amount, servingG: number) {
 
 function pendingEntry(food: FoodSummary, amount: Amount): DiaryEntry {
   const quantity = withAmount(amount, food.serving_g);
+  const nutrients = nutrientsFor(foodPortion(food), quantity.quantity_g);
   pendingCount += 1;
   return {
     id: `${PENDING_PREFIX}${pendingCount}`,
@@ -53,15 +54,20 @@ function pendingEntry(food: FoodSummary, amount: Amount): DiaryEntry {
     food_name: food.name,
     serving_label: food.serving_label,
     serving_g: food.serving_g,
-    animal_protein_g: 0,
+    animal_protein_g: (nutrients.protein_g * food.animal_protein_pct) / 100,
     ...quantity,
-    ...nutrientsFor(foodPortion(food), quantity.quantity_g),
+    ...nutrients,
   };
 }
 
 function withNewAmount(entry: DiaryEntry, amount: Amount): DiaryEntry {
   const quantity = withAmount(amount, entry.serving_g);
-  return { ...entry, ...quantity, ...nutrientsFor(entryPortion(entry), quantity.quantity_g) };
+  return {
+    ...entry,
+    ...quantity,
+    ...nutrientsFor(entryPortion(entry), quantity.quantity_g),
+    animal_protein_g: (entry.animal_protein_g * quantity.quantity_g) / entry.quantity_g,
+  };
 }
 
 /** Changes to one day: each one shows at once, says so, and is taken back if it fails. */

@@ -185,7 +185,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 function toSummary(food: FoodDetail): FoodSummary {
   const { id, name, category_id, serving_label, serving_g, high_protein, protein_group } = food;
-  const { per_100g, per_serving } = food;
+  const { animal_protein_pct, per_100g, per_serving } = food;
   return {
     id,
     name,
@@ -194,6 +194,7 @@ function toSummary(food: FoodDetail): FoodSummary {
     serving_g,
     high_protein,
     protein_group,
+    animal_protein_pct,
     per_100g,
     per_serving,
   };

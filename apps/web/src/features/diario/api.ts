@@ -1,12 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiGet } from '../../lib/api';
+import { diaryKeys } from '../../lib/queryKeys';
 import type { DiaryDay } from './dayEntries';
-
-export const diaryKeys = {
-  all: ['diary'] as const,
-  day: (date: string) => ['diary', date] as const,
-};
 
 export function useDay(date: string) {
   return useQuery({

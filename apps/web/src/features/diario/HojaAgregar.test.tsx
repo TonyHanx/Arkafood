@@ -59,6 +59,23 @@ describe('adding a food', () => {
     expect(screen.queryByText('Agregado a almuerzo')).not.toBeInTheDocument();
   });
 
+  it('shows its animal protein in the diary before the API answers', async () => {
+    const respond = createDiaryApi('2026-09-24');
+    mockFetch((url, request) =>
+      request.method === 'POST' ? new Promise<Response>(() => {}) : respond(url, request),
+    );
+    renderApp('/');
+    await screen.findByText('3,280');
+    fireEvent.click(screen.getByRole('link', { name: 'Agregar' }));
+    await chooseFood(/Lomo saltado/);
+    press('Agregar a almuerzo');
+    fireEvent.click(screen.getByRole('link', { name: 'Ir a hoy' }));
+
+    const protein = within(await screen.findByRole('region', { name: 'Tu proteína de hoy' }));
+    expect(protein.getByText('75 % animal (34.8 g)')).toBeInTheDocument();
+    expect(protein.getByText('25 % vegetal (11.6 g)')).toBeInTheDocument();
+  });
+
   it('keeps the meal and the day it was opened for', async () => {
     const fetchMock = mockFetch();
     renderApp('/agregar?comida=cena&fecha=2026-09-23');

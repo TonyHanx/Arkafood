@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatGrams, formatKcal, formatKcalNumber, formatPercent } from './format';
+import {
+  formatAverageWeight,
+  formatGrams,
+  formatKcal,
+  formatKcalNumber,
+  formatPercent,
+  formatWeight,
+} from './format';
 
 describe('formatKcal', () => {
   it('shows whole kcal with a thousands separator', () => {
@@ -36,5 +43,13 @@ describe('formatGrams', () => {
 describe('formatPercent', () => {
   it('leaves a space before the sign', () => {
     expect(formatPercent(75)).toBe('75 %');
+  });
+});
+
+describe('the weights', () => {
+  it('keeps what was logged and rounds the averages to one decimal', () => {
+    expect(formatWeight(74.85)).toBe('74.85 kg');
+    expect(formatAverageWeight(75.07)).toBe('75.1 kg');
+    expect(formatAverageWeight(75.04)).toBe('75 kg');
   });
 });

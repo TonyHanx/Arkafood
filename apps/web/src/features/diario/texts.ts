@@ -1,5 +1,11 @@
-import { formatGrams, formatKcal, formatKcalNumber, formatNumber } from '../../lib/format';
-import type { DiaryDay } from './dayEntries';
+import {
+  formatGrams,
+  formatKcal,
+  formatKcalNumber,
+  formatNumber,
+  formatPercent,
+} from '../../lib/format';
+import type { DayProtein, DiaryDay } from './dayEntries';
 import { type Meal, mealName } from './meals';
 import type { DiaryEntry, NutrientValues } from './quantity';
 
@@ -27,6 +33,10 @@ export const UNDO = 'Deshacer';
 export const ENTRY_RESTORED = 'Registro restaurado';
 export const ENTRY_NOT_RESTORED = 'No se restauró el registro.';
 export const RETRY = 'Reintentar';
+export const PROTEIN_TODAY = 'Tu proteína de hoy';
+export const PROTEIN_OF_THE_DAY = 'Tu proteína del día';
+export const TOP_PROTEIN_FOODS = 'Lo que más aportó';
+export const PROTEIN_BY_MEAL = 'En cada comida';
 
 function lowerCaseName(meal: Meal): string {
   return mealName(meal).toLowerCase();
@@ -84,4 +94,17 @@ export function spokenSummary({ totals, targets, remaining }: DiaryDay): string 
     `${headlineLabel(remaining.kcal)} ${formatKcal(Math.abs(remaining.kcal))}. ` +
     `Llevas ${consumedOfTarget(totals.kcal, targets.kcal)}.`
   );
+}
+
+export function animalProteinText({ animal_pct, animal_g }: DayProtein): string {
+  return `${formatPercent(animal_pct)} animal (${formatGrams(animal_g)})`;
+}
+
+export function plantProteinText({ animal_pct, plant_g }: DayProtein): string {
+  return `${formatPercent(100 - animal_pct)} vegetal (${formatGrams(plant_g)})`;
+}
+
+/** A guide and not a target (spec 4.4), so it never says whether a meal was enough. */
+export function mealProteinGuide(referenceG: number): string {
+  return `La marca es una guía: unos ${formatGrams(Math.round(referenceG))} en desayuno, almuerzo y cena.`;
 }

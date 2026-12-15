@@ -67,6 +67,31 @@ function macrosOf(entries: DiaryEntry[]) {
   };
 }
 
+function proteinOf(active: MealEntry[]): DiaryDay['protein'] {
+  const entries = active.map(({ entry }) => entry);
+  const total = sum(entries, 'protein_g');
+  const animal = entries.reduce((grams, entry) => grams + entry.animal_protein_g, 0);
+  const foodIds = [...new Set(entries.map(({ food_id }) => food_id))];
+  return {
+    animal_g: round(animal, 1),
+    plant_g: round(total - animal, 1),
+    animal_pct: total && round((animal / total) * 100, 0),
+    per_meal_reference_g: 30,
+    by_meal: MEAL_ORDER.flatMap((meal) => {
+      const eaten = active.filter((item) => item.meal === meal).map(({ entry }) => entry);
+      return eaten.length > 0 ? [{ meal, protein_g: sum(eaten, 'protein_g') }] : [];
+    }),
+    top_foods: foodIds
+      .map((food_id) => {
+        const eaten = entries.filter((entry) => entry.food_id === food_id);
+        return { food_id, name: eaten[0]?.food_name ?? '', protein_g: sum(eaten, 'protein_g') };
+      })
+      .filter(({ protein_g }) => protein_g > 0)
+      .sort((a, b) => b.protein_g - a.protein_g)
+      .slice(0, 5),
+  };
+}
+
 function dayOf(date: string, saved: SavedEntry[]): DiaryDay {
   const active = saved.filter((item) => item.date === date && !item.deleted);
   const entries = active.map(({ entry }) => entry);
@@ -82,14 +107,7 @@ function dayOf(date: string, saved: SavedEntry[]): DiaryDay {
       carbs_g: round(carbs_g - totals.carbs_g, 1),
       fat_g: round(fat_g - totals.fat_g, 1),
     },
-    protein: {
-      animal_g: 0,
-      plant_g: 0,
-      animal_pct: 0,
-      per_meal_reference_g: 30,
-      by_meal: [],
-      top_foods: [],
-    },
+    protein: proteinOf(active),
     meals: MEAL_ORDER.map((meal) => {
       const mealEntries = active.filter((item) => item.meal === meal).map(({ entry }) => entry);
       return { meal, totals: macrosOf(mealEntries), entries: mealEntries };

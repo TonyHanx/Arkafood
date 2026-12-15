@@ -4,12 +4,14 @@ import type { DiaryEntry } from './quantity';
 
 export type DiaryDay = components['schemas']['DiaryDay'];
 export type DiaryMeal = DiaryDay['meals'][number];
+export type DayProtein = DiaryDay['protein'];
 
 /** An entry and where it goes, to put it back exactly there if a change is undone. */
 export type Placement = { meal: Meal; index: number; entry: DiaryEntry };
 
 const MACROS = ['kcal', 'protein_g', 'carbs_g', 'fat_g'] as const;
 const NUTRIENTS = [...MACROS, 'fiber_g', 'alcohol_g'] as const;
+const TOP_FOODS = 5;
 
 function roundTotal(value: number): number {
   return Math.round(value * 10) / 10;
@@ -26,17 +28,48 @@ function sumOf<Name extends (typeof NUTRIENTS)[number]>(
   return Object.fromEntries(totals) as Record<Name, number>;
 }
 
-/** Protein details are left for the API: no screen shows them before it answers. */
+function topFoods(entries: DiaryEntry[]): DayProtein['top_foods'] {
+  const foods = new Map<string, DayProtein['top_foods'][number]>();
+  for (const { food_id, food_name, protein_g } of entries) {
+    const previous = foods.get(food_id)?.protein_g ?? 0;
+    foods.set(food_id, { food_id, name: food_name, protein_g: previous + protein_g });
+  }
+  return [...foods.values()]
+    .filter((food) => food.protein_g > 0)
+    .sort((a, b) => b.protein_g - a.protein_g || a.name.localeCompare(b.name))
+    .slice(0, TOP_FOODS)
+    .map((food) => ({ ...food, protein_g: roundTotal(food.protein_g) }));
+}
+
+/** The same breakdown the API makes, so it moves together with the totals. */
+function proteinOf(
+  { per_meal_reference_g }: DayProtein,
+  meals: DiaryMeal[],
+  entries: DiaryEntry[],
+): DayProtein {
+  const total = entries.reduce((sum, entry) => sum + entry.protein_g, 0);
+  const animal = entries.reduce((sum, entry) => sum + entry.animal_protein_g, 0);
+  return {
+    animal_g: roundTotal(animal),
+    plant_g: roundTotal(total - animal),
+    animal_pct: total > 0 ? Math.round((animal * 100) / total) : 0,
+    per_meal_reference_g,
+    by_meal: meals
+      .filter((meal) => meal.entries.length > 0)
+      .map(({ meal, totals }) => ({ meal, protein_g: totals.protein_g })),
+    top_foods: topFoods(entries),
+  };
+}
+
 function withMeals(day: DiaryDay, meals: DiaryMeal[]): DiaryDay {
   const { targets } = day;
-  const totals = sumOf(
-    NUTRIENTS,
-    meals.flatMap((meal) => meal.entries),
-  );
+  const entries = meals.flatMap((meal) => meal.entries);
+  const totals = sumOf(NUTRIENTS, entries);
   return {
     ...day,
     meals,
     totals,
+    protein: proteinOf(day.protein, meals, entries),
     remaining: targets && {
       kcal: roundTotal(targets.kcal - totals.kcal),
       protein_g: roundTotal(targets.protein_g - totals.protein_g),

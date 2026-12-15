@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiSend } from '../../lib/api';
 import type { components } from '../../lib/api-types';
+import { diaryKeys, weightKeys } from '../../lib/queryKeys';
 import { refreshSession } from '../../lib/session';
-import { diaryKeys } from '../diario/api';
 
 type Schemas = components['schemas'];
 
@@ -26,14 +26,18 @@ export function useTargetsPreview(inputs: Schemas['TargetsPreviewRequest']) {
 
 /**
  * The profile and the current targets live in the session, so every change refreshes it.
- * The diary shows the targets too, and its saved days would keep the old ones.
+ * The diary shows the targets too, and its saved days would keep the old ones. The profile
+ * can also bring the weight of the day.
  */
-function useSessionMutation<Body>(mutationFn: (body: Body) => Promise<unknown>) {
+export function useSessionMutation<Body, Result = unknown>(
+  mutationFn: (body: Body) => Promise<Result>,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: diaryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: weightKeys.all });
       return refreshSession(queryClient);
     },
   });

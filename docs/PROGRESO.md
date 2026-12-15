@@ -10,7 +10,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 1. Base de alimentos | completa | 2026-12-10 | Seed idempotente (222 alimentos, 20 categorías y 277 componentes), búsqueda con los 7 criterios y detalle del lomo verificados. API con 77 pruebas y 100 % de cobertura en `app/services`; web con 81 pruebas. Pantallas Agregar y Detalle revisadas a mano (360 y 1280 px, claro y oscuro) |
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 3. Diario | completa | 2026-12-14 | API completa: registros con snapshot, resumen del día y borrado con deshacer, con 224 pruebas. Web con 247 pruebas: Hoy completa, hoja de cantidad, agregar desde la búsqueda y el detalle, editar, mover y eliminar. Los 4 criterios comprobados en Chrome con la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
-| 4. Proteína y progreso | en curso | 2026-12-14 | API completa: pesos con su promedio de 7 días y estadísticas, con 284 pruebas y 99 % de cobertura. Faltan las pantallas |
+| 4. Proteína y progreso | completa | 2026-12-15 | API completa: pesos con su promedio de 7 días y estadísticas, con 285 pruebas y 99 % de cobertura. Web con 303 pruebas: "Tu proteína de hoy" en Hoy y Progreso con peso, kcal, proteína, promedios y cumplimiento. Recorrido en Chrome a 360 y 1280 px, en claro y oscuro, con la consola limpia. Revisión visual aprobada. JS inicial: 174 KB gzip |
 | 5. Productividad | pendiente | | |
 | 6. Pulido y despliegue | pendiente | | |
 
@@ -118,6 +118,12 @@ Formato: fecha, decisión y motivo.
 - 2026-12-14: `DELETE /weights/{date}` responde 200 con la nueva meta en vez de 204, porque borrar un peso también puede cambiarla. El único peso no se puede borrar (409). No hace falta borrado lógico: volver a guardar la fecha y el valor lo deja igual.
 - 2026-12-14: Los promedios y el cumplimiento cuentan solo los días con registros y no incluyen hoy, que aún no termina.
 - 2026-12-14: Estadísticas medidas con `EXPLAIN ANALYZE` (73,000 registros de 20 personas): el índice parcial del diario también sirve para rangos, 0.3 ms en SQL y 6 ms en el servicio para 92 días.
+- 2026-12-14: Los resultados de la búsqueda traen `animal_protein_pct`, para que un alimento recién agregado sume su parte animal al instante, sin esperar a la API.
+- 2026-12-14: Gráficos con Recharts 3.11 (y `react-is`, que exige como dependencia par). Su código, unos 129 KB gzip, llega recién con el primer gráfico de Progreso. El JS inicial queda en 174 KB gzip. Si esa descarga falla, la pantalla sigue funcionando y ofrece recargar.
+- 2026-12-14: Los gráficos están ocultos para los lectores de pantalla: los mismos datos están en una frase y en la tabla "Ver los datos en una tabla", que sirve a todos. La tabla también compensa el contraste de 2.08:1 de las barras doradas sobre el fondo claro.
+- 2026-12-14: El eje del peso no empieza en cero, porque los cambios no se verían; el de kcal y el de proteína sí, porque son barras. Un día sin registros queda vacío y en la tabla dice "Sin registros": no es lo mismo que cero.
+- 2026-12-14: Un cambio de peso espera a la API antes de mostrarse, a diferencia del diario, porque solo ella sabe si la meta cambió. El aviso llega aunque la persona ya haya salido de la pantalla.
+- 2026-12-14: En Hoy, la columna del resumen solo queda fija en ventanas de 832 px de alto o más. Con el bloque de proteína es más larga, y en ventanas bajas su final quedaba oculto.
 
 ## Pendientes y deuda técnica
 
@@ -132,7 +138,7 @@ Más adelante:
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
-- Dividir el bundle por rutas cuando las pantallas tengan contenido (Recharts en `/progreso`, fase 4). Hoy el JS inicial pesa 168 KB gzip y Vite avisa que el archivo pasa de 500 KB sin comprimir.
+- Dividir el bundle por rutas. Recharts ya se carga aparte, pero el resto va en un solo archivo: el JS inicial pesa 174 KB gzip y Vite avisa que pasa de 500 KB sin comprimir.
 - Al cambiar de pantalla, el foco queda en el `body` y un lector de pantalla no anuncia la página nueva. Mover el foco al `h1` (o anunciar el título) desde el layout; a más tardar en la fase 6.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).

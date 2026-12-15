@@ -311,6 +311,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/weights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tus pesos y su promedio de 7 días
+         * @description Del más antiguo al más reciente. Sin fechas, los últimos 90 días.
+         */
+        get: operations["read_weights_api_v1_weights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/weights/{date}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Registrar o corregir el peso de un día
+         * @description Si las metas no son personalizadas, se recalculan desde hoy con el promedio de los últimos 7 días.
+         */
+        put: operations["save_weight_api_v1_weights__date__put"];
+        post?: never;
+        /**
+         * Eliminar el peso de un día
+         * @description Responde 200 y no 204 porque borrar un peso también puede cambiar la meta.
+         */
+        delete: operations["delete_weight_api_v1_weights__date__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/daily": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consumo y metas de cada día
+         * @description Un elemento por día, también los que no tienen registros. Máximo 92 días.
+         */
+        get: operations["read_daily_api_v1_stats_daily_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Promedios y cumplimiento
+         * @description De los 7 o 30 días anteriores a hoy, contando solo los que tienen registros.
+         */
+        get: operations["read_summary_api_v1_stats_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -382,6 +466,49 @@ export interface components {
              */
             top_foods: components["schemas"]["FoodProtein"][];
         };
+        /**
+         * DayStats
+         * @example {
+         *       "animal_g": 41.6,
+         *       "date": "2026-09-24",
+         *       "has_entries": true,
+         *       "plant_g": 17.5,
+         *       "targets": {
+         *         "carbs_g": 480,
+         *         "fat_g": 91,
+         *         "fiber_g": 46,
+         *         "kcal": 3280,
+         *         "protein_g": 135
+         *       },
+         *       "totals": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 144.3,
+         *         "fat_g": 55.3,
+         *         "fiber_g": 9.2,
+         *         "kcal": 1316.1,
+         *         "protein_g": 59.1
+         *       }
+         *     }
+         */
+        DayStats: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Has Entries
+             * @description Falso si ese día no se registró nada.
+             */
+            has_entries: boolean;
+            /** @description Metas vigentes ese día. */
+            targets: components["schemas"]["DayTargets"] | null;
+            totals: components["schemas"]["NutrientValues"];
+            /** Animal G */
+            animal_g: number;
+            /** Plant G */
+            plant_g: number;
+        };
         /** DayTargets */
         DayTargets: {
             /** Kcal */
@@ -394,6 +521,16 @@ export interface components {
             fat_g: number;
             /** Fiber G */
             fiber_g: number;
+        };
+        /** DaysOnTarget */
+        DaysOnTarget: {
+            /** Days */
+            days: number;
+            /**
+             * Pct
+             * @description Porcentaje sobre los días con registros.
+             */
+            pct: number;
         };
         /**
          * DiaryDay
@@ -826,6 +963,11 @@ export interface components {
              * @description Vacío si el alimento tiene menos de 1 g de proteína por 100 g.
              */
             protein_group: ("animal" | "vegetal" | "mixta") | null;
+            /**
+             * Animal Protein Pct
+             * @description Porcentaje de la proteína que es de origen animal.
+             */
+            animal_protein_pct: number;
             /** @description Nutrientes por 100 g, tal como se guardan. */
             per_100g: components["schemas"]["NutrientValues"];
             /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
@@ -835,11 +977,6 @@ export interface components {
              * @enum {string}
              */
             state: "crudo" | "cocido" | "frito" | "preparado" | "fresco" | "procesado" | "bebida";
-            /**
-             * Animal Protein Pct
-             * @description Porcentaje de la proteína que es de origen animal.
-             */
-            animal_protein_pct: number;
             /**
              * Data Origin
              * @enum {string}
@@ -863,6 +1000,7 @@ export interface components {
          * @example {
          *       "items": [
          *         {
+         *           "animal_protein_pct": 75,
          *           "category_id": "platos_fondo",
          *           "high_protein": false,
          *           "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
@@ -946,6 +1084,11 @@ export interface components {
              * @description Vacío si el alimento tiene menos de 1 g de proteína por 100 g.
              */
             protein_group: ("animal" | "vegetal" | "mixta") | null;
+            /**
+             * Animal Protein Pct
+             * @description Porcentaje de la proteína que es de origen animal.
+             */
+            animal_protein_pct: number;
             /** @description Nutrientes por 100 g, tal como se guardan. */
             per_100g: components["schemas"]["NutrientValues"];
             /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
@@ -1175,6 +1318,59 @@ export interface components {
             user: components["schemas"]["UserResponse"];
         };
         /**
+         * StatsSummary
+         * @example {
+         *       "averages": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 144.3,
+         *         "fat_g": 55.3,
+         *         "fiber_g": 9.2,
+         *         "kcal": 1316.1,
+         *         "protein_g": 59.1
+         *       },
+         *       "end_date": "2026-09-23",
+         *       "kcal_on_target": {
+         *         "days": 4,
+         *         "pct": 67
+         *       },
+         *       "logged_days": 6,
+         *       "protein_on_target": {
+         *         "days": 3,
+         *         "pct": 50
+         *       },
+         *       "start_date": "2026-09-17"
+         *     }
+         */
+        StatsSummary: {
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             * @description Ayer: el día en curso todavía no está completo.
+             */
+            end_date: string;
+            /**
+             * Logged Days
+             * @description Días con al menos un registro.
+             */
+            logged_days: number;
+            /** @description Promedio por día con registros. Null si no hay ninguno. */
+            averages: components["schemas"]["NutrientValues"] | null;
+            /** @description Días a menos de 10 % de la meta de kcal, por encima o por debajo. */
+            kcal_on_target: components["schemas"]["DaysOnTarget"] | null;
+            /** @description Días que llegaron a la meta de proteína. */
+            protein_on_target: components["schemas"]["DaysOnTarget"] | null;
+        };
+        /**
+         * SummaryDays
+         * @enum {integer}
+         */
+        SummaryDays: 7 | 30;
+        /**
          * TargetsPreview
          * @example {
          *       "adjustment": 275,
@@ -1334,6 +1530,71 @@ export interface components {
             email: string;
             /** Display Name */
             display_name: string;
+        };
+        /**
+         * WeightDeleted
+         * @example {}
+         */
+        WeightDeleted: {
+            /**
+             * New Target Kcal
+             * @description La nueva meta de kcal, solo si cambió.
+             */
+            new_target_kcal: number | null;
+        };
+        /**
+         * WeightPoint
+         * @example {
+         *       "average_kg": 75.12,
+         *       "date": "2026-09-24",
+         *       "weight_kg": 75.4
+         *     }
+         */
+        WeightPoint: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Weight Kg */
+            weight_kg: number;
+            /**
+             * Average Kg
+             * @description Promedio de los 7 días que terminan en esa fecha.
+             */
+            average_kg: number;
+        };
+        /**
+         * WeightSaved
+         * @example {
+         *       "date": "2026-09-24",
+         *       "new_target_kcal": 3290,
+         *       "weight_kg": 76.2
+         *     }
+         */
+        WeightSaved: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Weight Kg */
+            weight_kg: number;
+            /**
+             * New Target Kcal
+             * @description La nueva meta de kcal, solo si cambió.
+             */
+            new_target_kcal: number | null;
+        };
+        /**
+         * WeightUpdate
+         * @example {
+         *       "weight_kg": 75.4
+         *     }
+         */
+        WeightUpdate: {
+            /** Weight Kg */
+            weight_kg: number | string;
         };
     };
     responses: never;
@@ -2536,6 +2797,358 @@ export interface operations {
                      *         "message": "Revisa los datos enviados.",
                      *         "details": {
                      *           "entry_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_weights_api_v1_weights_get: {
+        parameters: {
+            query?: {
+                from?: string | null;
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightPoint"][];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "from": "Debe ser igual o anterior a la fecha final."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    save_weight_api_v1_weights__date__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightSaved"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Todavía no completas tu perfil. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Todavía no completas tu perfil."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "date": "No puedes registrar tu peso en una fecha futura."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_weight_api_v1_weights__date__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeightDeleted"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos un peso en esa fecha. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos un peso en esa fecha."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Es tu único peso registrado. Puedes corregirlo, pero no eliminarlo. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Es tu único peso registrado. Puedes corregirlo, pero no eliminarlo."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "date": "Debe ser una fecha con el formato AAAA-MM-DD."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_daily_api_v1_stats_daily_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayStats"][];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "from": "Pide como máximo 92 días."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_summary_api_v1_stats_summary_get: {
+        parameters: {
+            query?: {
+                days?: components["schemas"]["SummaryDays"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsSummary"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "days": "Elige uno de los valores permitidos."
                      *         }
                      *       }
                      *     }

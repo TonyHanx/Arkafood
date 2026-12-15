@@ -4,6 +4,7 @@ import { todayInLima } from '../lib/dates';
 import { createAccountApi, MEMBER } from './fakeAccountApi';
 import { createDiaryApi } from './fakeDiaryApi';
 import { respondLikeFoodsApi } from './fakeFoodsApi';
+import { createProgressApi } from './fakeProgressApi';
 
 export type FakeRequest = { method: string; body: unknown };
 
@@ -16,13 +17,14 @@ export type FetchHandler = (
 /**
  * Replaces the global fetch; the returned mock records every request. What `handler` does
  * not answer goes to the fake API, with a signed-in user who finished the onboarding and has
- * an empty diary.
+ * an empty diary and no weights.
  */
 export function mockFetch(handler: FetchHandler = () => undefined) {
   const handlers: FetchHandler[] = [
     handler,
     createAccountApi(MEMBER),
     createDiaryApi(todayInLima()),
+    createProgressApi().handler,
     respondLikeFoodsApi,
   ];
   const fetchMock = vi.fn(async (input: string, init: RequestInit = {}) => {

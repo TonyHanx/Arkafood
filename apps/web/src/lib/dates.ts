@@ -23,6 +23,13 @@ const dayTitleFormat = new Intl.DateTimeFormat(LOCALE, {
   month: 'long',
 });
 
+const shortDateFormat = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: 'UTC',
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+});
+
 const limaTimeFormat = new Intl.DateTimeFormat('en-GB', {
   timeZone: LIMA,
   hour: '2-digit',
@@ -82,4 +89,24 @@ export function formatDay(isoDate: string): string {
 export function formatDayTitle(isoDate: string): string {
   const day = formatDay(isoDate);
   return day.charAt(0).toUpperCase() + day.slice(1);
+}
+
+/** Days from one date to the other: 1 from "2026-09-24" to "2026-09-25". */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((atUtcMidnight(to).getTime() - atUtcMidnight(from).getTime()) / 86_400_000);
+}
+
+function shortPart(isoDate: string, type: 'weekday' | 'month'): string {
+  const parts = shortDateFormat.formatToParts(atUtcMidnight(isoDate));
+  return (parts.find((part) => part.type === type)?.value ?? '').replace('.', '');
+}
+
+/** "2026-09-24" → "24 set" */
+export function formatShortDay(isoDate: string): string {
+  return `${Number(isoDate.slice(8))} ${shortPart(isoDate, 'month')}`;
+}
+
+/** "2026-09-24" → "jue" */
+export function formatWeekday(isoDate: string): string {
+  return shortPart(isoDate, 'weekday');
 }

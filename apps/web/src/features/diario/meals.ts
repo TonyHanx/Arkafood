@@ -40,6 +40,11 @@ export function mealFromSlug(slug: string | null): Meal | undefined {
   return MEALS.find((item) => item.slug === slug)?.meal;
 }
 
+/** Breakfast, lunch and dinner: the ones the protein guide is for. */
+export function isMainMeal(meal: Meal): boolean {
+  return meal === 'breakfast' || meal === 'lunch' || meal === 'dinner';
+}
+
 export function suggestedMeal(now: Date = new Date()): Meal {
   const time = timeInLima(now);
   return MEALS.find(({ until }) => time < until)?.meal ?? 'dinner';

@@ -487,6 +487,11 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 **Progreso** (fase 4): peso (línea de 30 o 90 días con el promedio de 7 días al lado, que es la tendencia real, "Registrar peso de hoy" y los últimos pesos para corregirlos o eliminarlos), kcal por día frente a la meta (barras de 7 o 30 días), proteína por día frente a la meta, promedios y cumplimiento.
 
+- El número principal es el promedio de 7 días, con el último peso debajo y una línea que explica que las metas usan ese promedio (o que no cambian, si están personalizadas).
+- Los gráficos de consumo muestran los días anteriores y hoy; los promedios y el cumplimiento no cuentan hoy. Un día sin registros queda vacío, no en cero.
+- Cada gráfico tiene su leyenda y una tabla con los mismos datos. El de peso, además, una frase que lo resume ("Tu promedio pasó de 74.3 kg a 75 kg en los últimos 30 días.").
+- El cumplimiento se cuenta en días y sin juzgar: "Cerca de tu meta de kcal: 3 de 6 días".
+
 **Perfil:** datos personales, metas (sugeridas o personalizadas), tema (fase 6), exportar y eliminar cuenta (fase 6) y cerrar sesión.
 
 ### 8.3 Estados
@@ -558,7 +563,7 @@ Una sola familia: Archivo variable, autoalojada con `@fontsource-variable/archiv
 ### 9.3 Layout
 
 - Móvil: una columna, márgenes laterales de 16 px, texto alineado a la izquierda y cifras a la derecha.
-- Escritorio (desde 1024 px): barra lateral y dos columnas; a la izquierda el resumen (fijo al hacer scroll) y a la derecha la carta del día. Ancho máximo de 1120 px y líneas de texto de menos de 80 caracteres.
+- Escritorio (desde 1024 px): barra lateral y dos columnas; a la izquierda el resumen (fijo al hacer scroll si entra completo en la ventana) y a la derecha la carta del día. Ancho máximo de 1120 px y líneas de texto de menos de 80 caracteres.
 - Para agregar y editar: hoja inferior en móvil y diálogo centrado en escritorio.
 
 Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
@@ -595,7 +600,7 @@ Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
 
 ### 9.4 Componentes clave
 
-`BarraProgreso` (siempre con su valor en texto), `FilaMacro`, `SeccionComida` con filas de puntos guía, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
+`BarraProgreso` (siempre con su valor en texto), `FilaMacro`, `SeccionComida` con filas de puntos guía, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. En Progreso: `SelectorPeriodo`, `MarcoGrafico`, `Leyenda` y `TablaDatos`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
 
 ### 9.5 Movimiento
 

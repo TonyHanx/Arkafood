@@ -26,6 +26,11 @@ export function formatWeight(kilograms: number): string {
   return `${twoDecimalFormat.format(kilograms)} kg`;
 }
 
+/** 75.07 → "75.1 kg". For averages: nobody weighs themselves with that precision. */
+export function formatAverageWeight(kilograms: number): string {
+  return `${oneDecimalFormat.format(kilograms)} kg`;
+}
+
 /** 175 → "175 cm" */
 export function formatHeight(centimeters: number): string {
   return `${oneDecimalFormat.format(centimeters)} cm`;

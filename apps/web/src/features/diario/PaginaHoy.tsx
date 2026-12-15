@@ -12,6 +12,7 @@ import { HojaEditar } from './HojaEditar';
 import { type Meal, mealSlug } from './meals';
 import { NavegadorFecha } from './NavegadorFecha';
 import { addPath, dayFromParams } from './navigation';
+import { ProteinaDia } from './ProteinaDia';
 import { ResumenDia } from './ResumenDia';
 import { SeccionComida } from './SeccionComida';
 import { spokenSummary } from './texts';
@@ -77,8 +78,12 @@ function Dia({ day, today }: DiaProps) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-16">
-      <div className="lg:sticky lg:top-10 lg:self-start">
+      {/* It only stays in place in windows where it fits whole. */}
+      <div className="lg:self-start lg:[@media(min-height:52rem)]:sticky lg:[@media(min-height:52rem)]:top-10">
         <ResumenDia day={day} lastSeen={lastSeen} />
+        {day.totals.protein_g > 0 && (
+          <ProteinaDia protein={day.protein} isToday={day.date === today} />
+        )}
       </div>
       <div className="mt-8 lg:mt-0">
         {day.meals.map((meal) => (

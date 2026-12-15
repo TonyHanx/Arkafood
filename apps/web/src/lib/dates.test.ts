@@ -3,9 +3,12 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   ageOn,
+  daysBetween,
   formatDay,
   formatDayTitle,
   formatLongDate,
+  formatShortDay,
+  formatWeekday,
   isIsoDate,
   timeInLima,
   todayInLima,
@@ -71,5 +74,28 @@ describe('formatDayTitle', () => {
   it('writes the day without the comma of the default format', () => {
     expect(formatDayTitle('2026-09-24')).toBe('Jueves 24 de setiembre');
     expect(formatDay('2026-12-09')).toBe('miércoles 9 de diciembre');
+  });
+});
+
+describe('daysBetween', () => {
+  it.each([
+    ['2026-09-24', '2026-09-24', 0],
+    ['2026-09-24', '2026-10-01', 7],
+    ['2028-02-28', '2028-03-01', 2],
+    ['2026-09-24', '2026-09-23', -1],
+  ])('from %s to %s is %i', (from, to, days) => {
+    expect(daysBetween(from, to)).toBe(days);
+  });
+});
+
+describe('the short dates of the charts', () => {
+  it('writes the day and the month without a period', () => {
+    expect(formatShortDay('2026-09-24')).toBe('24 set');
+    expect(formatShortDay('2026-12-04')).toBe('4 dic');
+  });
+
+  it('writes the weekday without a period', () => {
+    expect(formatWeekday('2026-09-24')).toBe('jue');
+    expect(formatWeekday('2026-09-26')).toBe('sáb');
   });
 });
