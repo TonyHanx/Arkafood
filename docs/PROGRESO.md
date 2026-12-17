@@ -147,6 +147,7 @@ Formato: fecha, decisión y motivo.
 - 2026-12-17: Guardar un tiempo de comida sin alimentos disponibles da 404, como copiar sin registros. Registrar una comida guardada cuyos alimentos están todos archivados da 409: la comida existe, pero hoy no se puede registrar.
 - 2026-12-17: Las comidas guardadas se listan por nombre, sin contar mayúsculas ni tildes, y el nombre admite hasta 60 caracteres.
 - 2026-12-17: El dataset asigna el grupo de proteína con el `proteina_animal_pct` entero que guarda, y no con el valor sin redondear, para que cada fila cumpla la misma regla que la API. Solo cambió `aji_gallina` (79.6 %, guardado como 80 %), de "mixta" a "animal"; el pan con chicharrón y el pan con pollo (79.4 %) siguen como "mixta". La prueba que lo tenía como excepción ya no admite ninguna.
+- 2026-12-17: Una hoja se cierra con un clic en el fondo solo si la pulsación también empezó en el fondo. Seleccionar texto en un campo y soltar fuera manda el clic al `<dialog>`, y antes eso la cerraba. Se arregló en `Hoja`, así que vale para todas las hojas.
 
 ## Pendientes y deuda técnica
 

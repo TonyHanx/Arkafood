@@ -1,5 +1,6 @@
 import {
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
   type SyntheticEvent,
   useId,
@@ -23,6 +24,7 @@ export function Hoja({ title, onClose, children }: Props) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const pressTarget = useRef<EventTarget | null>(null);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -33,8 +35,14 @@ export function Hoja({ title, onClose, children }: Props) {
     return () => dialog?.close();
   }, []);
 
-  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) {
+  function handlePointerDown(event: PointerEvent<HTMLDialogElement>) {
+    pressTarget.current = event.target;
+  }
+
+  // A selection that starts in a field and ends outside also sends its click to the dialog:
+  // only a press that started on the backdrop closes it.
+  function handleBackdropClick({ target, currentTarget: dialog }: MouseEvent<HTMLDialogElement>) {
+    if (pressTarget.current === dialog && target === dialog) {
       onClose();
     }
   }
@@ -50,6 +58,7 @@ export function Hoja({ title, onClose, children }: Props) {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      onPointerDown={handlePointerDown}
       onClick={handleBackdropClick}
       onClose={handleNativeClose}
       className="sheet fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-surface text-ink backdrop:bg-scrim lg:inset-0 lg:m-auto lg:h-fit lg:max-w-md lg:rounded-2xl"
