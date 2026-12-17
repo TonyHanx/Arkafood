@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router';
+import { useLocation, useParams } from 'react-router';
 
 import { primaryButton } from '../../components/buttonStyles';
 import { EstadoError } from '../../components/EstadoError';
-import { IconoAtras } from '../../components/iconos';
-import { ApiError } from '../../lib/api';
 import { formatGrams, formatKcalNumber, formatPercent } from '../../lib/format';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { useToday } from '../../lib/useToday';
 import { HojaAgregar } from '../diario/HojaAgregar';
 import { dayFromParams, mealFromParams } from '../diario/navigation';
-import { type FoodDetail, useFood, useFoodCategories } from './api';
+import { AccionesAlimentoPropio } from './AccionesAlimentoPropio';
+import { AlimentoNoEncontrado } from './AlimentoNoEncontrado';
+import { type FoodDetail, isMissingFood, isOwnFood, useFood, useFoodCategories } from './api';
+import { BotonFavorito } from './BotonFavorito';
+import { EnlaceVolver } from './EnlaceVolver';
 import { ListaIngredientes } from './ListaIngredientes';
 import { MarcaAltaProteina } from './MarcaAltaProteina';
 import { backToSearch, searchParamsOf } from './navigation';
@@ -21,19 +23,11 @@ import {
   BACK_TO_SEARCH,
   DATA_ORIGIN_TITLE,
   DATA_ORIGINS,
-  FOOD_NOT_FOUND_MESSAGE,
-  FOOD_NOT_FOUND_TITLE,
-  SEARCH_FOODS,
   proteinSourceText,
   servingCaption,
 } from './texts';
 
 const SKELETON_DELAY_MS = 300;
-
-/** A malformed id gets a 422 from the API; for the person it is the same missing page. */
-function isMissingFood(error: Error): boolean {
-  return error instanceof ApiError && (error.status === 404 || error.status === 422);
-}
 
 export function PaginaDetalleAlimento() {
   const { id = '' } = useParams();
@@ -44,13 +38,7 @@ export function PaginaDetalleAlimento() {
 
   return (
     <div className="max-w-5xl">
-      <Link
-        to={backTo}
-        className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-ink-soft hover:text-ink"
-      >
-        <IconoAtras className="size-5" />
-        {BACK_TO_SEARCH}
-      </Link>
+      <EnlaceVolver to={backTo} label={BACK_TO_SEARCH} />
       {food.isSuccess ? (
         <FichaAlimento food={food.data} backTo={backTo} />
       ) : food.isError && isMissingFood(food.error) ? (
@@ -90,6 +78,7 @@ function FichaAlimento({ food, backTo }: FichaProps) {
           {categoryName && <p className="text-ink-soft">{categoryName}</p>}
           {food.high_protein && <MarcaAltaProteina />}
         </div>
+        {isOwnFood(food) && <AccionesAlimentoPropio food={food} backTo={backTo} />}
         {food.is_archived && <p className="mt-3 text-sm text-ink-soft">{ARCHIVED_NOTICE}</p>}
       </header>
 
@@ -110,14 +99,17 @@ function FichaAlimento({ food, backTo }: FichaProps) {
             {proteinSourceText(food.protein_group, formatPercent(food.animal_protein_pct))}
           </p>
           {!food.is_archived && (
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => setIsAdding(true)}
-              className={`${primaryButton} mt-6 w-full sm:w-auto sm:px-10`}
-            >
-              {ADD}
-            </button>
+            <div className="mt-6 flex items-center gap-3">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => setIsAdding(true)}
+                className={`${primaryButton} flex-1 sm:flex-none sm:px-10`}
+              >
+                {ADD}
+              </button>
+              <BotonFavorito foodId={food.id} isFavorite={food.is_favorite} />
+            </div>
           )}
           <TablaNutrientes food={food} />
         </div>
@@ -143,19 +135,6 @@ function FichaAlimento({ food, backTo }: FichaProps) {
         />
       )}
     </article>
-  );
-}
-
-function AlimentoNoEncontrado() {
-  return (
-    <div className="mt-2">
-      <title>{`${FOOD_NOT_FOUND_TITLE} · ArkaFood`}</title>
-      <h1 className="headline text-2xl">{FOOD_NOT_FOUND_TITLE}</h1>
-      <p className="mt-2 text-ink-soft">{FOOD_NOT_FOUND_MESSAGE}</p>
-      <Link to="/agregar" className={`${primaryButton} mt-6`}>
-        {SEARCH_FOODS}
-      </Link>
-    </div>
   );
 }
 

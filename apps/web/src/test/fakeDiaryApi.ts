@@ -3,15 +3,16 @@ import type { DiaryDay, Placement } from '../features/diario/dayEntries';
 import type { Meal } from '../features/diario/meals';
 import type { DiaryEntry } from '../features/diario/quantity';
 import { CASE_A_TARGETS } from './fakeAccountApi';
-import { CERVEZA, HUEVO_FRITO, LOMO_SALTADO, PAN_FRANCES, PECHUGA } from './fakeFoodsApi';
+import { CERVEZA, HUEVO_FRITO, LOMO_SALTADO, MI_WHEY, PAN_FRANCES, PECHUGA } from './fakeFoodsApi';
 import type { FetchHandler } from './mockFetch';
 import { errorResponse, jsonResponse } from './responses';
 
-const FOODS = [PAN_FRANCES, HUEVO_FRITO, LOMO_SALTADO, PECHUGA, CERVEZA];
+const FOODS = [PAN_FRANCES, HUEVO_FRITO, LOMO_SALTADO, PECHUGA, CERVEZA, MI_WHEY];
 const MEAL_ORDER: Meal[] = ['breakfast', 'mid_morning', 'lunch', 'afternoon_snack', 'dinner'];
 
 type Nutrient = 'kcal' | 'protein_g' | 'carbs_g' | 'fat_g' | 'fiber_g' | 'alcohol_g';
 type Amount = { servings?: number; quantity_g?: number };
+type Serving = { label: string; grams: number };
 type MealEntry = Omit<Placement, 'index'>;
 type SavedEntry = MealEntry & { date: string; deleted: boolean };
 
@@ -19,8 +20,13 @@ function round(value: number, places: number): number {
   return Number(value.toFixed(places));
 }
 
-function entryOf(food: FoodDetail, id: string, { servings, quantity_g }: Amount): DiaryEntry {
-  const grams = quantity_g ?? round((servings ?? 0) * food.serving_g, 1);
+function entryOf(
+  food: FoodDetail,
+  id: string,
+  { servings, quantity_g }: Amount,
+  serving: Serving = { label: food.serving_label, grams: food.serving_g },
+): DiaryEntry {
+  const grams = quantity_g ?? round((servings ?? 0) * serving.grams, 1);
   const scaled = (name: Nutrient) => round((food.per_100g[name] * grams) / 100, 2);
   return {
     id,
@@ -28,8 +34,8 @@ function entryOf(food: FoodDetail, id: string, { servings, quantity_g }: Amount)
     food_name: food.name,
     quantity_g: grams,
     servings: servings ?? null,
-    serving_label: food.serving_label,
-    serving_g: food.serving_g,
+    serving_label: serving.label,
+    serving_g: serving.grams,
     kcal: scaled('kcal'),
     protein_g: scaled('protein_g'),
     carbs_g: scaled('carbs_g'),
@@ -125,12 +131,15 @@ const DIARY_PATH = /^\/api\/v1\/diary\/([^/]+)(?:\/([^/]+))?(?:\/(restore))?$/;
 export function createDiaryApi(date: string, initial: MealEntry[] = []): FetchHandler {
   const saved: SavedEntry[] = initial.map((item) => ({ ...item, date, deleted: false }));
 
-  function create(data: Amount & { date: string; meal: Meal; food_id: string }): Response {
+  function create(
+    data: Amount & { date: string; meal: Meal; food_id: string; serving_id?: string },
+  ): Response {
     const food = FOODS.find(({ id }) => id === data.food_id);
     if (!food) {
       return errorResponse(404, 'not_found', 'No encontramos ese alimento.');
     }
-    const entry = entryOf(food, `entry-${saved.length + 1}`, data);
+    const serving = food.extra_servings.find(({ id }) => id === data.serving_id);
+    const entry = entryOf(food, `entry-${saved.length + 1}`, data, serving);
     saved.push({ date: data.date, meal: data.meal, deleted: false, entry });
     return jsonResponse({ ...entry, date: data.date, meal: data.meal }, 201);
   }
@@ -139,7 +148,8 @@ export function createDiaryApi(date: string, initial: MealEntry[] = []): FetchHa
     item.meal = meal ?? item.meal;
     const food = FOODS.find(({ id }) => id === item.entry.food_id);
     if (food && Object.keys(amount).length > 0) {
-      item.entry = entryOf(food, item.entry.id, amount);
+      const { serving_label: label, serving_g: grams } = item.entry;
+      item.entry = entryOf(food, item.entry.id, amount, { label, grams });
     }
   }
 

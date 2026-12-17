@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { todayInLima } from '../lib/dates';
 import { createAccountApi, MEMBER } from './fakeAccountApi';
 import { createDiaryApi } from './fakeDiaryApi';
-import { respondLikeFoodsApi } from './fakeFoodsApi';
+import { createFoodsApi } from './fakeFoodsApi';
 import { createProgressApi } from './fakeProgressApi';
 
 export type FakeRequest = { method: string; body: unknown };
@@ -25,7 +25,7 @@ export function mockFetch(handler: FetchHandler = () => undefined) {
     createAccountApi(MEMBER),
     createDiaryApi(todayInLima()),
     createProgressApi().handler,
-    respondLikeFoodsApi,
+    createFoodsApi().handler,
   ];
   const fetchMock = vi.fn(async (input: string, init: RequestInit = {}) => {
     const url = new URL(input, 'http://localhost');

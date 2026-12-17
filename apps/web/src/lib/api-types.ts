@@ -212,6 +212,30 @@ export interface paths {
         /** Buscar alimentos */
         get: operations["read_foods_api_v1_foods_get"];
         put?: never;
+        /**
+         * Crear un alimento propio
+         * @description Con los valores de su etiqueta, por porción o por 100 g. Si las kcal no cuadran con los macros, responde 422 en `confirm_kcal_mismatch`; para guardarlo igual, se envía de nuevo con `confirm_kcal_mismatch: true`.
+         */
+        post: operations["create_food_api_v1_foods_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Alimentos que usaste hace poco
+         * @description De tus registros de los últimos 90 días, el más reciente primero.
+         */
+        get: operations["read_recent_foods_api_v1_foods_recent_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -228,9 +252,52 @@ export interface paths {
         };
         /** Detalle de un alimento */
         get: operations["read_food_api_v1_foods__food_id__get"];
-        put?: never;
+        /**
+         * Cambiar un alimento propio
+         * @description Recibe el alimento completo, como al crearlo. El diario no cambia.
+         */
+        put: operations["replace_food_api_v1_foods__food_id__put"];
         post?: never;
+        /**
+         * Eliminar un alimento propio
+         * @description Lo archiva: sale de la búsqueda, pero el diario lo conserva.
+         */
+        delete: operations["archive_food_api_v1_foods__food_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/{food_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deshacer la eliminación de un alimento propio */
+        post: operations["restore_food_api_v1_foods__food_id__restore_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/foods/{food_id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Marcar como favorito */
+        put: operations["add_favorite_api_v1_foods__food_id__favorite_put"];
+        post?: never;
+        /** Quitar de favoritos */
+        delete: operations["remove_favorite_api_v1_foods__food_id__favorite_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -821,6 +888,11 @@ export interface components {
             servings?: number | string | null;
             /** Quantity G */
             quantity_g?: number | string | null;
+            /**
+             * Serving Id
+             * @description Una de las porciones extra del alimento. Sin ella, la porción típica.
+             */
+            serving_id?: string | null;
         };
         /**
          * EntryUpdate
@@ -862,6 +934,25 @@ export interface components {
          */
         ErrorResponse: {
             error: components["schemas"]["ErrorBody"];
+        };
+        /** ExtraServing */
+        ExtraServing: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Label */
+            label: string;
+            /** Grams */
+            grams: number;
+        };
+        /** ExtraServingInput */
+        ExtraServingInput: {
+            /** Label */
+            label: string;
+            /** Grams */
+            grams: number | string;
         };
         /**
          * FoodCategoryResponse
@@ -910,9 +1001,11 @@ export interface components {
          *         }
          *       ],
          *       "data_origin": "receta",
+         *       "extra_servings": [],
          *       "high_protein": false,
          *       "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
          *       "is_archived": false,
+         *       "is_favorite": false,
          *       "name": "Lomo saltado con arroz y papas fritas",
          *       "per_100g": {
          *         "alcohol_g": 0,
@@ -972,6 +1065,13 @@ export interface components {
             per_100g: components["schemas"]["NutrientValues"];
             /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
             per_serving: components["schemas"]["NutrientValues"];
+            /** Is Favorite */
+            is_favorite: boolean;
+            /**
+             * Extra Servings
+             * @description Otras porciones además de la típica. Solo en alimentos propios.
+             */
+            extra_servings: components["schemas"]["ExtraServing"][];
             /**
              * State
              * @enum {string}
@@ -996,14 +1096,91 @@ export interface components {
             components: components["schemas"]["FoodComponent"][];
         };
         /**
+         * FoodInput
+         * @description A food of your own, with the values of its label (spec 5).
+         * @example {
+         *       "alcohol_g": 0,
+         *       "animal_protein_pct": 100,
+         *       "carbs_g": 3,
+         *       "category_id": "suplementos",
+         *       "confirm_kcal_mismatch": false,
+         *       "extra_servings": [
+         *         {
+         *           "grams": 10,
+         *           "label": "1 cucharada"
+         *         }
+         *       ],
+         *       "fat_g": 1.5,
+         *       "fiber_g": 0,
+         *       "kcal": 120,
+         *       "name": "Mi whey",
+         *       "nutrients_per": "serving",
+         *       "protein_g": 24,
+         *       "serving_g": 33,
+         *       "serving_label": "1 scoop"
+         *     }
+         */
+        FoodInput: {
+            /** Name */
+            name: string;
+            /** Category Id */
+            category_id: string;
+            /**
+             * Serving Label
+             * @description Por ejemplo, "1 scoop" o "1 unidad".
+             */
+            serving_label: string;
+            /** Serving G */
+            serving_g: number | string;
+            /**
+             * Nutrients Per
+             * @description Si los valores de la etiqueta son por porción o por 100 g.
+             * @enum {string}
+             */
+            nutrients_per: "serving" | "100g";
+            /** Kcal */
+            kcal: number | string;
+            /** Protein G */
+            protein_g: number | string;
+            /**
+             * Carbs G
+             * @description Carbohidratos totales, con la fibra incluida.
+             */
+            carbs_g: number | string;
+            /** Fat G */
+            fat_g: number | string;
+            /**
+             * Fiber G
+             * @default 0
+             */
+            fiber_g: number | string;
+            /**
+             * Alcohol G
+             * @default 0
+             */
+            alcohol_g: number | string;
+            /** Animal Protein Pct */
+            animal_protein_pct: number;
+            /** Extra Servings */
+            extra_servings?: components["schemas"]["ExtraServingInput"][];
+            /**
+             * Confirm Kcal Mismatch
+             * @description Guarda aunque las kcal no cuadren con los macros (la etiqueta lo dice así).
+             * @default false
+             */
+            confirm_kcal_mismatch: boolean;
+        };
+        /**
          * FoodPage
          * @example {
          *       "items": [
          *         {
          *           "animal_protein_pct": 75,
          *           "category_id": "platos_fondo",
+         *           "extra_servings": [],
          *           "high_protein": false,
          *           "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
+         *           "is_favorite": false,
          *           "name": "Lomo saltado con arroz y papas fritas",
          *           "per_100g": {
          *             "alcohol_g": 0,
@@ -1093,6 +1270,13 @@ export interface components {
             per_100g: components["schemas"]["NutrientValues"];
             /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
             per_serving: components["schemas"]["NutrientValues"];
+            /** Is Favorite */
+            is_favorite: boolean;
+            /**
+             * Extra Servings
+             * @description Otras porciones además de la típica. Solo en alimentos propios.
+             */
+            extra_servings: components["schemas"]["ExtraServing"][];
         };
         /**
          * HealthResponse
@@ -1112,6 +1296,20 @@ export interface components {
              * @enum {string}
              */
             database: "ok" | "error";
+        };
+        /** LastAmount */
+        LastAmount: {
+            /** Quantity G */
+            quantity_g: number;
+            /**
+             * Servings
+             * @description Null si se registró en gramos.
+             */
+            servings: number | null;
+            /** Serving Label */
+            serving_label: string;
+            /** Serving G */
+            serving_g: number;
         };
         /**
          * LoginRequest
@@ -1287,6 +1485,89 @@ export interface components {
              * @description Peso de hoy. Obligatorio la primera vez; si llega, se guarda como el de hoy.
              */
             weight_kg?: number | string | null;
+        };
+        /**
+         * RecentFood
+         * @example {
+         *       "animal_protein_pct": 75,
+         *       "category_id": "platos_fondo",
+         *       "extra_servings": [],
+         *       "high_protein": false,
+         *       "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
+         *       "is_favorite": false,
+         *       "last_amount": {
+         *         "quantity_g": 299,
+         *         "serving_g": 598,
+         *         "serving_label": "1 plato",
+         *         "servings": 0.5
+         *       },
+         *       "name": "Lomo saltado con arroz y papas fritas",
+         *       "per_100g": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 18.78,
+         *         "fat_g": 7.56,
+         *         "fiber_g": 1.31,
+         *         "kcal": 174.3,
+         *         "protein_g": 7.76
+         *       },
+         *       "per_serving": {
+         *         "alcohol_g": 0,
+         *         "carbs_g": 112.3,
+         *         "fat_g": 45.21,
+         *         "fiber_g": 7.83,
+         *         "kcal": 1042.31,
+         *         "protein_g": 46.4
+         *       },
+         *       "protein_group": "mixta",
+         *       "serving_g": 598,
+         *       "serving_label": "1 plato"
+         *     }
+         */
+        RecentFood: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Category Id */
+            category_id: string;
+            /**
+             * Serving Label
+             * @description Porción típica en lenguaje casero.
+             */
+            serving_label: string;
+            /**
+             * Serving G
+             * @description Gramos de la porción típica.
+             */
+            serving_g: number;
+            /** High Protein */
+            high_protein: boolean;
+            /**
+             * Protein Group
+             * @description Vacío si el alimento tiene menos de 1 g de proteína por 100 g.
+             */
+            protein_group: ("animal" | "vegetal" | "mixta") | null;
+            /**
+             * Animal Protein Pct
+             * @description Porcentaje de la proteína que es de origen animal.
+             */
+            animal_protein_pct: number;
+            /** @description Nutrientes por 100 g, tal como se guardan. */
+            per_100g: components["schemas"]["NutrientValues"];
+            /** @description Nutrientes de la porción típica, con 2 decimales (medio hacia arriba). */
+            per_serving: components["schemas"]["NutrientValues"];
+            /** Is Favorite */
+            is_favorite: boolean;
+            /**
+             * Extra Servings
+             * @description Otras porciones además de la típica. Solo en alimentos propios.
+             */
+            extra_servings: components["schemas"]["ExtraServing"][];
+            /** @description La cantidad de la última vez. */
+            last_amount: components["schemas"]["LastAmount"];
         };
         /**
          * RegisterRequest
@@ -2306,6 +2587,10 @@ export interface operations {
                 category?: string | null;
                 /** @description Solo altos en proteína. */
                 high_protein?: boolean | null;
+                /** @description Solo tus favoritos. */
+                favorite?: boolean;
+                /** @description Solo los alimentos que creaste. */
+                mine?: boolean;
                 limit?: number;
                 offset?: number;
             };
@@ -2322,6 +2607,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FoodPage"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "limit": "Debe ser menor o igual que 50."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_food_api_v1_foods_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodDetail"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes un alimento con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes un alimento con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes un alimento con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "confirm_kcal_mismatch": "Las calorías no cuadran con los macros. Revisa la etiqueta."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_recent_foods_api_v1_foods_recent_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecentFood"][];
                 };
             };
             /** @description Inicia sesión para continuar. */
@@ -2382,6 +2807,475 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["FoodDetail"];
                 };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "food_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    replace_food_api_v1_foods__food_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FoodInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodDetail"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Los alimentos de la base no se pueden editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "forbidden",
+                     *         "message": "Los alimentos de la base no se pueden editar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes un alimento con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes un alimento con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes un alimento con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "confirm_kcal_mismatch": "Las calorías no cuadran con los macros. Revisa la etiqueta."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    archive_food_api_v1_foods__food_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Los alimentos de la base no se pueden editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "forbidden",
+                     *         "message": "Los alimentos de la base no se pueden editar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "food_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_food_api_v1_foods__food_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FoodDetail"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Los alimentos de la base no se pueden editar. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "forbidden",
+                     *         "message": "Los alimentos de la base no se pueden editar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes un alimento con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes un alimento con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes un alimento con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "food_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    add_favorite_api_v1_foods__food_id__favorite_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos ese alimento. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos ese alimento."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "food_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_favorite_api_v1_foods__food_id__favorite_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                food_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Inicia sesión para continuar. */
             401: {

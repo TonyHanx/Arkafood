@@ -1,8 +1,18 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { FOODS, manyFoods, respondWithFoods } from '../../test/fakeFoodsApi';
-import { mockFetch, searchRequests } from '../../test/mockFetch';
+import {
+  createFoodsApi,
+  FOODS,
+  LOMO_SALTADO,
+  manyFoods,
+  MI_WHEY,
+  PAN_FRANCES,
+  PECHUGA,
+  recentFood,
+} from '../../test/fakeFoodsApi';
+import { press } from '../../test/forms';
+import { mockFetch, searchRequests, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
 
 function searchInput() {
@@ -118,7 +128,7 @@ describe('PaginaAgregar', () => {
   });
 
   it('loads the next page with "Mostrar más alimentos"', async () => {
-    const fetchMock = mockFetch((url) => respondWithFoods(url, manyFoods(25)));
+    const fetchMock = mockFetch(createFoodsApi({ foods: manyFoods(25) }).handler);
     renderApp('/agregar');
 
     expect(await results()).toHaveLength(20);
@@ -142,5 +152,117 @@ describe('PaginaAgregar', () => {
     expect(await screen.findByText('1 resultado para «lomo»')).toBeInTheDocument();
     expect(searchInput()).toHaveValue('lomo');
     expect(filterChip('Platos de fondo')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('shows your recent, favorite and own foods while the search is empty', async () => {
+    const foodsApi = createFoodsApi({
+      foods: [...FOODS, PAN_FRANCES, { ...PECHUGA, is_favorite: true }, MI_WHEY],
+      recent: [
+        recentFood(PAN_FRANCES, {
+          quantity_g: 60,
+          servings: 2,
+          serving_label: '1 unidad',
+          serving_g: 30,
+        }),
+        recentFood(LOMO_SALTADO, {
+          quantity_g: 300,
+          servings: null,
+          serving_label: '1 plato',
+          serving_g: 598,
+        }),
+      ],
+    });
+    mockFetch(foodsApi.handler);
+    renderApp('/agregar');
+
+    const recent = within(await screen.findByRole('region', { name: 'Recientes' }));
+    const [pan, lomo] = recent.getAllByRole('button');
+    expect(pan).toHaveTextContent('Pan francés');
+    expect(pan).toHaveTextContent('La última vez: 2 × 1 unidad');
+    expect(pan).toHaveTextContent('176 kcal');
+    expect(lomo).toHaveTextContent('La última vez: 300 g');
+    expect(lomo).toHaveTextContent('523 kcal');
+    const favorites = within(screen.getByRole('region', { name: 'Favoritos' }));
+    expect(favorites.getByRole('button')).toHaveTextContent('Pechuga de pollo');
+    const mine = within(await screen.findByRole('region', { name: 'Creados por ti' }));
+    expect(mine.getByRole('button')).toHaveTextContent('Mi whey');
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Todos los alimentos' }),
+    ).toBeInTheDocument();
+
+    typeSearch('p');
+    expect(screen.queryByRole('region', { name: 'Recientes' })).not.toBeInTheDocument();
+    typeSearch('');
+    expect(await screen.findByRole('region', { name: 'Recientes' })).toBeInTheDocument();
+    fireEvent.click(filterChip('Bebidas'));
+    expect(screen.queryByRole('region', { name: 'Favoritos' })).not.toBeInTheDocument();
+  });
+
+  it('adds a recent food with the amount of the last time', async () => {
+    const fetchMock = mockFetch(
+      createFoodsApi({
+        recent: [
+          recentFood(PAN_FRANCES, {
+            quantity_g: 60,
+            servings: 2,
+            serving_label: '1 unidad',
+            serving_g: 30,
+          }),
+        ],
+      }).handler,
+    );
+    renderApp('/agregar?comida=desayuno');
+    const recent = within(await screen.findByRole('region', { name: 'Recientes' }));
+
+    fireEvent.click(recent.getByRole('button', { name: /Pan francés/ }));
+    const sheet = within(screen.getByRole('dialog'));
+    expect(sheet.getByLabelText('Número de porciones')).toHaveValue('2');
+    press('Agregar a desayuno');
+
+    await waitFor(() =>
+      expect(sentBodies(fetchMock, 'POST', '/diary/entries')).toEqual([
+        expect.objectContaining({ food_id: PAN_FRANCES.id, meal: 'breakfast', servings: 2 }),
+      ]),
+    );
+  });
+
+  it('shows five of a list and the rest on demand', async () => {
+    const favorites = manyFoods(7).map((food) => ({ ...food, is_favorite: true }));
+    mockFetch(createFoodsApi({ foods: favorites }).handler);
+    renderApp('/agregar');
+    const list = within(await screen.findByRole('region', { name: 'Favoritos' }));
+    expect(list.getAllByRole('listitem')).toHaveLength(5);
+
+    fireEvent.click(list.getByRole('button', { name: 'Ver los 7' }));
+
+    expect(list.getAllByRole('listitem')).toHaveLength(7);
+    expect(list.getByRole('button', { name: 'Ver menos' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  });
+
+  it('offers to create a food from the title and from an empty search', async () => {
+    mockFetch();
+    renderApp('/agregar?q=whey');
+
+    expect(await screen.findByRole('link', { name: 'Crear alimento' })).toHaveAttribute(
+      'href',
+      '/alimentos/nuevo',
+    );
+    expect(await screen.findByRole('link', { name: 'Crear «whey»' })).toHaveAttribute(
+      'href',
+      '/alimentos/nuevo?nombre=whey',
+    );
+    expect(screen.queryByRole('button', { name: 'Quitar filtros' })).not.toBeInTheDocument();
+  });
+
+  it('only offers to create a food when something was typed', async () => {
+    mockFetch();
+    renderApp('/agregar?categoria=suplementos');
+
+    expect(await screen.findByText('No hay alimentos con estos filtros.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Quitar filtros' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Crear «/ })).not.toBeInTheDocument();
   });
 });

@@ -11,7 +11,7 @@ Claude Code lee este archivo al inicio de cada sesión y lo actualiza al cerrar 
 | 2. Cuentas y metas | completa | 2026-12-14 | API completa: cuentas, perfil, metas y alimentos con dueño, con 176 pruebas y 99 % de cobertura en `app/services`; casos A y B verificados. Web con 154 pruebas: registro, login, bienvenida de 4 pasos, perfil y metas en Hoy, recorrida de punta a punta en Chrome contra la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 3. Diario | completa | 2026-12-14 | API completa: registros con snapshot, resumen del día y borrado con deshacer, con 224 pruebas. Web con 247 pruebas: Hoy completa, hoja de cantidad, agregar desde la búsqueda y el detalle, editar, mover y eliminar. Los 4 criterios comprobados en Chrome con la API real (360 y 1280 px, claro y oscuro). Revisión visual a mano aprobada |
 | 4. Proteína y progreso | completa | 2026-12-15 | API completa: pesos con su promedio de 7 días y estadísticas, con 285 pruebas y 99 % de cobertura. Web con 303 pruebas: "Tu proteína de hoy" en Hoy y Progreso con peso, kcal, proteína, promedios y cumplimiento. Recorrido en Chrome a 360 y 1280 px, en claro y oscuro, con la consola limpia. Revisión visual aprobada. JS inicial: 174 KB gzip |
-| 5. Productividad | en curso | 2026-12-15 | Bloque A, API: alimentos propios (crear, editar, archivar y restaurar), porciones extra, favoritos y recientes, con 355 pruebas; las de mutación detectan las 27 variantes probadas. Faltan las pantallas del bloque A y el bloque B (copiar y comidas guardadas) |
+| 5. Productividad | en curso | 2026-12-15 | Bloque A, API: alimentos propios (crear, editar, archivar y restaurar), porciones extra, favoritos y recientes, con 355 pruebas; las de mutación detectan las 27 variantes probadas. Bloque A, web: formulario de alimento propio con vista previa y aviso de kcal, Recientes, Favoritos y Creados por ti en Agregar, porción y favorito en la hoja, y Editar, Eliminar y Deshacer en el detalle, con 363 pruebas; las de mutación detectan las 30 variantes probadas. JS inicial: 181 KB gzip. Revisión visual del bloque A aprobada el 2026-12-17. Falta el bloque B (copiar y comidas guardadas) |
 | 6. Pulido y despliegue | pendiente | | |
 
 Estados posibles: pendiente, en curso, completa.
@@ -133,6 +133,13 @@ Formato: fecha, decisión y motivo.
 - 2026-12-15: Las porciones extra solo existen en alimentos propios (máximo 8). Un registro hecho con una guarda su nombre y gramos en el snapshot, así que editarla o quitarla no cambia el historial.
 - 2026-12-15: Recientes: alimentos distintos de los registros de los últimos 90 días, ordenados por cuándo se registraron (no por la fecha del diario), sin los archivados y con la cantidad del último registro.
 - 2026-12-15: Un favorito archivado se puede quitar, pero no marcar. Desaparece de la lista de favoritos mientras esté archivado y vuelve si se restaura.
+- 2026-12-15: Pantallas del bloque A dentro del sistema actual (tokens y componentes existentes), con la skill frontend-design. Lo único propio es la vista previa del formulario, "Así se verá en tu búsqueda": el alimento como una línea de la carta, igual que en los resultados, que cambia mientras se copia la etiqueta.
+- 2026-12-15: Con el buscador vacío, Agregar muestra Recientes, Favoritos y Creados por ti (5 de cada una y "Ver los N" para el resto) y luego "Todos los alimentos". Se ocultan al escribir o al elegir un filtro. Son atajos: si fallan, el catálogo sigue ahí, sin un error propio.
+- 2026-12-15: Un reciente abre la hoja con la cantidad de la última vez, en la misma porción. Si esa porción ya no existe o cambió sus gramos, propone los mismos gramos.
+- 2026-12-15: Al crear un alimento desde Agregar, se vuelve a la misma búsqueda con su hoja de cantidad abierta: así "Mi whey" se crea y se registra sin buscarlo de nuevo. El formulario se reemplaza en el historial para que "atrás" no lo vuelva a abrir.
+- 2026-12-15: Al editar, la etiqueta se muestra por 100 g, que es como se guarda: convertirla a la porción la redondearía dos veces. El selector "Por porción / Por 100 g" no convierte los números, solo dice qué son.
+- 2026-12-15: La estrella de favorito cambia al instante y vuelve atrás si la API falla. Las peticiones van en cola para que dos toques seguidos lleguen en orden. Eliminar un alimento propio vuelve a la búsqueda con "Deshacer"; como esas acciones pueden terminar con la pantalla cerrada, son promesas simples y no mutaciones atadas a un componente.
+- 2026-12-15: La marca "Alto en proteína" de la vista previa repite la regla del dataset en el frontend; es solo una vista previa y la API decide al guardar. La API también decide la suma de macros y el aviso de kcal: el formulario solo revisa cada campo por separado.
 
 ## Pendientes y deuda técnica
 
@@ -147,13 +154,15 @@ Más adelante:
 - Migrar a una LTS más nueva de Node (24 o 26) antes de abril de 2027, cuando Node 22 deja de tener soporte. Incluye `engines`, el README y la imagen de Node del Dockerfile de la fase 6.
 - Revisar TypeScript 7 cuando typescript-eslint y openapi-typescript lo soporten.
 - Agregar `pytest-cov` como dependencia de desarrollo cuando haya CI; hoy la cobertura se mide con `uv run --with pytest-cov`.
-- Dividir el bundle por rutas. Recharts ya se carga aparte, pero el resto va en un solo archivo: el JS inicial pesa 174 KB gzip y Vite avisa que pasa de 500 KB sin comprimir.
+- Dividir el bundle por rutas. Recharts ya se carga aparte, pero el resto va en un solo archivo: el JS inicial pesa 181 KB gzip (fase 5) y Vite avisa que pasa de 500 KB sin comprimir.
 - Al cambiar de pantalla, el foco queda en el `body` y un lector de pantalla no anuncia la página nueva. Mover el foco al `h1` (o anunciar el título) desde el layout; a más tardar en la fase 6.
 - Antes de la fase 6, confirmar los límites vigentes del plan gratis de Render (los de Neon ya están confirmados).
 - Fase de mejoras de diseño: revisar el tono exacto del dorado (`--gold-500` y `--gold-300` en `tokens.css`).
 - Fase de mejoras de diseño: revisar el color de la proteína (`--protein`, hoy rojo rocoto) para que los errores de formulario puedan volver a usar rojo, que es la convención que la gente reconoce. Hoy se marcan con ícono, negrita y borde (`MensajeError`, `CampoTexto`, `GrupoOpciones`).
 - Fase de mejoras de diseño: cuando se supera una meta (calorías o un macro), la barra solo se llena, así que 181 de 81 g se ve igual que llegar justo. El exceso debería verse distinto, por ejemplo con la parte excedida en otro tono (`BarraProgreso`, usada en `ResumenDia` y `FilaMacro`), sin caer en el rojo alarmista que descarta la sección 4.4.
 - Fase de mejoras de diseño: en `/alimentos/:id` no queda marcado ningún ítem del menú. Debería seguir activo "Agregar", porque el detalle se abre desde la búsqueda (hoy `NavegacionPrincipal` solo marca la ruta exacta de cada `NavLink`).
+- Fase de mejoras de diseño: los enlaces de texto como "Ver detalle" usan el mismo dorado que los estados seleccionados y parecen una opción ya marcada. Deben verse como una acción, por ejemplo con una flecha o en otro tono (`textButton` en `components/buttonStyles.ts`, usado en la hoja de cantidad, Agregar, las listas de atajos y otras pantallas).
+- Fase de mejoras de diseño: en la hoja de cantidad de un alimento propio, agregar un acceso directo "Editar" sin pasar por el detalle (`HojaAgregar`, junto a "Ver detalle" y el favorito).
 
 ## Problemas conocidos
 

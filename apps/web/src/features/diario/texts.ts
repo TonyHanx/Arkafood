@@ -17,6 +17,7 @@ export const GO_TO_DAY = 'Ver el día';
 export const DAY_SUMMARY = 'Resumen del día';
 export const QUANTITY = 'Cantidad';
 export const SERVINGS = 'Porciones';
+export const SERVING = 'Porción';
 export const GRAMS = 'Gramos';
 export const LESS = 'Media porción menos';
 export const MORE = 'Media porción más';

@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createDiaryApi } from '../../test/fakeDiaryApi';
-import { CERVEZA, LOMO_SALTADO } from '../../test/fakeFoodsApi';
+import { CERVEZA, createFoodsApi, FOODS, LOMO_SALTADO, MI_WHEY } from '../../test/fakeFoodsApi';
 import { fill, findTitle, press } from '../../test/forms';
 import { mockFetch, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
@@ -184,5 +184,49 @@ describe('adding a food', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(sentBodies(fetchMock, 'POST', ENTRIES)).toEqual([]);
+  });
+
+  it('adds with an extra serving of a food of your own', async () => {
+    const foodsApi = createFoodsApi({ foods: [...FOODS, MI_WHEY] });
+    const fetchMock = mockFetch(foodsApi.handler);
+    renderApp('/agregar?q=whey&comida=desayuno');
+    const sheet = await chooseFood(/Mi whey/);
+    const serving = sheet.getByLabelText('Porción');
+    expect(serving).toHaveValue('typical');
+    expect(sheet.queryByText('1 scoop (33 g)', { selector: 'p' })).not.toBeInTheDocument();
+    expect(sheet.getByRole('status')).toHaveTextContent('120kcal');
+
+    fireEvent.change(serving, { target: { value: MI_WHEY.extra_servings[0]?.id } });
+    press('2 porciones');
+
+    expect(sheet.getByRole('status')).toHaveTextContent('73kcal');
+    press('Agregar a desayuno');
+    await waitFor(() =>
+      expect(sentBodies(fetchMock, 'POST', ENTRIES)).toEqual([
+        {
+          date: '2026-09-24',
+          meal: 'breakfast',
+          food_id: MI_WHEY.id,
+          servings: 2,
+          serving_id: MI_WHEY.extra_servings[0]?.id,
+        },
+      ]),
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Ir a hoy' }));
+    expect(await screen.findByRole('button', { name: /Mi whey.* × 2/ })).toBeEnabled();
+  });
+
+  it('marks the food as a favorite from the sheet', async () => {
+    const fetchMock = mockFetch();
+    renderApp('/agregar?q=lomo');
+    const sheet = await chooseFood(/Lomo saltado/);
+
+    fireEvent.click(sheet.getByRole('button', { name: 'Favorito' }));
+
+    expect(sheet.getByRole('button', { name: 'Favorito' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() =>
+      expect(sentBodies(fetchMock, 'PUT', `/foods/${LOMO_SALTADO.id}/favorite`)).toHaveLength(1),
+    );
+    expect(sheet.queryByLabelText('Porción')).not.toBeInTheDocument();
   });
 });

@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
-import { textButton } from '../../components/buttonStyles';
+import { secondaryButton, textButton } from '../../components/buttonStyles';
+import { IconoMas } from '../../components/iconos';
 import { formatDay } from '../../lib/dates';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { useToday } from '../../lib/useToday';
 import { HojaAgregar } from '../diario/HojaAgregar';
 import { dayFromParams, mealFromParams } from '../diario/navigation';
 import { VIEW_DETAIL } from '../diario/texts';
-import { type FoodSummary, useFoodCategories, useFoodSearch } from './api';
+import { type FoodSummary, type LastAmount, useFoodCategories, useFoodSearch } from './api';
 import { BuscadorAlimentos } from './BuscadorAlimentos';
 import { ChipsCategorias } from './ChipsCategorias';
 import { ListaResultados } from './ListaResultados';
-import { foodLinkState } from './navigation';
-import { savedOnDay } from './texts';
+import { foodLinkState, foodPath, foodToAdd, newFoodPath } from './navigation';
+import { CREATE_FOOD, createNamed, savedOnDay } from './texts';
+import { TusAlimentos } from './TusAlimentos';
 
 const SEARCH_DELAY_MS = 250;
 const PARAMS = { query: 'q', category: 'categoria', protein: 'proteina' } as const;
@@ -29,19 +31,35 @@ function withParam(params: URLSearchParams, name: string, value: string | undefi
   return next;
 }
 
+type Selection = { food: FoodSummary; lastAmount?: LastAmount };
+
 export function PaginaAgregar() {
   const today = useToday();
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [selectedFood, setSelectedFood] = useState<FoodSummary | null>(null);
+  // A food just created comes back here with its quantity sheet open.
+  const [selection, setSelection] = useState<Selection | null>(() => {
+    const created = foodToAdd(location.state);
+    return created ? { food: created } : null;
+  });
   const date = dayFromParams(searchParams, today);
   const [text, setText] = useState(() => searchParams.get(PARAMS.query) ?? '');
   const query = useDebouncedValue(text.trim(), SEARCH_DELAY_MS);
   const categoryId = searchParams.get(PARAMS.category) ?? undefined;
   const highProteinOnly = searchParams.get(PARAMS.protein) === HIGH_PROTEIN_VALUE;
 
+  const hasFilters = Boolean(categoryId) || highProteinOnly;
   const categories = useFoodCategories();
   const search = useFoodSearch({ query, categoryId, highProteinOnly });
+  const linkState = foodLinkState(location.search);
+
+  // Once open, a reload or a step back in history should not open the sheet again.
+  useEffect(() => {
+    if (foodToAdd(location.state)) {
+      void navigate({ search: location.search }, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   // The URL keeps the search, so coming back from a food's detail shows the same results.
   useEffect(() => {
@@ -67,7 +85,13 @@ export function PaginaAgregar() {
       <title>Agregar · ArkaFood</title>
       <div className="max-w-2xl xl:grid xl:max-w-none xl:grid-cols-[minmax(0,42rem)_15rem] xl:grid-rows-[auto_auto_1fr] xl:gap-x-12">
         <div className="xl:col-span-2">
-          <h1 className="headline text-2xl">Agregar</h1>
+          <div className="flex flex-wrap items-center justify-between gap-x-4">
+            <h1 className="headline text-2xl">Agregar</h1>
+            <Link to={newFoodPath()} state={linkState} className={textButton}>
+              <IconoMas className="size-5" />
+              {CREATE_FOOD}
+            </Link>
+          </div>
           {date !== today && <p className="text-ink-soft">{savedOnDay(formatDay(date))}</p>}
         </div>
         <BuscadorAlimentos value={text} onChange={setText} />
@@ -81,26 +105,31 @@ export function PaginaAgregar() {
           }
           className="xl:col-start-2 xl:row-span-2 xl:row-start-2"
         />
-        <ListaResultados
-          search={search}
-          query={query}
-          hasFilters={Boolean(categoryId) || highProteinOnly}
-          onClearFilters={clearFilters}
-          onSelectFood={setSelectedFood}
-        />
+        <div>
+          {!text.trim() && !hasFilters && <TusAlimentos onSelect={setSelection} />}
+          <ListaResultados
+            search={search}
+            query={query}
+            hasFilters={hasFilters}
+            onClearFilters={clearFilters}
+            onSelectFood={(food) => setSelection({ food })}
+            createAction={
+              <Link to={newFoodPath(query)} state={linkState} className={secondaryButton}>
+                {createNamed(query)}
+              </Link>
+            }
+          />
+        </div>
       </div>
-      {selectedFood && (
+      {selection && (
         <HojaAgregar
-          food={selectedFood}
+          food={selection.food}
+          lastAmount={selection.lastAmount}
           date={date}
           meal={mealFromParams(searchParams)}
-          onClose={() => setSelectedFood(null)}
+          onClose={() => setSelection(null)}
           link={
-            <Link
-              to={`/alimentos/${selectedFood.id}`}
-              state={foodLinkState(location.search)}
-              className={textButton}
-            >
+            <Link to={foodPath(selection.food.id)} state={linkState} className={textButton}>
               {VIEW_DETAIL}
             </Link>
           }

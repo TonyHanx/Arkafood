@@ -132,3 +132,15 @@ export function IconoAtras(props: IconProps) {
     </Icon>
   );
 }
+
+/** Outlined, or filled when it is on: the shape changes too, not only the color. */
+export function IconoEstrella({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <Icon {...props}>
+      <path
+        d="m12 3.8 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+    </Icon>
+  );
+}

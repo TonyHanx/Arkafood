@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { LOMO_SALTADO } from '../../test/fakeFoodsApi';
+import { LOMO_SALTADO, MI_WHEY } from '../../test/fakeFoodsApi';
 import {
   amountInGrams,
   convertAmount,
   foodPortion,
+  lastAmountChoice,
   nutrientsFor,
   parseAmount,
   servingsToGrams,
@@ -78,5 +79,54 @@ describe('stepServings', () => {
 describe('amountInGrams', () => {
   it('takes grams as they are', () => {
     expect(amountInGrams({ quantity_g: 45.5 }, 30)).toBe(45.5);
+  });
+});
+
+describe('foodPortion', () => {
+  it('uses an extra serving in place of the typical one', () => {
+    const spoon = MI_WHEY.extra_servings[0];
+
+    expect(foodPortion(MI_WHEY, spoon)).toMatchObject({
+      servingLabel: '1 cucharada',
+      servingG: 10,
+    });
+    expect(foodPortion(MI_WHEY)).toMatchObject({ servingLabel: '1 scoop', servingG: 33 });
+  });
+});
+
+describe('lastAmountChoice', () => {
+  const spoon = MI_WHEY.extra_servings[0];
+
+  it('starts at one serving without a last time', () => {
+    expect(lastAmountChoice(MI_WHEY)).toEqual({ unit: 'servings', text: '1' });
+  });
+
+  it('repeats the servings of the typical serving or of an extra one', () => {
+    const typical = { quantity_g: 49.5, servings: 1.5, serving_label: '1 scoop', serving_g: 33 };
+    const spoons = { quantity_g: 20, servings: 2, serving_label: '1 cucharada', serving_g: 10 };
+
+    expect(lastAmountChoice(MI_WHEY, typical)).toEqual({ unit: 'servings', text: '1.5' });
+    expect(lastAmountChoice(MI_WHEY, spoons)).toEqual({
+      serving: spoon,
+      unit: 'servings',
+      text: '2',
+    });
+  });
+
+  it.each([
+    [
+      'logged in grams',
+      { quantity_g: 45, servings: null, serving_label: '1 scoop', serving_g: 33 },
+    ],
+    ['a serving now gone', { quantity_g: 30, servings: 1, serving_label: '1 taza', serving_g: 30 }],
+    [
+      'a serving that changed',
+      { quantity_g: 35, servings: 1, serving_label: '1 scoop', serving_g: 35 },
+    ],
+  ])('uses the same grams for %s', (_, last) => {
+    expect(lastAmountChoice(MI_WHEY, last)).toEqual({
+      unit: 'grams',
+      text: String(last.quantity_g),
+    });
   });
 });

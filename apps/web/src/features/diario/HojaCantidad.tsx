@@ -29,6 +29,8 @@ type Props = {
   onClose: () => void;
   /** Next to the serving size. */
   link?: ReactNode;
+  /** Takes the place of the serving size, for a food with more than one serving. */
+  servingPicker?: ReactNode;
   /** Below the main button. */
   secondaryAction?: ReactNode;
 };
@@ -42,6 +44,7 @@ export function HojaCantidad({
   onSubmit,
   onClose,
   link,
+  servingPicker,
   secondaryAction,
 }: Props) {
   const [unit, setUnit] = useState(initialUnit);
@@ -72,10 +75,11 @@ export function HojaCantidad({
   return (
     <Hoja title={portion.name} onClose={onClose}>
       <div className="flex min-h-8 flex-wrap items-center gap-x-4 text-ink-soft">
-        <p>{servingSize(servingLabel, servingG)}</p>
+        {!servingPicker && <p>{servingSize(servingLabel, servingG)}</p>}
         {link}
       </div>
       <form noValidate onSubmit={handleSubmit} className="mt-3">
+        {servingPicker && <div className="mb-4">{servingPicker}</div>}
         <SelectorCantidad
           unit={unit}
           text={text}

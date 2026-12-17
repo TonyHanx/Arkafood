@@ -18,7 +18,8 @@ const GUEST_TITLES = [
 const MEMBER_TITLES = [
   ['/agregar', 'Agregar'],
   ['/alimentos/123', 'No encontramos este alimento'],
-  ['/alimentos/nuevo', 'Nuevo alimento personalizado'],
+  ['/alimentos/nuevo', 'Nuevo alimento'],
+  ['/alimentos/123/editar', 'No encontramos este alimento'],
   ['/progreso', 'Progreso'],
   ['/perfil', 'Perfil'],
 ] as const;

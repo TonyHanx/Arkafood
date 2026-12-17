@@ -5,6 +5,7 @@ import { PaginaCrearCuenta } from '../features/acceso/PaginaCrearCuenta';
 import { PaginaIniciarSesion } from '../features/acceso/PaginaIniciarSesion';
 import { PaginaAgregar } from '../features/alimentos/PaginaAgregar';
 import { PaginaDetalleAlimento } from '../features/alimentos/PaginaDetalleAlimento';
+import { PaginaEditarAlimento } from '../features/alimentos/PaginaEditarAlimento';
 import { PaginaNuevoAlimento } from '../features/alimentos/PaginaNuevoAlimento';
 import { PaginaBienvenida } from '../features/bienvenida/PaginaBienvenida';
 import { PaginaHoy } from '../features/diario/PaginaHoy';
@@ -48,6 +49,7 @@ export const routes: RouteObject[] = [
           { path: '/agregar', Component: PaginaAgregar },
           { path: '/alimentos/nuevo', Component: PaginaNuevoAlimento },
           { path: '/alimentos/:id', Component: PaginaDetalleAlimento },
+          { path: '/alimentos/:id/editar', Component: PaginaEditarAlimento },
           { path: '/progreso', Component: PaginaProgreso },
           { path: '/perfil', Component: PaginaPerfil },
           { path: '*', Component: PaginaNoEncontrada },

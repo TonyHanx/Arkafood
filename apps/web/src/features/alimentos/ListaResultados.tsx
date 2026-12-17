@@ -1,4 +1,5 @@
 import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 
 import { secondaryButton } from '../../components/buttonStyles';
 import { EstadoError } from '../../components/EstadoError';
@@ -24,6 +25,8 @@ type Props = {
   hasFilters: boolean;
   onClearFilters: () => void;
   onSelectFood: (food: FoodSummary) => void;
+  /** Offered when nothing matches the text: the food may not exist yet. */
+  createAction: ReactNode;
 };
 
 export function ListaResultados({
@@ -32,6 +35,7 @@ export function ListaResultados({
   hasFilters,
   onClearFilters,
   onSelectFood,
+  createAction,
 }: Props) {
   const isLoading = search.isPending || search.isPlaceholderData;
   const showSkeleton = useDelayedFlag(search.isPending, SKELETON_DELAY_MS);
@@ -56,10 +60,15 @@ export function ListaResultados({
         <EstadoVacio
           message={query ? noResultsMessage(query) : NO_MATCHES_FOR_FILTERS}
           action={
-            hasFilters && (
-              <button type="button" className={secondaryButton} onClick={onClearFilters}>
-                {CLEAR_FILTERS}
-              </button>
+            (query || hasFilters) && (
+              <div className="flex flex-wrap gap-3">
+                {query && createAction}
+                {hasFilters && (
+                  <button type="button" className={secondaryButton} onClick={onClearFilters}>
+                    {CLEAR_FILTERS}
+                  </button>
+                )}
+              </div>
             )
           }
         />

@@ -1,7 +1,7 @@
 import { type Notice, useNotify } from '../../components/notices';
 import { apiSend, isClientError } from '../../lib/api';
 import { useToday } from '../../lib/useToday';
-import type { FoodSummary } from '../alimentos/api';
+import type { ExtraServing, FoodSummary } from '../alimentos/api';
 import { type DiaryChange, useDiaryChange } from './api';
 import { type Placement, withEntry, withoutEntry } from './dayEntries';
 import type { Meal } from './meals';
@@ -44,16 +44,17 @@ function withAmount(amount: Amount, servingG: number) {
   };
 }
 
-function pendingEntry(food: FoodSummary, amount: Amount): DiaryEntry {
-  const quantity = withAmount(amount, food.serving_g);
-  const nutrients = nutrientsFor(foodPortion(food), quantity.quantity_g);
+function pendingEntry(food: FoodSummary, amount: Amount, serving?: ExtraServing): DiaryEntry {
+  const portion = foodPortion(food, serving);
+  const quantity = withAmount(amount, portion.servingG);
+  const nutrients = nutrientsFor(portion, quantity.quantity_g);
   pendingCount += 1;
   return {
     id: `${PENDING_PREFIX}${pendingCount}`,
     food_id: food.id,
     food_name: food.name,
-    serving_label: food.serving_label,
-    serving_g: food.serving_g,
+    serving_label: portion.servingLabel,
+    serving_g: portion.servingG,
     animal_protein_g: (nutrients.protein_g * food.animal_protein_pct) / 100,
     ...quantity,
     ...nutrients,
@@ -96,11 +97,20 @@ export function useDiaryActions(date: string) {
     });
   }
 
-  function addEntry(food: FoodSummary, meal: Meal, amount: Amount) {
-    const entry = pendingEntry(food, amount);
+  /** With `serving`, the amount counts that extra serving instead of the typical one. */
+  function addEntry(food: FoodSummary, meal: Meal, amount: Amount, serving?: ExtraServing) {
+    const entry = pendingEntry(food, amount, serving);
+    const servingId = serving && { serving_id: serving.id };
     run(
       {
-        send: () => apiSend('POST', '/diary/entries', { date, meal, food_id: food.id, ...amount }),
+        send: () =>
+          apiSend('POST', '/diary/entries', {
+            date,
+            meal,
+            food_id: food.id,
+            ...amount,
+            ...servingId,
+          }),
         apply: (day) => withEntry(day, { meal, index: Infinity, entry }),
         undo: (day) => withoutEntry(day, entry.id),
       },

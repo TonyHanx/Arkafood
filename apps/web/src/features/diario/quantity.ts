@@ -1,6 +1,6 @@
 import type { components } from '../../lib/api-types';
 import { numberField } from '../../lib/numberField';
-import type { FoodSummary } from '../alimentos/api';
+import type { ExtraServing, FoodSummary, LastAmount } from '../alimentos/api';
 
 export type DiaryEntry = components['schemas']['DiaryEntry'];
 export type NutrientValues = components['schemas']['NutrientValues'];
@@ -28,14 +28,40 @@ const amountFields = {
   grams: numberField({ min: 0.1, max: MAX_QUANTITY_G, decimals: 1, unit: 'g' }),
 } as const;
 
-export function foodPortion(food: FoodSummary): Portion {
+/** With `serving`, one of the food's extra servings takes the place of its typical one. */
+export function foodPortion(food: FoodSummary, serving?: ExtraServing): Portion {
   return {
     name: food.name,
-    servingLabel: food.serving_label,
-    servingG: food.serving_g,
+    servingLabel: serving?.label ?? food.serving_label,
+    servingG: serving?.grams ?? food.serving_g,
     nutrients: food.per_100g,
     nutrientsG: 100,
   };
+}
+
+/** How the quantity sheet opens: the serving, the unit and the number already written. */
+export type InitialChoice = { serving?: ExtraServing; unit: AmountUnit; text: string };
+
+/**
+ * The amount of the last time, as it was written. A serving that no longer exists, or that
+ * changed its grams, gives way to the same grams.
+ */
+export function lastAmountChoice(food: FoodSummary, last?: LastAmount): InitialChoice {
+  if (!last) {
+    return { unit: 'servings', text: '1' };
+  }
+  const byGrams: InitialChoice = { unit: 'grams', text: String(last.quantity_g) };
+  if (last.servings === null) {
+    return byGrams;
+  }
+  const isTypical = last.serving_label === food.serving_label && last.serving_g === food.serving_g;
+  const serving = food.extra_servings.find(
+    ({ label, grams }) => label === last.serving_label && grams === last.serving_g,
+  );
+  if (!isTypical && !serving) {
+    return byGrams;
+  }
+  return { serving, unit: 'servings', text: String(last.servings) };
 }
 
 export function entryPortion(entry: DiaryEntry): Portion {

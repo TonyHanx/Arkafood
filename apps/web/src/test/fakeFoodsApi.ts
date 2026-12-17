@@ -1,13 +1,24 @@
-import type { FoodCategory, FoodDetail, FoodPage, FoodSummary } from '../features/alimentos/api';
+import type {
+  FoodCategory,
+  FoodDetail,
+  FoodInput,
+  FoodPage,
+  FoodSummary,
+  RecentFood,
+} from '../features/alimentos/api';
+import type { FetchHandler } from './mockFetch';
 import { errorResponse, jsonResponse } from './responses';
 
 export const CATEGORIES: FoodCategory[] = [
   { id: 'platos_fondo', name: 'Platos de fondo', sort_order: 1 },
   { id: 'carnes_aves', name: 'Carnes, aves y vísceras', sort_order: 9 },
   { id: 'bebidas', name: 'Bebidas', sort_order: 19 },
+  { id: 'suplementos', name: 'Suplementos', sort_order: 20 },
 ];
 
 const NO_ALCOHOL = { alcohol_g: 0 };
+/** What every food of the catalog says to a user who has not marked it. */
+const UNMARKED = { is_favorite: false, extra_servings: [] };
 
 export const LOMO_SALTADO: FoodDetail = {
   id: '0b1956b2-7d0d-4529-8879-b1b9c4eb51d2',
@@ -38,6 +49,7 @@ export const LOMO_SALTADO: FoodDetail = {
   data_origin: 'receta',
   notes: null,
   is_archived: false,
+  ...UNMARKED,
   components: [
     {
       position: 1,
@@ -101,6 +113,7 @@ export const PECHUGA: FoodDetail = {
   data_origin: 'referencia',
   notes: null,
   is_archived: false,
+  ...UNMARKED,
   components: [],
 };
 
@@ -126,10 +139,11 @@ export const CERVEZA: FoodDetail = {
   data_origin: 'referencia',
   notes: 'Nota de prueba para la ficha.',
   is_archived: false,
+  ...UNMARKED,
   components: [],
 };
 
-const NOT_A_RECIPE = { notes: null, is_archived: false, components: [] };
+const NOT_A_RECIPE = { notes: null, is_archived: false, components: [], ...UNMARKED };
 
 export const PAN_FRANCES: FoodDetail = {
   id: '3c0b6a2e-51f7-4f0f-8c57-9f2c5f1b7a01',
@@ -181,11 +195,42 @@ export function manyFoods(count: number): FoodDetail[] {
   }));
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** "Mi whey" as its owner created it: 33 g scoops with a spoon as an extra serving. */
+export const MI_WHEY: FoodDetail = {
+  id: '6f2b8c1e-4d3a-4b5c-9e7f-0a1b2c3d4e5f',
+  name: 'Mi whey',
+  category_id: 'suplementos',
+  serving_label: '1 scoop',
+  serving_g: 33,
+  high_protein: true,
+  protein_group: 'animal',
+  per_100g: {
+    kcal: 363.6,
+    protein_g: 72.73,
+    carbs_g: 9.09,
+    fat_g: 4.55,
+    fiber_g: 0,
+    ...NO_ALCOHOL,
+  },
+  per_serving: { kcal: 119.99, protein_g: 24, carbs_g: 3, fat_g: 1.5, fiber_g: 0, ...NO_ALCOHOL },
+  state: 'procesado',
+  animal_protein_pct: 100,
+  data_origin: 'usuario',
+  notes: null,
+  is_archived: false,
+  is_favorite: false,
+  extra_servings: [{ id: 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', label: '1 cucharada', grams: 10 }],
+  components: [],
+};
 
-function toSummary(food: FoodDetail): FoodSummary {
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const FOOD_PATH = /^\/api\/v1\/foods\/([^/]+)(?:\/(restore|favorite))?$/;
+const NOT_FOUND = () => errorResponse(404, 'not_found', 'No encontramos ese alimento.');
+const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'alcohol_g'] as const;
+
+export function toSummary(food: FoodDetail): FoodSummary {
   const { id, name, category_id, serving_label, serving_g, high_protein, protein_group } = food;
-  const { animal_protein_pct, per_100g, per_serving } = food;
+  const { animal_protein_pct, per_100g, per_serving, is_favorite, extra_servings } = food;
   return {
     id,
     name,
@@ -197,52 +242,156 @@ function toSummary(food: FoodDetail): FoodSummary {
     animal_protein_pct,
     per_100g,
     per_serving,
+    is_favorite,
+    extra_servings,
   };
 }
 
-function searchPage(foods: FoodDetail[], params: URLSearchParams): FoodPage {
-  const query = (params.get('q') ?? '').toLowerCase();
-  const category = params.get('category');
-  const highProteinOnly = params.get('high_protein') === 'true';
-  const matches = foods.filter(
-    (food) =>
-      food.name.toLowerCase().includes(query) &&
-      (!category || food.category_id === category) &&
-      (!highProteinOnly || food.high_protein),
-  );
-  const limit = Number(params.get('limit') ?? 20);
-  const offset = Number(params.get('offset') ?? 0);
+function round(value: number, places: number): number {
+  return Number(value.toFixed(places));
+}
+
+/** A plain version of what the API saves: no checks, only the conversion to 100 g. */
+function fromInput(id: string, input: FoodInput, before?: FoodDetail): FoodDetail {
+  const servingG = Number(input.serving_g);
+  const labelGrams = input.nutrients_per === 'serving' ? servingG : 100;
+  const valuesFor = (grams: number, places: number) =>
+    Object.fromEntries(
+      NUTRIENTS.map((name) => [
+        name,
+        round((Number(input[name] ?? 0) * grams) / labelGrams, places),
+      ]),
+    ) as FoodDetail['per_100g'];
   return {
-    items: matches.slice(offset, offset + limit).map(toSummary),
-    total: matches.length,
-    limit,
-    offset,
+    ...MI_WHEY,
+    id,
+    name: input.name,
+    category_id: input.category_id,
+    serving_label: input.serving_label,
+    serving_g: servingG,
+    animal_protein_pct: input.animal_protein_pct,
+    per_100g: valuesFor(100, 2),
+    per_serving: valuesFor(servingG, 2),
+    is_favorite: before?.is_favorite ?? false,
+    extra_servings: (input.extra_servings ?? []).map(({ label, grams }, index) => ({
+      id: `${id.slice(0, 24)}${String(index + 1).padStart(12, '0')}`,
+      label,
+      grams: Number(grams),
+    })),
   };
 }
 
-/** Answers like the foods endpoints of the API, with a plain substring search. */
-export function respondWithFoods(url: URL, foods: FoodDetail[]): Response | undefined {
-  if (!url.pathname.startsWith('/api/v1/foods')) {
-    return undefined;
+type FoodsApiOptions = {
+  foods?: FoodDetail[];
+  recent?: RecentFood[];
+};
+
+/**
+ * Answers like the foods endpoints of the API, with a plain substring search, and remembers
+ * the foods created, edited, archived and marked as favorites.
+ */
+export function createFoodsApi({ foods = FOODS, recent = [] }: FoodsApiOptions = {}) {
+  const saved = foods.map((food) => ({ ...food }));
+  let created = 0;
+
+  function find(id: string) {
+    return saved.find((food) => food.id === id);
   }
-  if (url.pathname === '/api/v1/foods/categories') {
-    return jsonResponse(CATEGORIES);
+
+  function searchPage(params: URLSearchParams): FoodPage {
+    const query = (params.get('q') ?? '').toLowerCase();
+    const category = params.get('category');
+    const matches = saved.filter(
+      (food) =>
+        !food.is_archived &&
+        food.name.toLowerCase().includes(query) &&
+        (!category || food.category_id === category) &&
+        (params.get('high_protein') !== 'true' || food.high_protein) &&
+        (params.get('favorite') !== 'true' || food.is_favorite) &&
+        (params.get('mine') !== 'true' || food.data_origin === 'usuario'),
+    );
+    const limit = Number(params.get('limit') ?? 20);
+    const offset = Number(params.get('offset') ?? 0);
+    return {
+      items: matches.slice(offset, offset + limit).map(toSummary),
+      total: matches.length,
+      limit,
+      offset,
+    };
   }
-  if (url.pathname === '/api/v1/foods') {
-    return jsonResponse(searchPage(foods, url.searchParams));
+
+  function nameTaken(name: string, exceptId?: string) {
+    return saved.some(
+      (food) =>
+        food.data_origin === 'usuario' &&
+        !food.is_archived &&
+        food.id !== exceptId &&
+        food.name.toLowerCase() === name.toLowerCase(),
+    );
   }
-  const id = url.pathname.replace('/api/v1/foods/', '');
-  if (!UUID_PATTERN.test(id)) {
-    return errorResponse(422, 'validation_error', 'Revisa los datos enviados.', {
-      food_id: 'Debe ser un identificador válido.',
-    });
+
+  function save(input: FoodInput, before?: FoodDetail): Response {
+    if (nameTaken(input.name, before?.id)) {
+      const message = 'Ya tienes un alimento con ese nombre.';
+      return errorResponse(409, 'conflict', message, { name: message });
+    }
+    if (before) {
+      Object.assign(before, fromInput(before.id, input, before));
+      return jsonResponse(before);
+    }
+    created += 1;
+    const food = fromInput(`a0000000-0000-4000-8000-${String(created).padStart(12, '0')}`, input);
+    saved.push(food);
+    return jsonResponse(food, 201);
   }
-  const food = foods.find((candidate) => candidate.id === id);
-  return food
-    ? jsonResponse(food)
-    : errorResponse(404, 'not_found', 'No encontramos ese alimento.');
+
+  const handler: FetchHandler = (url, { method, body }) => {
+    if (!url.pathname.startsWith('/api/v1/foods')) {
+      return undefined;
+    }
+    if (url.pathname === '/api/v1/foods/categories') {
+      return jsonResponse(CATEGORIES);
+    }
+    if (url.pathname === '/api/v1/foods/recent') {
+      return jsonResponse(recent.filter(({ id }) => !find(id)?.is_archived));
+    }
+    if (url.pathname === '/api/v1/foods') {
+      return method === 'POST'
+        ? save(body as FoodInput)
+        : jsonResponse(searchPage(url.searchParams));
+    }
+    const [, id = '', action] = FOOD_PATH.exec(url.pathname) ?? [];
+    if (!UUID_PATTERN.test(id)) {
+      return errorResponse(422, 'validation_error', 'Revisa los datos enviados.', {
+        food_id: 'Debe ser un identificador válido.',
+      });
+    }
+    const food = find(id);
+    if (!food) {
+      return NOT_FOUND();
+    }
+    if (action === 'favorite') {
+      food.is_favorite = method === 'PUT';
+      return new Response(null, { status: 204 });
+    }
+    if (action === 'restore') {
+      food.is_archived = false;
+      return jsonResponse(food);
+    }
+    if (method === 'PUT') {
+      return save(body as FoodInput, food);
+    }
+    if (method === 'DELETE') {
+      food.is_archived = true;
+      return new Response(null, { status: 204 });
+    }
+    return jsonResponse(food);
+  };
+
+  return { handler, saved };
 }
 
-export function respondLikeFoodsApi(url: URL): Response | undefined {
-  return respondWithFoods(url, FOODS);
+/** A food of the list of Recientes, with the amount of its last entry. */
+export function recentFood(food: FoodDetail, lastAmount: RecentFood['last_amount']): RecentFood {
+  return { ...toSummary(food), last_amount: lastAmount };
 }

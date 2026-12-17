@@ -1,8 +1,9 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { CERVEZA, LOMO_SALTADO } from '../../test/fakeFoodsApi';
-import { mockFetch } from '../../test/mockFetch';
+import { CERVEZA, createFoodsApi, FOODS, LOMO_SALTADO, MI_WHEY } from '../../test/fakeFoodsApi';
+import { findTitle, press } from '../../test/forms';
+import { mockFetch, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
 import { errorResponse } from '../../test/responses';
 
@@ -122,5 +123,73 @@ describe('PaginaDetalleAlimento', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Cerveza rubia' }),
     ).toBeInTheDocument();
+  });
+
+  it('marks a food as a favorite and takes it back', async () => {
+    const fetchMock = mockFetch();
+    renderApp(`/alimentos/${LOMO_SALTADO.id}`);
+    const star = await screen.findByRole('button', { name: 'Favorito' });
+    expect(star).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(star);
+    expect(star).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(star);
+
+    expect(star).toHaveAttribute('aria-pressed', 'false');
+    const path = `/foods/${LOMO_SALTADO.id}/favorite`;
+    await waitFor(() => expect(sentBodies(fetchMock, 'DELETE', path)).toHaveLength(1));
+    expect(sentBodies(fetchMock, 'PUT', path)).toHaveLength(1);
+    expect(screen.queryByText('Creado por ti')).not.toBeInTheDocument();
+  });
+
+  it('takes the star back if the favorite is not saved', async () => {
+    mockFetch((url) =>
+      url.pathname.endsWith('/favorite')
+        ? errorResponse(500, 'internal_error', 'Algo salió mal de nuestro lado.')
+        : undefined,
+    );
+    renderApp(`/alimentos/${LOMO_SALTADO.id}`);
+    const star = await screen.findByRole('button', { name: 'Favorito' });
+
+    fireEvent.click(star);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se guardó el favorito. Algo salió mal de nuestro lado.',
+    );
+    expect(star).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('deletes a food of your own and brings it back with "Deshacer"', async () => {
+    const fetchMock = mockFetch(createFoodsApi({ foods: [...FOODS, MI_WHEY] }).handler);
+    const router = renderApp(`/alimentos/${MI_WHEY.id}`);
+    expect(await screen.findByText('Creado por ti')).toBeInTheDocument();
+    expect(screen.getByText('Valores de tu etiqueta')).toBeInTheDocument();
+
+    press('Eliminar');
+
+    expect(await findTitle('Agregar')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/agregar');
+    expect(screen.getByText('Alimento eliminado')).toBeInTheDocument();
+    expect(sentBodies(fetchMock, 'DELETE', `/foods/${MI_WHEY.id}`)).toHaveLength(1);
+
+    press('Deshacer');
+
+    expect(await screen.findByText('Alimento restaurado')).toBeInTheDocument();
+    expect(sentBodies(fetchMock, 'POST', `/foods/${MI_WHEY.id}/restore`)).toHaveLength(1);
+    const mine = await screen.findByRole('region', { name: 'Creados por ti' });
+    expect(within(mine).getByRole('button', { name: /Mi whey/ })).toBeInTheDocument();
+  });
+
+  it('an archived food of your own cannot be edited, added or marked', async () => {
+    mockFetch(createFoodsApi({ foods: [{ ...MI_WHEY, is_archived: true }] }).handler);
+    renderApp(`/alimentos/${MI_WHEY.id}`);
+
+    expect(
+      await screen.findByText('Este alimento ya no aparece en la búsqueda.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Creado por ti')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Favorito' })).not.toBeInTheDocument();
   });
 });
