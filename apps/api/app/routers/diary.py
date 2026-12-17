@@ -8,13 +8,19 @@ from app.deps import CurrentUser, DbSession, Now
 from app.errors import error_response_doc
 from app.schemas.diary import (
     ONE_AMOUNT_MESSAGE,
+    DiaryCopy,
     DiaryDay,
     DiaryEntryResponse,
     EntryCreate,
     EntryUpdate,
 )
 from app.services import diary
-from app.services.diary import ENTRY_NOT_FOUND_MESSAGE, FUTURE_DATE_MESSAGE
+from app.services.diary import (
+    ENTRY_NOT_FOUND_MESSAGE,
+    FUTURE_DATE_MESSAGE,
+    NOTHING_TO_COPY_MESSAGE,
+    SAME_DAY_MESSAGE,
+)
 from app.services.foods import FOOD_NOT_FOUND_MESSAGE
 from app.services.profiles import user_today
 
@@ -42,6 +48,33 @@ def read_day(
     db: DbSession,
 ) -> DiaryDay:
     return diary.get_day(db, user.id, day)
+
+
+@router.post(
+    "/{date}/copy",
+    status_code=201,
+    response_model=list[DiaryEntryResponse],
+    summary="Copiar los registros de otro día",
+    description=(
+        "Copia a esta fecha los registros de `from_date`, cada uno en su tiempo de comida, "
+        "o solo los de `meal`. Repite cada registro tal cual, aunque el alimento ya esté "
+        "archivado: es lo que se comió."
+    ),
+    responses={
+        404: error_response_doc(404, NOTHING_TO_COPY_MESSAGE),
+        422: error_response_doc(422, details={"from_date": SAME_DAY_MESSAGE}),
+    },
+)
+def copy_entries(
+    day: Annotated[date, Path(alias="date", examples=["2026-09-24"])],
+    body: DiaryCopy,
+    user: CurrentUser,
+    db: DbSession,
+    now: Now,
+) -> list[DiaryEntryResponse]:
+    entries = diary.copy_entries(db, user.id, day, body, user_today(db, user.id, now))
+    db.commit()
+    return entries
 
 
 @router.post(

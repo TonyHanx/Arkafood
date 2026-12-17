@@ -116,11 +116,15 @@ def find_visible_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
 
 
 def find_loggable_food(session: Session, food_id: UUID, viewer_id: UUID) -> Food:
-    """Archived foods keep their detail, but they no longer enter the diary."""
     food = find_visible_food(session, food_id, viewer_id)
-    if food.is_archived:
+    if not is_loggable(food, viewer_id):
         raise AppError(404, "not_found", FOOD_NOT_FOUND_MESSAGE)
     return food
+
+
+def is_loggable(food: Food, viewer_id: UUID) -> bool:
+    """Archived foods keep their detail, but they no longer enter the diary."""
+    return _is_visible(food, viewer_id) and not food.is_archived
 
 
 def favorite_ids(session: Session, viewer_id: UUID, foods: Sequence[Food]) -> set[UUID]:

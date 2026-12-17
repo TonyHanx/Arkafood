@@ -1,5 +1,4 @@
 import uuid
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -8,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Food, User
-from tests.conftest import count_selects, create_user, create_user_food, log_in
+from tests.conftest import count_selects, create_user_food
 from tests.test_diary_api import add_entry, details_of, error_of, food, post_entry, read_day
 
 FOODS_URL = "/api/v1/foods"
@@ -44,15 +43,6 @@ def search_names(client: TestClient, **params: Any) -> list[str]:
     response = client.get(FOODS_URL, params={"limit": 50} | params)
     assert response.status_code == 200, response.text
     return [item["name"] for item in response.json()["items"]]
-
-
-@pytest.fixture
-def other_client(
-    catalog_session: Session, catalog_client: TestClient, test_password_hash: str
-) -> Iterator[TestClient]:
-    other = create_user(catalog_session, test_password_hash, "beto@correo.com")
-    with TestClient(catalog_client.app) as client:
-        yield log_in(client, other)
 
 
 @pytest.fixture

@@ -1,7 +1,7 @@
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -10,10 +10,11 @@ from sqlalchemy.orm import Session
 
 from app.errors import AppError, validation_error
 from app.models import Food, FoodServing, MealEntry, NutritionTarget
-from app.models.meal_entry import MAX_QUANTITY_G, MEALS
+from app.models.meal_entry import MAX_QUANTITY_G, MEALS, Meal
 from app.schemas.diary import (
     DayProtein,
     DayTargets,
+    DiaryCopy,
     DiaryDay,
     DiaryEntry,
     DiaryEntryResponse,
@@ -43,6 +44,8 @@ ENTRY_NOT_FOUND_MESSAGE = "No encontramos ese registro."
 FUTURE_DATE_MESSAGE = "No puedes registrar comidas en una fecha futura."
 QUANTITY_RANGE_MESSAGE = f"La cantidad debe estar entre 0.1 y {MAX_QUANTITY_G:,} g."
 OTHER_FOOD_SERVING_MESSAGE = "Elige una porción de este alimento."
+SAME_DAY_MESSAGE = "Elige otro día para copiar."
+NOTHING_TO_COPY_MESSAGE = "No hay registros para copiar."
 
 DAY_TOTAL_PLACES = Decimal("0.1")
 TOP_FOODS = 5
@@ -85,26 +88,47 @@ def get_day(session: Session, user_id: uuid.UUID, day: date) -> DiaryDay:
 def create_entry(
     session: Session, user_id: uuid.UUID, data: EntryCreate, today: date
 ) -> DiaryEntryResponse:
-    _check_not_future(data.date, today)
+    check_not_future(data.date, today)
     food = find_loggable_food(session, data.food_id, user_id)
     serving_label, serving_g = _serving(session, food, data.serving_id)
-    quantity_g = _quantity(data.servings, data.quantity_g, serving_g)
-    nutrients = entry_nutrients(food_nutrients(food), food.animal_protein_pct, quantity_g)
-    entry = MealEntry(
-        user_id=user_id,
-        date=data.date,
-        meal=data.meal,
-        food_id=food.id,
-        food_name=food.name,
-        quantity_g=quantity_g,
-        servings=data.servings,
-        serving_label=serving_label,
-        serving_g=serving_g,
-        **asdict(nutrients),
+    entry = new_entry(
+        user_id,
+        data.date,
+        data.meal,
+        food,
+        LoggedAmount(
+            quantity_g=_quantity(data.servings, data.quantity_g, serving_g),
+            servings=data.servings,
+            serving_label=serving_label,
+            serving_g=serving_g,
+        ),
     )
     session.add(entry)
     session.flush()
-    return _entry_response(entry)
+    return entry_response(entry)
+
+
+def copy_entries(
+    session: Session, user_id: uuid.UUID, day: date, data: DiaryCopy, today: date
+) -> list[DiaryEntryResponse]:
+    """Repeats the snapshots as they are, even of archived foods: it is what was eaten."""
+    check_not_future(day, today)
+    if data.from_date == day:
+        raise validation_error("from_date", SAME_DAY_MESSAGE)
+    query = select(MealEntry).where(
+        MealEntry.user_id == user_id,
+        MealEntry.date == data.from_date,
+        MealEntry.deleted_at.is_(None),
+    )
+    if data.meal is not None:
+        query = query.where(MealEntry.meal == data.meal)
+    sources = list(session.scalars(query.order_by(MealEntry.created_at, MealEntry.id)))
+    if not sources:
+        raise AppError(404, "not_found", NOTHING_TO_COPY_MESSAGE)
+    copies = [_copy(entry, day) for entry in sources]
+    session.add_all(copies)
+    session.flush()
+    return [entry_response(entry) for entry in copies]
 
 
 def update_entry(
@@ -112,14 +136,14 @@ def update_entry(
 ) -> DiaryEntryResponse:
     entry = _active_entry(session, user_id, entry_id)
     if data.date is not None:
-        _check_not_future(data.date, today)
+        check_not_future(data.date, today)
         entry.date = data.date
     if data.meal is not None:
         entry.meal = data.meal
     if data.servings is not None or data.quantity_g is not None:
         _change_quantity(entry, data.servings, data.quantity_g)
     session.flush()
-    return _entry_response(entry)
+    return entry_response(entry)
 
 
 def delete_entry(session: Session, user_id: uuid.UUID, entry_id: uuid.UUID, now: datetime) -> None:
@@ -133,7 +157,7 @@ def restore_entry(session: Session, user_id: uuid.UUID, entry_id: uuid.UUID) -> 
     entry = _own_entry(session, user_id, entry_id)
     entry.deleted_at = None
     session.flush()
-    return _entry_response(entry)
+    return entry_response(entry)
 
 
 def _own_entry(session: Session, user_id: uuid.UUID, entry_id: uuid.UUID) -> MealEntry:
@@ -151,9 +175,53 @@ def _active_entry(session: Session, user_id: uuid.UUID, entry_id: uuid.UUID) -> 
     return entry
 
 
-def _check_not_future(day: date, today: date) -> None:
+def check_not_future(day: date, today: date) -> None:
     if day > today:
         raise validation_error("date", FUTURE_DATE_MESSAGE)
+
+
+@dataclass(frozen=True)
+class LoggedAmount:
+    """How much was logged, as it was written: "2 × 1 unidad (30 g)" or "150 g"."""
+
+    quantity_g: Decimal
+    servings: Decimal | None
+    serving_label: str
+    serving_g: Decimal
+
+
+def new_entry(
+    user_id: uuid.UUID, day: date, meal: Meal, food: Food, amount: LoggedAmount
+) -> MealEntry:
+    """An entry with the food's current values: from here on, its snapshot."""
+    nutrients = entry_nutrients(food_nutrients(food), food.animal_protein_pct, amount.quantity_g)
+    return MealEntry(
+        user_id=user_id,
+        date=day,
+        meal=meal,
+        food_id=food.id,
+        food_name=food.name,
+        quantity_g=amount.quantity_g,
+        servings=amount.servings,
+        serving_label=amount.serving_label,
+        serving_g=amount.serving_g,
+        **asdict(nutrients),
+    )
+
+
+def _copy(entry: MealEntry, day: date) -> MealEntry:
+    return MealEntry(
+        user_id=entry.user_id,
+        date=day,
+        meal=entry.meal,
+        food_id=entry.food_id,
+        food_name=entry.food_name,
+        quantity_g=entry.quantity_g,
+        servings=entry.servings,
+        serving_label=entry.serving_label,
+        serving_g=entry.serving_g,
+        **{name: getattr(entry, name) for name in ENTRY_NUTRIENTS},
+    )
 
 
 def _serving(session: Session, food: Food, serving_id: uuid.UUID | None) -> tuple[str, Decimal]:
@@ -255,5 +323,5 @@ def _entry_fields(entry: MealEntry) -> dict[str, object]:
     }
 
 
-def _entry_response(entry: MealEntry) -> DiaryEntryResponse:
+def entry_response(entry: MealEntry) -> DiaryEntryResponse:
     return DiaryEntryResponse(**_entry_fields(entry), date=entry.date, meal=entry.meal)

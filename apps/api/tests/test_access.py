@@ -31,6 +31,13 @@ PROTECTED_ROUTES = [
     ("PATCH", f"/api/v1/diary/entries/{ANY_ID}"),
     ("DELETE", f"/api/v1/diary/entries/{ANY_ID}"),
     ("POST", f"/api/v1/diary/entries/{ANY_ID}/restore"),
+    ("POST", "/api/v1/diary/2026-09-24/copy"),
+    ("GET", "/api/v1/saved-meals"),
+    ("POST", "/api/v1/saved-meals"),
+    ("PATCH", f"/api/v1/saved-meals/{ANY_ID}"),
+    ("DELETE", f"/api/v1/saved-meals/{ANY_ID}"),
+    ("POST", f"/api/v1/saved-meals/{ANY_ID}/restore"),
+    ("POST", f"/api/v1/saved-meals/{ANY_ID}/log"),
     ("GET", "/api/v1/weights"),
     ("PUT", "/api/v1/weights/2026-09-24"),
     ("DELETE", "/api/v1/weights/2026-09-24"),
@@ -40,6 +47,7 @@ PROTECTED_ROUTES = [
 PATH_PARAMETERS = {
     f"foods/{ANY_ID}": "foods/{food_id}",
     f"entries/{ANY_ID}": "entries/{entry_id}",
+    f"saved-meals/{ANY_ID}": "saved-meals/{meal_id}",
     "diary/2026-09-24": "diary/{date}",
     "weights/2026-09-24": "weights/{date}",
 }

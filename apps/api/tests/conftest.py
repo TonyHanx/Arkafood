@@ -239,3 +239,13 @@ def catalog_client(
     """Logged in, since the food endpoints need a session from phase 2 on."""
     with TestClient(app_with_session(catalog_session, clock)) as test_client:
         yield log_in(test_client, catalog_user)
+
+
+@pytest.fixture
+def other_client(
+    catalog_session: Session, catalog_client: TestClient, test_password_hash: str
+) -> Iterator[TestClient]:
+    """A second user on the same catalog, to check that data stays with its owner."""
+    other = create_user(catalog_session, test_password_hash, "beto@correo.com")
+    with TestClient(catalog_client.app) as client:
+        yield log_in(client, other)

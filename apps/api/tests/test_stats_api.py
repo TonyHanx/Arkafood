@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -9,7 +8,7 @@ from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from app.models import Food, MealEntry, NutritionTarget, User
-from tests.conftest import Clock, create_user, log_in
+from tests.conftest import Clock
 from tests.test_diary_api import add_entry, food
 from tests.test_profile_api import CASE_A_TARGETS, save_profile
 
@@ -71,15 +70,6 @@ class Diary:
 @pytest.fixture
 def diary(catalog_session: Session, catalog_user: User) -> Diary:
     return Diary(catalog_session, catalog_user)
-
-
-@pytest.fixture
-def other_client(
-    catalog_session: Session, catalog_client: TestClient, test_password_hash: str
-) -> Iterator[TestClient]:
-    other = create_user(catalog_session, test_password_hash, "beto@correo.com")
-    with TestClient(catalog_client.app) as client:
-        yield log_in(client, other)
 
 
 def daily(client: TestClient, first: date, last: date) -> list[dict[str, Any]]:

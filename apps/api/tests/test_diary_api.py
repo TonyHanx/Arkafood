@@ -1,5 +1,4 @@
 import uuid
-from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
@@ -10,7 +9,7 @@ from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
 from app.models import Food, MealEntry, User, WeightLog
-from tests.conftest import Clock, create_user, create_user_food, log_in
+from tests.conftest import Clock, create_user_food
 from tests.test_profile_api import CASE_A_TARGETS, save_profile
 
 DIARY_URL = "/api/v1/diary"
@@ -30,15 +29,6 @@ def food(session: Session, slug: str) -> Food:
 @pytest.fixture
 def pan(catalog_session: Session) -> Food:
     return food(catalog_session, "pan_frances")
-
-
-@pytest.fixture
-def other_client(
-    catalog_session: Session, catalog_client: TestClient, test_password_hash: str
-) -> Iterator[TestClient]:
-    other = create_user(catalog_session, test_password_hash, "beto@correo.com")
-    with TestClient(catalog_client.app) as client:
-        yield log_in(client, other)
 
 
 def post_entry(client: TestClient, food_id: object, /, **body: Any) -> Any:

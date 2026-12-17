@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -6,7 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models import Food
-from tests.conftest import count_selects, create_user, log_in
+from tests.conftest import count_selects
 from tests.test_diary_api import TODAY, YESTERDAY, add_entry, food
 
 RECENT_URL = "/api/v1/foods/recent"
@@ -18,15 +17,6 @@ FIRST_DAY_OUT = "2026-06-26"
 def foods(catalog_session: Session) -> dict[str, Food]:
     slugs = ("pan_frances", "huevo_frito", "lomo_saltado", "palta", "arroz_graneado")
     return {slug: food(catalog_session, slug) for slug in slugs}
-
-
-@pytest.fixture
-def other_client(
-    catalog_session: Session, catalog_client: TestClient, test_password_hash: str
-) -> Iterator[TestClient]:
-    other = create_user(catalog_session, test_password_hash, "beto@correo.com")
-    with TestClient(catalog_client.app) as client:
-        yield log_in(client, other)
 
 
 def recent(client: TestClient, **params: Any) -> list[dict[str, Any]]:

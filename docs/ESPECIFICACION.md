@@ -168,6 +168,13 @@ Caso B. Femenino, nacida el 1996-01-15 (30 años), 158 cm, 52 kg, `sedentary`, `
 | `afternoon_snack` | Lonche | 4 | 16:00 a 18:59 |
 | `dinner` | Cena | 5 | desde las 19:00 |
 
+### 4.7 Copiar y comidas guardadas (fase 5)
+
+- **Copiar** repite los registros de otro día tal cual, con su snapshot, aunque el alimento se haya editado o archivado: es lo que se comió. Cada registro va a su mismo tiempo de comida y en el mismo orden. Se copia un tiempo de comida o el día entero, a una fecha que no sea futura ni la misma.
+- **Una comida guardada** sale de un tiempo de comida del diario y guarda cada alimento con su cantidad tal como se escribió ("2 × 1 unidad", no "60 g"). Los alimentos archivados no se guardan.
+- **Registrar una comida guardada** crea un registro por alimento con los valores actuales del alimento (como registrarlo a mano) y la cantidad guardada. Los archivados no se agregan y la respuesta dice cuáles quedaron fuera; si no queda ninguno, 409. Sus totales también se calculan con los valores actuales y sin los archivados.
+- El nombre no puede repetirse entre tus comidas guardadas, sin contar mayúsculas ni tildes (409). Eliminar una la marca como borrada y "Deshacer" la restaura, igual que un registro del diario.
+
 ---
 
 ## 5. Base de alimentos y seed
@@ -361,7 +368,7 @@ El índice (`user_id`, `date`) de `meal_entries` es parcial (`WHERE deleted_at I
 
 - `food_servings` (`id`, `food_id` FK foods ON DELETE CASCADE, `label`, `grams` numeric(7,1) > 0, `position`; único `food_id` + `position`): porciones extra como "1 cucharada" o "1 taza". Solo los alimentos propios las tienen. Un registro hecho con una de ellas guarda su nombre y gramos en el snapshot.
 - `food_favorites` (`user_id`, `food_id`, `created_at`; PK compuesta, ambas FK ON DELETE CASCADE).
-- `saved_meals` (`id`, `user_id`, `name`, `created_at`) y `saved_meal_items` (`saved_meal_id`, `position`, `food_id`, `quantity_g`, `servings`, `serving_label`, `serving_g`): cada ítem guarda la cantidad tal como se escribió.
+- `saved_meals` (`id`, `user_id` FK users ON DELETE CASCADE, `name`, `deleted_at` para el borrado con deshacer, `created_at`, `updated_at`) y `saved_meal_items` (PK `saved_meal_id` + `position`, `food_id` FK foods, `quantity_g`, `servings`, `serving_label`, `serving_g`): cada ítem guarda la cantidad tal como se escribió (4.7).
 
 ---
 
@@ -411,8 +418,11 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 | PUT / DELETE | `/foods/{id}` | sí | Reemplaza el alimento propio completo (mismo cuerpo que al crear) o lo archiva (204) | 5 |
 | POST | `/foods/{id}/restore` | sí | Deshace el archivado; si no estaba archivado, no cambia nada | 5 |
 | PUT / DELETE | `/foods/{id}/favorite` | sí | Marca o quita un favorito (204; repetirlo no cambia nada). Un archivado no se puede marcar, pero sí quitar | 5 |
-| POST | `/diary/{date}/copy` | sí | `{from_date, meal?}` copia registros | 5 |
-| CRUD | `/saved-meals`, `POST /saved-meals/{id}/log` | sí | Comidas guardadas | 5 |
+| POST | `/diary/{date}/copy` | sí | `{from_date, meal?}` copia a esa fecha los registros de `from_date`, o solo los de `meal` → 201 con los registros creados. Fecha futura o la misma, 422; nada que copiar, 404 (4.7) | 5 |
+| GET / POST | `/saved-meals` | sí | Tus comidas guardadas por nombre, cada una con sus alimentos (`available` false si se archivó) y sus totales. POST `{name, date, meal}` guarda ese tiempo de comida del diario → 201; sin alimentos que guardar, 404 | 5 |
+| PATCH / DELETE | `/saved-meals/{id}` | sí | Cambiar el nombre `{name}` o eliminarla (204) | 5 |
+| POST | `/saved-meals/{id}/restore` | sí | Deshace la eliminación; si no estaba eliminada, no cambia nada | 5 |
+| POST | `/saved-meals/{id}/log` | sí | `{date, meal}` → 201 con `{entries, skipped}`: los registros creados y los alimentos archivados que quedaron fuera | 5 |
 | GET | `/account/export` | sí | Exportar datos (CSV en zip) | 6 |
 | DELETE | `/account` | sí | Eliminar cuenta (pide contraseña) | 6 |
 

@@ -90,6 +90,17 @@ class EntryUpdate(BaseModel):
         return quantity_g
 
 
+class DiaryCopy(BaseModel):
+    from_date: date
+    meal: Meal | None = Field(
+        default=None, description="Solo ese tiempo de comida. Sin él, el día entero."
+    )
+
+    model_config = ConfigDict(
+        json_schema_extra={"examples": [{"from_date": "2026-09-23", "meal": "breakfast"}]}
+    )
+
+
 class DiaryEntry(NutrientValues):
     id: uuid.UUID
     food_id: uuid.UUID
