@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { todayInLima } from '../../lib/dates';
 import { createAccountApi, MEMBER } from '../../test/fakeAccountApi';
 import { choose, fill, findTitle, press } from '../../test/forms';
 import { mockFetch, sentBodies } from '../../test/mockFetch';
@@ -146,8 +147,10 @@ describe('PaginaPerfil', () => {
     const fetchMock = mockFetch(createAccountApi(MEMBER));
     renderApp('/');
     await screen.findByText('0 de 3,280 kcal');
+    // Hoy also reads the day before, to offer copying it: this counts today only.
+    const todayPath = `/api/v1/diary/${todayInLima()}`;
     const diaryRequests = () =>
-      fetchMock.mock.calls.filter(([input]) => input.startsWith('/api/v1/diary/')).length;
+      fetchMock.mock.calls.filter(([input]) => input.startsWith(todayPath)).length;
     expect(diaryRequests()).toBe(1);
 
     fireEvent.click(screen.getByRole('link', { name: 'Perfil' }));

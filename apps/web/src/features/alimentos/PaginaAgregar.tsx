@@ -7,7 +7,9 @@ import { formatDay } from '../../lib/dates';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { useToday } from '../../lib/useToday';
 import { HojaAgregar } from '../diario/HojaAgregar';
+import { HojaComidaGuardada } from '../diario/HojaComidaGuardada';
 import { dayFromParams, mealFromParams } from '../diario/navigation';
+import type { SavedMeal } from '../diario/savedMeals';
 import { VIEW_DETAIL } from '../diario/texts';
 import { type FoodSummary, type LastAmount, useFoodCategories, useFoodSearch } from './api';
 import { BuscadorAlimentos } from './BuscadorAlimentos';
@@ -43,6 +45,7 @@ export function PaginaAgregar() {
     const created = foodToAdd(location.state);
     return created ? { food: created } : null;
   });
+  const [savedMeal, setSavedMeal] = useState<SavedMeal | null>(null);
   const date = dayFromParams(searchParams, today);
   const [text, setText] = useState(() => searchParams.get(PARAMS.query) ?? '');
   const query = useDebouncedValue(text.trim(), SEARCH_DELAY_MS);
@@ -106,7 +109,9 @@ export function PaginaAgregar() {
           className="xl:col-start-2 xl:row-span-2 xl:row-start-2"
         />
         <div>
-          {!text.trim() && !hasFilters && <TusAlimentos onSelect={setSelection} />}
+          {!text.trim() && !hasFilters && (
+            <TusAlimentos onSelect={setSelection} onSelectMeal={setSavedMeal} />
+          )}
           <ListaResultados
             search={search}
             query={query}
@@ -121,6 +126,14 @@ export function PaginaAgregar() {
           />
         </div>
       </div>
+      {savedMeal && (
+        <HojaComidaGuardada
+          savedMeal={savedMeal}
+          date={date}
+          meal={mealFromParams(searchParams)}
+          onClose={() => setSavedMeal(null)}
+        />
+      )}
       {selection && (
         <HojaAgregar
           food={selection.food}

@@ -503,14 +503,17 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 - "Tu proteína de hoy" (fase 4): barra apilada animal/vegetal con porcentajes en texto, los 3 alimentos que más aportaron y la proteína de cada tiempo de comida frente a la referencia.
 - La carta del día: los 5 tiempos de comida. Cada uno muestra su título y sus kcal a la derecha, unidos por puntos guía; debajo, sus registros como filas ("Pan francés × 2 ........ 176") y la acción "Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar). El nombre del alimento se muestra completo y, si no entra, se recorta con "…" (el wireframe de 9.3 lo abrevia solo por espacio).
 - Tiempo de comida vacío: "Aún no registras tu almuerzo." con el botón de agregar.
+- Copiar (fase 5): un tiempo de comida vacío ofrece "Repetir el desayuno de ayer (274 kcal)" si el día anterior lo tiene, y un día vacío ofrece además "Copiar todo el día de ayer" arriba de la carta. Mirando otro día, dicen "del día anterior". Un toque copia, el foco pasa a ese tiempo de comida y el aviso trae "Deshacer".
+- Guardar (fase 5): un tiempo de comida con registros ofrece "Guardar esta comida", que pide un nombre (por defecto, el del tiempo de comida) y la deja en Agregar, en "Comidas guardadas".
 
 **Agregar**
 
-- Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes, Favoritos y Creados por ti (fase 5); en Recientes, la cantidad sugerida es la de la última vez.
+- Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes, Comidas guardadas, Favoritos y Creados por ti (fase 5); en Recientes, la cantidad sugerida es la de la última vez.
 - Cada resultado muestra nombre, porción típica con sus kcal y proteína ("1 plato: 1,042 kcal, 46 g de proteína") y una marca de "alto en proteína" cuando aplica.
 - Tocar un resultado abre la hoja de cantidad, con un enlace "Ver detalle" (el detalle tiene a su vez el botón "Agregar"): porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo". Al agregar, la hoja se cierra y la búsqueda sigue ahí, con el aviso y un enlace a Hoy: una comida suele tener varios alimentos.
 - Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." y, desde la fase 5, el botón "Crear «texto»" con el nombre ya escrito. Al guardarlo, vuelves a Agregar con la hoja de cantidad del alimento nuevo abierta.
 - La hoja de cantidad tiene un botón de favorito y, si el alimento tiene porciones extra, un selector de porción.
+- Una comida guardada abre su hoja: sus alimentos con la cantidad y las kcal de hoy (los archivados, tachados y con "Ya no está disponible"), el total con sus macros, el selector de tiempo de comida y "Agregar a almuerzo". Debajo, "Cambiar nombre" y "Eliminar comida" (con "Deshacer"). Si quedó algún alimento fuera, el aviso lo dice.
 
 **Detalle de alimento:** macros por porción y por 100 g, grupo de proteína, origen del dato ("Valor estimado" con una explicación de una línea), notas y, si es receta, "Qué incluye este plato" con componentes y gramos. Desde la fase 5, un botón de favorito y, en los propios, "Creado por ti" con "Editar" y "Eliminar" (con "Deshacer").
 
@@ -798,6 +801,12 @@ Cada fase termina con lint, typecheck y tests en verde, los criterios verificado
 **Alcance:** alimentos personalizados (crear, editar y archivar, derivando `protein_group` y `high_protein` con las reglas del dataset); favoritos; recientes; copiar una comida o un día; comidas guardadas; porciones adicionales por alimento.
 
 **Criterios:** crear "Mi whey" con los datos de su etiqueta y registrarla en 3 toques desde Recientes; copiar el desayuno de ayer en un toque.
+
+### Fase de diseño
+
+**Alcance:** rediseño visual completo de todas las pantallas, entre la fase 5 y la 6, con la skill frontend-design: tokens de la sección 9 (color, tipografía, espaciado y radios), componentes compartidos y cada pantalla de la sección 8, en claro y oscuro. Incluye todas las mejoras anotadas como "Fase de diseño" en `docs/PROGRESO.md`. No cambia reglas, API ni datos. Su plan se presenta para aprobación al terminar la fase 5.
+
+**Criterios:** las mejoras anotadas quedan resueltas; todas las pantallas se ven bien a 360 px y a 1280 px, en claro y oscuro, con contraste AA, foco visible y objetivos de 44 px; la sección 9 describe los tokens nuevos; las pruebas existentes siguen en verde sin debilitarse.
 
 ### Fase 6: Pulido y despliegue
 

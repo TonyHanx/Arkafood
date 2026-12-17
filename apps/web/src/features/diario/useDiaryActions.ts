@@ -1,9 +1,16 @@
 import { type Notice, useNotify } from '../../components/notices';
 import { apiSend, isClientError } from '../../lib/api';
+import type { components } from '../../lib/api-types';
 import { useToday } from '../../lib/useToday';
 import type { ExtraServing, FoodSummary } from '../alimentos/api';
 import { type DiaryChange, useDiaryChange } from './api';
-import { type Placement, withEntry, withoutEntry } from './dayEntries';
+import {
+  type DiaryDay,
+  type DiaryMeal,
+  type Placement,
+  withEntry,
+  withoutEntry,
+} from './dayEntries';
 import type { Meal } from './meals';
 import { dayPath } from './navigation';
 import {
@@ -18,19 +25,32 @@ import {
   addedToMeal,
   CHANGES_NOT_SAVED,
   CHANGES_SAVED,
+  COPY_NOT_UNDONE,
+  COPY_UNDONE,
+  DAY_COPIED,
+  DAY_NOT_COPIED,
   ENTRY_DELETED,
   ENTRY_NOT_DELETED,
   ENTRY_NOT_RESTORED,
   ENTRY_RESTORED,
   GO_TO_DAY,
   GO_TO_TODAY,
+  mealCopied,
+  mealNotCopied,
   notAdded,
   RETRY,
   UNDO,
 } from './texts';
 
+type DiaryEntryResponse = components['schemas']['DiaryEntryResponse'];
+
 const PENDING_PREFIX = 'pending-';
 let pendingCount = 0;
+
+function pendingId(): string {
+  pendingCount += 1;
+  return `${PENDING_PREFIX}${pendingCount}`;
+}
 
 /** Added on screen but not yet confirmed: without its real id it cannot be edited. */
 export function isPendingEntry({ id }: DiaryEntry): boolean {
@@ -48,9 +68,8 @@ function pendingEntry(food: FoodSummary, amount: Amount, serving?: ExtraServing)
   const portion = foodPortion(food, serving);
   const quantity = withAmount(amount, portion.servingG);
   const nutrients = nutrientsFor(portion, quantity.quantity_g);
-  pendingCount += 1;
   return {
-    id: `${PENDING_PREFIX}${pendingCount}`,
+    id: pendingId(),
     food_id: food.id,
     food_name: food.name,
     serving_label: portion.servingLabel,
@@ -69,6 +88,10 @@ function withNewAmount(entry: DiaryEntry, amount: Amount): DiaryEntry {
     ...nutrientsFor(entryPortion(entry), quantity.quantity_g),
     animal_protein_g: (entry.animal_protein_g * quantity.quantity_g) / entry.quantity_g,
   };
+}
+
+function withoutEntries(day: DiaryDay, placements: Placement[]): DiaryDay {
+  return placements.reduce((current, { entry }) => withoutEntry(current, entry.id), day);
 }
 
 /** Changes to one day: each one shows at once, says so, and is taken back if it fails. */
@@ -178,5 +201,55 @@ export function useDiaryActions(date: string) {
     );
   }
 
-  return { addEntry, updateEntry, deleteEntry };
+  /**
+   * Repeats the entries of another day, of one meal or of the whole day. "Deshacer" needs the
+   * ids of the copies, so it waits for the API to create them.
+   */
+  function copyEntries(fromDate: string, meals: DiaryMeal[], meal?: Meal) {
+    const copies: Placement[] = meals.flatMap(({ meal: name, entries }) =>
+      entries.map((entry) => ({
+        meal: name,
+        index: Infinity,
+        entry: { ...entry, id: pendingId() },
+      })),
+    );
+    let markCreated: (entries: DiaryEntryResponse[]) => void = () => undefined;
+    const created = new Promise<DiaryEntryResponse[]>((resolve) => {
+      markCreated = resolve;
+    });
+    run(
+      {
+        send: async () => {
+          const entries = await apiSend<DiaryEntryResponse[]>('POST', `/diary/${date}/copy`, {
+            from_date: fromDate,
+            ...(meal && { meal }),
+          });
+          markCreated(entries);
+          return entries;
+        },
+        apply: (day) => copies.reduce(withEntry, day),
+        undo: (day) => withoutEntries(day, copies),
+      },
+      {
+        message: meal ? mealCopied(meal) : DAY_COPIED,
+        action: { label: UNDO, onPress: () => void created.then(deleteCopies) },
+      },
+      meal ? mealNotCopied(meal) : DAY_NOT_COPIED,
+    );
+  }
+
+  function deleteCopies(entries: DiaryEntryResponse[]) {
+    const placements = entries.map((entry) => ({ meal: entry.meal, index: Infinity, entry }));
+    run(
+      {
+        send: () => Promise.all(entries.map(({ id }) => apiSend('DELETE', `/diary/entries/${id}`))),
+        apply: (day) => withoutEntries(day, placements),
+        undo: (day) => placements.reduce(withEntry, day),
+      },
+      { message: COPY_UNDONE },
+      COPY_NOT_UNDONE,
+    );
+  }
+
+  return { addEntry, updateEntry, deleteEntry, copyEntries };
 }

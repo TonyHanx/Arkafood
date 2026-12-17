@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { ApiError } from '../../lib/api';
 import { numberField, parseNumber, REQUIRED_MESSAGE } from '../../lib/numberField';
+import { textField } from '../../lib/textField';
 import type { NutrientValues } from '../diario/quantity';
 import type { FoodDetail, FoodInput } from './api';
 
@@ -20,10 +21,6 @@ export type NutrientsPer = FoodInput['nutrients_per'];
 export const MACROS_ERROR = 'root.macros';
 const KCAL_MISMATCH_KEY = 'confirm_kcal_mismatch';
 
-function text(max: number) {
-  return z.string().trim().min(1, REQUIRED_MESSAGE).max(max, `Usa como máximo ${max} caracteres.`);
-}
-
 const grams = numberField({ min: 0.1, max: 5000, decimals: 1, unit: 'g' });
 const labelGrams = numberField({ min: 0, max: MAX_LABEL_VALUE, decimals: 2, unit: 'g' });
 const animalPercent = numberField({ min: 1, max: 99, decimals: 0, unit: '%' });
@@ -35,9 +32,9 @@ const optionalGrams = z
 
 export const foodSchema = z
   .object({
-    name: text(80),
+    name: textField(80),
     category_id: z.string().min(1, 'Elige una categoría.'),
-    serving_label: text(40),
+    serving_label: textField(40),
     serving_g: grams,
     nutrients_per: z.enum(['serving', '100g']),
     kcal: numberField({ min: 0, max: MAX_LABEL_VALUE, decimals: 1, unit: 'kcal' }),
@@ -48,7 +45,7 @@ export const foodSchema = z
     alcohol_g: optionalGrams,
     protein_source: z.enum(PROTEIN_SOURCES).nullable(),
     animal_pct: z.string(),
-    extra_servings: z.array(z.object({ label: text(40), grams })).max(MAX_EXTRA_SERVINGS),
+    extra_servings: z.array(z.object({ label: textField(40), grams })).max(MAX_EXTRA_SERVINGS),
   })
   .transform((values, context) => {
     const { protein_source: source, animal_pct: percentText, ...rest } = values;

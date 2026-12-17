@@ -8,6 +8,7 @@ import { renderApp } from '../../test/renderApp';
 import { errorResponse } from '../../test/responses';
 
 const TODAY = '2026-09-24';
+const YESTERDAY = '2026-09-23';
 const SERVER_ERROR = 'Algo salió mal de nuestro lado. Vuelve a intentarlo en un momento.';
 const PAN_PATH = `/diary/entries/${PAN_ENTRY.id}`;
 
@@ -459,7 +460,7 @@ describe('deleting an entry', () => {
     expect(screen.getByText('Registro restaurado')).toBeInTheDocument();
     expect(
       meal('Desayuno')
-        .getAllByRole('button')
+        .getAllByRole('listitem')
         .map((row) => row.textContent),
     ).toEqual(['Pan francés × 2176 kcal', 'Huevo frito 98 kcal']);
     await waitFor(() =>
@@ -480,5 +481,141 @@ describe('deleting an entry', () => {
     );
     expect(mealHeadings()[0]).toBe('Desayuno274 kcal');
     expect(screen.getByText('1,964')).toBeInTheDocument();
+  });
+});
+
+describe('copying the day before', () => {
+  const yesterdaySpec = SPEC_DAY.map((item) => ({ ...item, date: YESTERDAY }));
+  const breakfastRows = ['Pan francés × 2176 kcal', 'Huevo frito 98 kcal'];
+
+  function rows(name: string) {
+    return meal(name)
+      .queryAllByRole('listitem')
+      .map((row) => row.textContent);
+  }
+
+  it('repeats yesterday\'s breakfast in one tap and takes it back with "Deshacer"', async () => {
+    const fetchMock = mockFetch(createDiaryApi(TODAY, yesterdaySpec));
+    await openToday();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Repetir el desayuno de ayer (274 kcal)' }),
+    );
+
+    await waitFor(() => expect(rows('Desayuno')).toEqual(breakfastRows));
+    expect(screen.getByRole('heading', { name: /^Desayuno/ })).toHaveFocus();
+    expect(screen.getByText('Desayuno copiado')).toBeInTheDocument();
+    expect(
+      meal('Almuerzo').getByRole('button', { name: 'Repetir el almuerzo de ayer (1,042 kcal)' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Copiar todo/ })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(sentBodies(fetchMock, 'POST', `/diary/${TODAY}/copy`)).toEqual([
+        { from_date: YESTERDAY, meal: 'breakfast' },
+      ]),
+    );
+
+    press('Deshacer');
+
+    expect(await screen.findByText('Copia deshecha')).toBeInTheDocument();
+    expect(rows('Desayuno')).toEqual([]);
+    await waitFor(() =>
+      expect(
+        ['entry-4', 'entry-5'].map(
+          (id) => sentBodies(fetchMock, 'DELETE', `/diary/entries/${id}`).length,
+        ),
+      ).toEqual([1, 1]),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Repetir el desayuno de ayer (274 kcal)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('copies the whole day while today is empty', async () => {
+    const fetchMock = mockFetch(createDiaryApi(TODAY, yesterdaySpec));
+    await openToday();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Copiar todo el día de ayer (1,316 kcal)' }),
+    );
+
+    await waitFor(() => expect(rows('Desayuno')).toEqual(breakfastRows));
+    expect(rows('Almuerzo')).toEqual(['Lomo saltado con arroz y papas fritas 1,042 kcal']);
+    expect(screen.getByText('Día copiado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Copiar todo/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('1,964')).toBeInTheDocument();
+    expect(sentBodies(fetchMock, 'POST', `/diary/${TODAY}/copy`)).toEqual([
+      { from_date: YESTERDAY },
+    ]);
+  });
+
+  it('copies from the day before the one on screen', async () => {
+    mockFetch(
+      createDiaryApi(
+        TODAY,
+        SPEC_DAY.map((item) => ({ ...item, date: '2026-09-22' })),
+      ),
+    );
+    renderApp(`/?fecha=${YESTERDAY}`);
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Repetir el desayuno del día anterior (274 kcal)',
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Copiar todo el día anterior (1,316 kcal)' }),
+    ).toBeInTheDocument();
+  });
+
+  it('offers nothing to repeat when the day before is empty', async () => {
+    mockFetch(createDiaryApi(TODAY, SPEC_DAY));
+    await openToday();
+    await screen.findByText('1,964');
+
+    expect(screen.queryByRole('button', { name: /^Repetir/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Copiar todo/ })).not.toBeInTheDocument();
+  });
+
+  it('takes the copy back when the API fails', async () => {
+    const respond = createDiaryApi(TODAY, yesterdaySpec);
+    let copyFailed = false;
+    mockFetch((url, request) => {
+      if (url.pathname.endsWith('/copy')) {
+        copyFailed = true;
+        return errorResponse(500, 'internal_error', SERVER_ERROR);
+      }
+      // After the failure the day does not load again: only the screen can take the copy back.
+      if (copyFailed && url.pathname === `/api/v1/diary/${TODAY}`) {
+        return new Promise<Response>(() => {});
+      }
+      return respond(url, request);
+    });
+    await openToday();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Repetir el desayuno de ayer (274 kcal)' }),
+    );
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      `No se copió el desayuno. ${SERVER_ERROR}`,
+    );
+    expect(rows('Desayuno')).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+  });
+
+  it('does not offer to save a meal with entries still on their way', async () => {
+    const respond = createDiaryApi(TODAY, yesterdaySpec);
+    mockFetch((url, request) =>
+      url.pathname.endsWith('/copy') ? new Promise<Response>(() => {}) : respond(url, request),
+    );
+    await openToday();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Repetir el desayuno de ayer (274 kcal)' }),
+    );
+
+    await waitFor(() => expect(rows('Desayuno')).toEqual(breakfastRows));
+    expect(meal('Desayuno').queryByRole('button', { name: 'Guardar esta comida' })).toBeNull();
   });
 });

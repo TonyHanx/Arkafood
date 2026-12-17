@@ -6,7 +6,7 @@ import {
   formatPercent,
 } from '../../lib/format';
 import type { DayProtein, DiaryDay } from './dayEntries';
-import { type Meal, mealName } from './meals';
+import { isFeminineMeal, type Meal, mealName, mealWithArticle } from './meals';
 import type { DiaryEntry, NutrientValues } from './quantity';
 
 export const PREVIOUS_DAY = 'Día anterior';
@@ -38,6 +38,31 @@ export const PROTEIN_TODAY = 'Tu proteína de hoy';
 export const PROTEIN_OF_THE_DAY = 'Tu proteína del día';
 export const TOP_PROTEIN_FOODS = 'Lo que más aportó';
 export const PROTEIN_BY_MEAL = 'En cada comida';
+export const DAY_COPIED = 'Día copiado';
+export const DAY_NOT_COPIED = 'No se copió el día.';
+export const COPY_UNDONE = 'Copia deshecha';
+export const COPY_NOT_UNDONE = 'No se deshizo la copia.';
+export const SAVE_MEAL = 'Guardar esta comida';
+export const SAVE_MEAL_TITLE = 'Guardar comida';
+export const SAVE_MEAL_LEAD =
+  'La encontrarás en Agregar, en Comidas guardadas, para registrarla otra vez en un toque.';
+export const MEAL_NAME = 'Nombre';
+export const SAVE_MEAL_SUBMIT = 'Guardar comida';
+export const SAVING = 'Guardando…';
+export const MEAL_SAVED = 'Comida guardada';
+export const SAVED_MEALS = 'Comidas guardadas';
+export const UNAVAILABLE = 'Ya no está disponible';
+export const NOTHING_AVAILABLE = 'Ninguno de sus alimentos sigue disponible.';
+export const ADDING = 'Agregando…';
+export const RENAME = 'Cambiar nombre';
+export const SAVE_NAME = 'Guardar nombre';
+export const CANCEL = 'Cancelar';
+export const DELETE_SAVED_MEAL = 'Eliminar comida';
+export const SAVED_MEAL_DELETED = 'Comida eliminada';
+export const SAVED_MEAL_NOT_DELETED = 'No se eliminó la comida.';
+export const SAVED_MEAL_RESTORED = 'Comida restaurada';
+export const SAVED_MEAL_NOT_RESTORED = 'No se restauró la comida.';
+export const MEAL_TOTAL = 'Total';
 
 function lowerCaseName(meal: Meal): string {
   return mealName(meal).toLowerCase();
@@ -49,6 +74,37 @@ export function addToMeal(meal: Meal): string {
 
 export function addedToMeal(meal: Meal): string {
   return `Agregado a ${lowerCaseName(meal)}`;
+}
+
+/** "Repetir el desayuno de ayer (274 kcal)". */
+export function repeatMeal(meal: Meal, kcal: number, isYesterday: boolean): string {
+  const when = isYesterday ? 'de ayer' : 'del día anterior';
+  return `Repetir ${mealWithArticle(meal)} ${when} (${formatKcal(kcal)})`;
+}
+
+export function copyDay(kcal: number, isYesterday: boolean): string {
+  const when = isYesterday ? 'de ayer' : 'anterior';
+  return `Copiar todo el día ${when} (${formatKcal(kcal)})`;
+}
+
+export function mealCopied(meal: Meal): string {
+  return `${mealName(meal)} ${isFeminineMeal(meal) ? 'copiada' : 'copiado'}`;
+}
+
+export function mealNotCopied(meal: Meal): string {
+  return `No se copió ${mealWithArticle(meal)}.`;
+}
+
+/** "Pan francés, Huevo frito y Palta". */
+export function foodList(names: string[]): string {
+  return new Intl.ListFormat('es', { type: 'conjunction' }).format(names);
+}
+
+/** What could not be added because the food was archived. */
+export function skippedFoods(names: string[]): string {
+  return names.length === 1
+    ? `${foodList(names)} ya no está disponible y no se agregó.`
+    : `${foodList(names)} ya no están disponibles y no se agregaron.`;
 }
 
 export function notAdded(foodName: string): string {
@@ -64,14 +120,21 @@ export function servingSize(servingLabel: string, servingG: number): string {
 }
 
 /** What follows the food name: "× 2" for servings, "(45 g)" for grams, nothing for one serving. */
-export function entryQuantity({ servings, quantity_g }: DiaryEntry): string {
+export function entryQuantity({
+  servings,
+  quantity_g,
+}: Pick<DiaryEntry, 'servings' | 'quantity_g'>): string {
   if (servings === null) {
     return `(${formatGrams(quantity_g)})`;
   }
   return servings === 1 ? '' : `× ${formatNumber(servings)}`;
 }
 
-export function macrosText({ protein_g, carbs_g, fat_g }: NutrientValues): string {
+export function macrosText({
+  protein_g,
+  carbs_g,
+  fat_g,
+}: Pick<NutrientValues, 'protein_g' | 'carbs_g' | 'fat_g'>): string {
   return (
     `${formatGrams(protein_g)} de proteína, ${formatGrams(carbs_g)} de carbohidratos ` +
     `y ${formatGrams(fat_g)} de grasa`

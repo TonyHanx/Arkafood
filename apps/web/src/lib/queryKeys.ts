@@ -17,6 +17,11 @@ export const foodKeys = {
   recent: ['diary', 'recent-foods'] as const,
 };
 
+export const savedMealKeys = {
+  /** Under foods: their totals use the current values, and editing or archiving a food changes them. */
+  all: ['foods', 'saved-meals'] as const,
+};
+
 export const weightKeys = {
   all: ['weights'] as const,
   until: (today: string) => ['weights', today] as const,

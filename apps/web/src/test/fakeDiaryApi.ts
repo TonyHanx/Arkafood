@@ -1,6 +1,7 @@
 import type { FoodDetail } from '../features/alimentos/api';
 import type { DiaryDay, Placement } from '../features/diario/dayEntries';
 import type { Meal } from '../features/diario/meals';
+import type { SavedMeal } from '../features/diario/savedMeals';
 import type { DiaryEntry } from '../features/diario/quantity';
 import { CASE_A_TARGETS } from './fakeAccountApi';
 import { CERVEZA, HUEVO_FRITO, LOMO_SALTADO, MI_WHEY, PAN_FRANCES, PECHUGA } from './fakeFoodsApi';
@@ -15,6 +16,9 @@ type Amount = { servings?: number; quantity_g?: number };
 type Serving = { label: string; grams: number };
 type MealEntry = Omit<Placement, 'index'>;
 type SavedEntry = MealEntry & { date: string; deleted: boolean };
+/** An entry of the day the fake API was made for, or of another day. */
+type InitialEntry = MealEntry & { date?: string };
+type StoredMeal = { meal: SavedMeal; deleted: boolean };
 
 function round(value: number, places: number): number {
   return Number(value.toFixed(places));
@@ -125,11 +129,161 @@ export function emptyDay(date: string): DiaryDay {
   return dayOf(date, []);
 }
 
-const DIARY_PATH = /^\/api\/v1\/diary\/([^/]+)(?:\/([^/]+))?(?:\/(restore))?$/;
+/** A saved meal made of these entries; the foods in `archived` are no longer available. */
+export function savedMealOf(
+  id: string,
+  name: string,
+  entries: DiaryEntry[],
+  archived: string[] = [],
+): SavedMeal {
+  const isAvailable = (entry: DiaryEntry) => !archived.includes(entry.food_id);
+  return {
+    id,
+    name,
+    items: entries.map((entry) => ({
+      food_id: entry.food_id,
+      food_name: entry.food_name,
+      quantity_g: entry.quantity_g,
+      servings: entry.servings,
+      serving_label: entry.serving_label,
+      serving_g: entry.serving_g,
+      kcal: entry.kcal,
+      protein_g: entry.protein_g,
+      available: isAvailable(entry),
+    })),
+    totals: macrosOf(entries.filter(isAvailable)),
+  };
+}
 
-/** Answers like the diary endpoints and remembers the entries. `initial` is what `date` has. */
-export function createDiaryApi(date: string, initial: MealEntry[] = []): FetchHandler {
-  const saved: SavedEntry[] = initial.map((item) => ({ ...item, date, deleted: false }));
+export const DESAYUNO_GYM = savedMealOf('saved-desayuno', 'Desayuno de gym', [
+  PAN_ENTRY,
+  HUEVO_ENTRY,
+]);
+
+const SAVED_MEAL_NAME_TAKEN = 'Ya tienes una comida guardada con ese nombre.';
+
+function sameName(a: string, b: string): boolean {
+  return a.trim().localeCompare(b.trim(), 'es', { sensitivity: 'base' }) === 0;
+}
+
+const DIARY_PATH = /^\/api\/v1\/diary\/([^/]+)(?:\/([^/]+))?(?:\/(restore))?$/;
+const SAVED_MEALS_PATH = /^\/api\/v1\/saved-meals(?:\/([^/]+))?(?:\/(restore|log))?$/;
+
+/**
+ * Answers like the diary and saved meal endpoints and remembers what changes. `initial` has
+ * the entries of `date`, unless an entry says its own date.
+ */
+export function createDiaryApi(
+  date: string,
+  initial: InitialEntry[] = [],
+  savedMeals: SavedMeal[] = [],
+): FetchHandler {
+  const saved: SavedEntry[] = initial.map((item) => ({ date, ...item, deleted: false }));
+  const meals: StoredMeal[] = savedMeals.map((meal) => ({ meal, deleted: false }));
+
+  function nextEntryId(): string {
+    return `entry-${saved.length + 1}`;
+  }
+
+  function copy(toDate: string, { from_date, meal }: { from_date: string; meal?: Meal }) {
+    const sources = saved.filter(
+      (item) => item.date === from_date && !item.deleted && (!meal || item.meal === meal),
+    );
+    if (sources.length === 0) {
+      return errorResponse(404, 'not_found', 'No hay registros para copiar.');
+    }
+    const copies = sources.map((source) => {
+      const copied = { ...source, date: toDate, entry: { ...source.entry, id: nextEntryId() } };
+      saved.push(copied);
+      return { ...copied.entry, date: toDate, meal: copied.meal };
+    });
+    return jsonResponse(copies, 201);
+  }
+
+  function nameTaken(name: string, except?: string): Response | undefined {
+    const taken = meals.some(
+      ({ meal, deleted }) => !deleted && meal.id !== except && sameName(meal.name, name),
+    );
+    return taken
+      ? errorResponse(409, 'conflict', SAVED_MEAL_NAME_TAKEN, { name: SAVED_MEAL_NAME_TAKEN })
+      : undefined;
+  }
+
+  function saveMeal({ name, ...from }: { name: string; date: string; meal: Meal }): Response {
+    const entries = saved
+      .filter((item) => item.date === from.date && item.meal === from.meal && !item.deleted)
+      .map(({ entry }) => entry);
+    if (entries.length === 0) {
+      return errorResponse(404, 'not_found', 'Esa comida no tiene alimentos para guardar.');
+    }
+    const meal = savedMealOf(`saved-${meals.length + 1}`, name, entries);
+    meals.push({ meal, deleted: false });
+    return jsonResponse(meal, 201);
+  }
+
+  function logMeal(stored: StoredMeal, body: { date: string; meal: Meal }): Response {
+    const available = stored.meal.items.filter((item) => item.available);
+    if (available.length === 0) {
+      return errorResponse(409, 'conflict', 'Ninguno de sus alimentos sigue disponible.');
+    }
+    const entries = available.map((item) => {
+      const food = FOODS.find(({ id }) => id === item.food_id) as FoodDetail;
+      const amount =
+        item.servings === null ? { quantity_g: item.quantity_g } : { servings: item.servings };
+      const entry = entryOf(food, nextEntryId(), amount, {
+        label: item.serving_label,
+        grams: item.serving_g,
+      });
+      saved.push({ ...body, deleted: false, entry });
+      return { ...entry, ...body };
+    });
+    const skipped = stored.meal.items
+      .filter((item) => !item.available)
+      .map(({ food_id, food_name }) => ({ food_id, food_name }));
+    return jsonResponse({ entries, skipped }, 201);
+  }
+
+  function answerSavedMeals(
+    id: string | undefined,
+    action: string | undefined,
+    method: string,
+    body: unknown,
+  ) {
+    if (!id) {
+      if (method === 'POST') {
+        const data = body as Parameters<typeof saveMeal>[0];
+        return nameTaken(data.name) ?? saveMeal(data);
+      }
+      const active = meals.filter(({ deleted }) => !deleted).map(({ meal }) => meal);
+      return jsonResponse(active.sort((a, b) => a.name.localeCompare(b.name, 'es')));
+    }
+    const stored = meals.find(({ meal }) => meal.id === id);
+    if (!stored || (stored.deleted && action !== 'restore')) {
+      return errorResponse(404, 'not_found', 'No encontramos esa comida guardada.');
+    }
+    if (method === 'DELETE') {
+      stored.deleted = true;
+      return new Response(null, { status: 204 });
+    }
+    if (action === 'log') {
+      return logMeal(stored, body as Parameters<typeof logMeal>[1]);
+    }
+    if (action === 'restore') {
+      const taken = stored.deleted ? nameTaken(stored.meal.name) : undefined;
+      if (taken) {
+        return taken;
+      }
+      stored.deleted = false;
+      return jsonResponse(stored.meal);
+    }
+    const { name } = body as { name: string };
+    const taken = nameTaken(name, id);
+    if (taken) {
+      return taken;
+    }
+    stored.meal = { ...stored.meal, name };
+    return jsonResponse(stored.meal);
+  }
 
   function create(
     data: Amount & { date: string; meal: Meal; food_id: string; serving_id?: string },
@@ -139,7 +293,7 @@ export function createDiaryApi(date: string, initial: MealEntry[] = []): FetchHa
       return errorResponse(404, 'not_found', 'No encontramos ese alimento.');
     }
     const serving = food.extra_servings.find(({ id }) => id === data.serving_id);
-    const entry = entryOf(food, `entry-${saved.length + 1}`, data, serving);
+    const entry = entryOf(food, nextEntryId(), data, serving);
     saved.push({ date: data.date, meal: data.meal, deleted: false, entry });
     return jsonResponse({ ...entry, date: data.date, meal: data.meal }, 201);
   }
@@ -154,11 +308,18 @@ export function createDiaryApi(date: string, initial: MealEntry[] = []): FetchHa
   }
 
   return (url, { method, body }) => {
+    const savedMeal = SAVED_MEALS_PATH.exec(url.pathname);
+    if (savedMeal) {
+      return answerSavedMeals(savedMeal[1], savedMeal[2], method, body);
+    }
     const match = DIARY_PATH.exec(url.pathname);
     if (!match) {
       return undefined;
     }
     const [, resource = '', entryId, action] = match;
+    if (resource !== 'entries' && entryId === 'copy') {
+      return copy(resource, body as Parameters<typeof copy>[1]);
+    }
     if (resource !== 'entries') {
       return jsonResponse(dayOf(resource, saved));
     }

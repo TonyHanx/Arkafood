@@ -1,21 +1,24 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useSearchParams } from 'react-router';
 
+import { secondaryButton, textButton } from '../../components/buttonStyles';
 import { EstadoError } from '../../components/EstadoError';
-import { formatDayTitle } from '../../lib/dates';
+import { addDays, formatDayTitle } from '../../lib/dates';
 import { useDelayedFlag } from '../../lib/useDelayedFlag';
 import { useToday } from '../../lib/useToday';
-import { useDay } from './api';
-import type { DiaryDay, Placement } from './dayEntries';
+import { useDay, usePreviousDay } from './api';
+import type { DiaryDay, DiaryMeal, Placement } from './dayEntries';
 import { HojaEditar } from './HojaEditar';
+import { HojaGuardarComida } from './HojaGuardarComida';
 import { type Meal, mealSlug } from './meals';
 import { NavegadorFecha } from './NavegadorFecha';
 import { addPath, dayFromParams } from './navigation';
 import { ProteinaDia } from './ProteinaDia';
 import { ResumenDia } from './ResumenDia';
 import { SeccionComida } from './SeccionComida';
-import { spokenSummary } from './texts';
+import { copyDay, repeatMeal, SAVE_MEAL, spokenSummary } from './texts';
+import { isPendingEntry, useDiaryActions } from './useDiaryActions';
 import { useLastSeenDay } from './useLastSeenDay';
 
 const SKELETON_DELAY_MS = 300;
@@ -65,6 +68,13 @@ type DiaProps = {
 
 function Dia({ day, today }: DiaProps) {
   const [editing, setEditing] = useState<Placement | null>(null);
+  const [saving, setSaving] = useState<Meal | null>(null);
+  const { copyEntries } = useDiaryActions(day.date);
+  const previousDate = addDays(day.date, -1);
+  const previous = usePreviousDay(previousDate).data;
+  const previousMeals = previous?.meals.filter(({ entries }) => entries.length > 0) ?? [];
+  const isEmpty = day.meals.every(({ entries }) => entries.length === 0);
+  const isYesterday = day.date === today;
   const lastSeen = useLastSeenDay(day);
   const [seenIds] = useState(
     () => lastSeen && new Set(lastSeen.meals.flatMap(({ entries }) => entries.map(({ id }) => id))),
@@ -74,6 +84,41 @@ function Dia({ day, today }: DiaProps) {
   function closeAndFocus(meal: Meal) {
     flushSync(() => setEditing(null));
     document.getElementById(mealHeadingId(meal))?.focus();
+  }
+
+  // The button goes away with the copy, so the focus moves to the meal that received it.
+  function copy(meals: DiaryMeal[], meal?: Meal) {
+    copyEntries(previousDate, meals, meal);
+    const [first] = meals;
+    if (first) {
+      document.getElementById(mealHeadingId(first.meal))?.focus();
+    }
+  }
+
+  function mealAction({ meal, entries }: DiaryMeal): ReactNode {
+    if (entries.length > 0) {
+      // A saved meal is made from what the API has, not from entries still on their way.
+      return (
+        !entries.some(isPendingEntry) && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            className={textButton}
+            onClick={() => setSaving(meal)}
+          >
+            {SAVE_MEAL}
+          </button>
+        )
+      );
+    }
+    const source = previousMeals.find((previousMeal) => previousMeal.meal === meal);
+    return (
+      source && (
+        <button type="button" className={textButton} onClick={() => copy([source], meal)}>
+          {repeatMeal(meal, source.totals.kcal, isYesterday)}
+        </button>
+      )
+    );
   }
 
   return (
@@ -86,6 +131,15 @@ function Dia({ day, today }: DiaProps) {
         )}
       </div>
       <div className="mt-8 lg:mt-0">
+        {isEmpty && previous && previousMeals.length > 0 && (
+          <button
+            type="button"
+            className={`${secondaryButton} mb-6 w-full`}
+            onClick={() => copy(previousMeals)}
+          >
+            {copyDay(previous.totals.kcal, isYesterday)}
+          </button>
+        )}
         {day.meals.map((meal) => (
           <SeccionComida
             key={meal.meal}
@@ -94,6 +148,7 @@ function Dia({ day, today }: DiaProps) {
             addTo={addPath(meal.meal, day.date, today)}
             isNewEntry={(id) => seenIds !== undefined && !seenIds.has(id)}
             onSelectEntry={setEditing}
+            action={mealAction(meal)}
           />
         ))}
       </div>
@@ -104,6 +159,9 @@ function Dia({ day, today }: DiaProps) {
           onDone={closeAndFocus}
           onClose={() => setEditing(null)}
         />
+      )}
+      {saving && (
+        <HojaGuardarComida date={day.date} meal={saving} onClose={() => setSaving(null)} />
       )}
     </div>
   );

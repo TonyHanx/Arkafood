@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { textButton } from '../../components/buttonStyles';
@@ -14,9 +15,18 @@ type Props = {
   addTo: string;
   isNewEntry: (entryId: string) => boolean;
   onSelectEntry: (placement: Placement) => void;
+  /** Next to "Agregar a …": repeat it from the day before, or save it. */
+  action?: ReactNode;
 };
 
-export function SeccionComida({ meal, headingId, addTo, isNewEntry, onSelectEntry }: Props) {
+export function SeccionComida({
+  meal,
+  headingId,
+  addTo,
+  isNewEntry,
+  onSelectEntry,
+  action,
+}: Props) {
   const { meal: name, entries, totals } = meal;
   const isEmpty = entries.length === 0;
 
@@ -51,9 +61,12 @@ export function SeccionComida({ meal, headingId, addTo, isNewEntry, onSelectEntr
           ))}
         </ul>
       )}
-      <Link to={addTo} className={textButton}>
-        {addToMeal(name)}
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-5">
+        <Link to={addTo} className={textButton}>
+          {addToMeal(name)}
+        </Link>
+        {action}
+      </div>
     </section>
   );
 }

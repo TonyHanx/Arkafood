@@ -6,6 +6,8 @@ export type Meal = components['schemas']['DiaryMeal']['meal'];
 type MealInfo = {
   meal: Meal;
   name: string;
+  /** "el desayuno", "la cena". */
+  article: 'el' | 'la';
   /** Value of "comida" in the URL. */
   slug: string;
   /** Suggested until this time in Lima, not included (spec 4.6). */
@@ -13,11 +15,17 @@ type MealInfo = {
 };
 
 export const MEALS: readonly MealInfo[] = [
-  { meal: 'breakfast', name: 'Desayuno', slug: 'desayuno', until: '10:30' },
-  { meal: 'mid_morning', name: 'Media mañana', slug: 'media-manana', until: '12:30' },
-  { meal: 'lunch', name: 'Almuerzo', slug: 'almuerzo', until: '16:00' },
-  { meal: 'afternoon_snack', name: 'Lonche', slug: 'lonche', until: '19:00' },
-  { meal: 'dinner', name: 'Cena', slug: 'cena', until: '24:00' },
+  { meal: 'breakfast', name: 'Desayuno', article: 'el', slug: 'desayuno', until: '10:30' },
+  {
+    meal: 'mid_morning',
+    name: 'Media mañana',
+    article: 'la',
+    slug: 'media-manana',
+    until: '12:30',
+  },
+  { meal: 'lunch', name: 'Almuerzo', article: 'el', slug: 'almuerzo', until: '16:00' },
+  { meal: 'afternoon_snack', name: 'Lonche', article: 'el', slug: 'lonche', until: '19:00' },
+  { meal: 'dinner', name: 'Cena', article: 'la', slug: 'cena', until: '24:00' },
 ];
 
 function mealInfo(meal: Meal): MealInfo {
@@ -30,6 +38,16 @@ function mealInfo(meal: Meal): MealInfo {
 
 export function mealName(meal: Meal): string {
   return mealInfo(meal).name;
+}
+
+/** "el desayuno", "la media mañana". */
+export function mealWithArticle(meal: Meal): string {
+  const { article, name } = mealInfo(meal);
+  return `${article} ${name.toLowerCase()}`;
+}
+
+export function isFeminineMeal(meal: Meal): boolean {
+  return mealInfo(meal).article === 'la';
 }
 
 export function mealSlug(meal: Meal): string {

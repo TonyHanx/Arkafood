@@ -320,6 +320,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/diary/{date}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copiar los registros de otro día
+         * @description Copia a esta fecha los registros de `from_date`, cada uno en su tiempo de comida, o solo los de `meal`. Repite cada registro tal cual, aunque el alimento ya esté archivado: es lo que se comió.
+         */
+        post: operations["copy_entries_api_v1_diary__date__copy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/diary/entries": {
         parameters: {
             query?: never;
@@ -372,6 +392,85 @@ export interface paths {
         put?: never;
         /** Deshacer la eliminación de un registro */
         post: operations["restore_entry_api_v1_diary_entries__entry_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tus comidas guardadas */
+        get: operations["list_saved_meals_api_v1_saved_meals_get"];
+        put?: never;
+        /**
+         * Guardar una comida del diario
+         * @description Guarda los alimentos de ese tiempo de comida con sus cantidades, salvo los archivados.
+         */
+        post: operations["create_saved_meal_api_v1_saved_meals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-meals/{meal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Eliminar una comida guardada
+         * @description `restore` la devuelve tal como estaba.
+         */
+        delete: operations["delete_saved_meal_api_v1_saved_meals__meal_id__delete"];
+        options?: never;
+        head?: never;
+        /** Cambiar el nombre de una comida guardada */
+        patch: operations["rename_saved_meal_api_v1_saved_meals__meal_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/saved-meals/{meal_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deshacer la eliminación de una comida guardada */
+        post: operations["restore_saved_meal_api_v1_saved_meals__meal_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-meals/{meal_id}/log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Registrar una comida guardada
+         * @description Registra cada alimento con sus valores actuales. Los archivados no se agregan y vuelven en `skipped`.
+         */
+        post: operations["log_saved_meal_api_v1_saved_meals__meal_id__log_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -598,6 +697,25 @@ export interface components {
              * @description Porcentaje sobre los días con registros.
              */
             pct: number;
+        };
+        /**
+         * DiaryCopy
+         * @example {
+         *       "from_date": "2026-09-23",
+         *       "meal": "breakfast"
+         *     }
+         */
+        DiaryCopy: {
+            /**
+             * From Date
+             * Format: date
+             */
+            from_date: string;
+            /**
+             * Meal
+             * @description Solo ese tiempo de comida. Sin él, el día entero.
+             */
+            meal?: ("breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner") | null;
         };
         /**
          * DiaryDay
@@ -1586,6 +1704,168 @@ export interface components {
             display_name: string;
         };
         /**
+         * SavedMealCreate
+         * @description Saves the foods of one meal of the diary, with their amounts.
+         * @example {
+         *       "date": "2026-09-24",
+         *       "meal": "breakfast",
+         *       "name": "Desayuno de gym"
+         *     }
+         */
+        SavedMealCreate: {
+            /** Name */
+            name: string;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+        };
+        /** SavedMealItemResponse */
+        SavedMealItemResponse: {
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /**
+             * Food Name
+             * @description El nombre actual del alimento.
+             */
+            food_name: string;
+            /** Quantity G */
+            quantity_g: number;
+            /**
+             * Servings
+             * @description Null si se guardó en gramos.
+             */
+            servings: number | null;
+            /** Serving Label */
+            serving_label: string;
+            /** Serving G */
+            serving_g: number;
+            /**
+             * Kcal
+             * @description Con los valores actuales del alimento.
+             */
+            kcal: number;
+            /** Protein G */
+            protein_g: number;
+            /**
+             * Available
+             * @description False si el alimento se archivó: no se registra ni cuenta en los totales.
+             */
+            available: boolean;
+        };
+        /**
+         * SavedMealLog
+         * @example {
+         *       "date": "2026-09-24",
+         *       "meal": "breakfast"
+         *     }
+         */
+        SavedMealLog: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Meal
+             * @enum {string}
+             */
+            meal: "breakfast" | "mid_morning" | "lunch" | "afternoon_snack" | "dinner";
+        };
+        /**
+         * SavedMealLogResult
+         * @example {
+         *       "entries": [
+         *         {
+         *           "alcohol_g": 0,
+         *           "animal_protein_g": 0,
+         *           "carbs_g": 31.62,
+         *           "date": "2026-09-24",
+         *           "fat_g": 2.58,
+         *           "fiber_g": 1.38,
+         *           "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *           "food_name": "Pan francés",
+         *           "id": "3b1f8a52-6a0e-4d0c-8a3e-2f6a3d3c5b21",
+         *           "kcal": 175.8,
+         *           "meal": "breakfast",
+         *           "protein_g": 5.94,
+         *           "quantity_g": 60,
+         *           "serving_g": 30,
+         *           "serving_label": "1 unidad",
+         *           "servings": 2
+         *         }
+         *       ],
+         *       "skipped": []
+         *     }
+         */
+        SavedMealLogResult: {
+            /** Entries */
+            entries: components["schemas"]["DiaryEntryResponse"][];
+            /**
+             * Skipped
+             * @description Los alimentos archivados, que no se agregaron.
+             */
+            skipped: components["schemas"]["SkippedFood"][];
+        };
+        /**
+         * SavedMealRename
+         * @example {
+         *       "name": "Desayuno de semana"
+         *     }
+         */
+        SavedMealRename: {
+            /** Name */
+            name: string;
+        };
+        /**
+         * SavedMealResponse
+         * @example {
+         *       "id": "7d4c1a2e-5b8f-4e3a-9c61-0a2b3c4d5e6f",
+         *       "items": [
+         *         {
+         *           "available": true,
+         *           "food_id": "0f6f4c1e-8f0b-4c39-9a55-6f2f6d1f7a10",
+         *           "food_name": "Pan francés",
+         *           "kcal": 175.8,
+         *           "protein_g": 5.94,
+         *           "quantity_g": 60,
+         *           "serving_g": 30,
+         *           "serving_label": "1 unidad",
+         *           "servings": 2
+         *         }
+         *       ],
+         *       "name": "Desayuno de gym",
+         *       "totals": {
+         *         "carbs_g": 31.6,
+         *         "fat_g": 2.6,
+         *         "kcal": 175.8,
+         *         "protein_g": 5.9
+         *       }
+         *     }
+         */
+        SavedMealResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["SavedMealItemResponse"][];
+            /** @description De los alimentos disponibles, con sus valores de hoy. */
+            totals: components["schemas"]["MacroTotals"];
+        };
+        /**
          * SessionResponse
          * @example {
          *       "user": {
@@ -1597,6 +1877,16 @@ export interface components {
          */
         SessionResponse: {
             user: components["schemas"]["UserResponse"];
+        };
+        /** SkippedFood */
+        SkippedFood: {
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Food Name */
+            food_name: string;
         };
         /**
          * StatsSummary
@@ -3392,6 +3682,86 @@ export interface operations {
             };
         };
     };
+    copy_entries_api_v1_diary__date__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                date: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaryCopy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaryEntryResponse"][];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No hay registros para copiar. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No hay registros para copiar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "from_date": "Elige otro día para copiar."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     create_entry_api_v1_diary_entries_post: {
         parameters: {
             query?: never;
@@ -3691,6 +4061,508 @@ export interface operations {
                      *         "message": "Revisa los datos enviados.",
                      *         "details": {
                      *           "entry_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_saved_meals_api_v1_saved_meals_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedMealResponse"][];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_saved_meal_api_v1_saved_meals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedMealCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedMealResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Esa comida no tiene alimentos para guardar. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "Esa comida no tiene alimentos para guardar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes una comida guardada con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes una comida guardada con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes una comida guardada con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "name": "Este campo es obligatorio."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_saved_meal_api_v1_saved_meals__meal_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos esa comida guardada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos esa comida guardada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "meal_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    rename_saved_meal_api_v1_saved_meals__meal_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedMealRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedMealResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos esa comida guardada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos esa comida guardada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes una comida guardada con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes una comida guardada con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes una comida guardada con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "meal_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    restore_saved_meal_api_v1_saved_meals__meal_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedMealResponse"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos esa comida guardada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos esa comida guardada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ya tienes una comida guardada con ese nombre. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ya tienes una comida guardada con ese nombre.",
+                     *         "details": {
+                     *           "name": "Ya tienes una comida guardada con ese nombre."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "meal_id": "Debe ser un identificador válido."
+                     *         }
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    log_saved_meal_api_v1_saved_meals__meal_id__log_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                meal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedMealLog"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavedMealLogResult"];
+                };
+            };
+            /** @description Inicia sesión para continuar. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "unauthorized",
+                     *         "message": "Inicia sesión para continuar."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No encontramos esa comida guardada. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "not_found",
+                     *         "message": "No encontramos esa comida guardada."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ninguno de sus alimentos sigue disponible. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "conflict",
+                     *         "message": "Ninguno de sus alimentos sigue disponible."
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Revisa los datos enviados. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "error": {
+                     *         "code": "validation_error",
+                     *         "message": "Revisa los datos enviados.",
+                     *         "details": {
+                     *           "date": "No puedes registrar comidas en una fecha futura."
                      *         }
                      *       }
                      *     }

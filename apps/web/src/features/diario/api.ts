@@ -13,6 +13,14 @@ export function useDay(date: string) {
   });
 }
 
+/** The day before the one on screen, to offer copying it. It shares the cache of `useDay`. */
+export function usePreviousDay(date: string) {
+  return useQuery({
+    queryKey: diaryKeys.day(date),
+    queryFn: ({ signal }) => apiGet<DiaryDay>(`/diary/${date}`, {}, signal),
+  });
+}
+
 /** A change shown before the API confirms it, with the way to take back only that change. */
 export type DiaryChange = {
   date: string;
