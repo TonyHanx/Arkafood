@@ -1,7 +1,7 @@
 ﻿id,nombre,categoria,estado,kcal,proteina_g,carbohidratos_g,grasa_g,fibra_g,alcohol_g,porcion_desc,porcion_g,proteina_animal_pct,grupo_proteina,alto_en_proteina,alias,origen_dato,notas
 ceviche_completo,"Ceviche de pescado con camote, choclo y cancha",platos_fondo,preparado,87.5,7.71,12.12,1.07,1.58,0,1 plato,,82,animal,true,ceviche con camote|ceviche con choclo|cebiche,receta,
 lomo_saltado,Lomo saltado con arroz y papas fritas,platos_fondo,preparado,174.3,7.76,18.78,7.56,1.31,0,1 plato,,75,mixta,false,lomo saltado|saltado de carne|lomito saltado,receta,
-aji_gallina,Ají de gallina con arroz y papa,platos_fondo,preparado,163.8,8.87,16.9,6.68,0.96,0,1 plato,,80,mixta,true,ají de gallina|ají de pollo,receta,
+aji_gallina,Ají de gallina con arroz y papa,platos_fondo,preparado,163.8,8.87,16.9,6.68,0.96,0,1 plato,,80,animal,true,ají de gallina|ají de pollo,receta,
 arroz_con_pollo,Arroz con pollo (con presa y salsa criolla),platos_fondo,preparado,149.6,7.46,15.83,6.12,0.92,0,1 plato,,75,mixta,false,arroz con pollo|arroz verde,receta,
 seco_res_frejoles,Seco de res con frejoles y arroz,platos_fondo,preparado,165.9,9.43,16.89,6.91,2.65,0,1 plato,,63,mixta,true,seco con frejoles|seco de carne|seco de res,receta,
 tallarines_verdes_bistec,Tallarines verdes con bistec,platos_fondo,preparado,165.6,10.97,16.91,5.92,1.15,0,1 plato,,71,mixta,true,tallarines verdes|tallarín verde,receta,

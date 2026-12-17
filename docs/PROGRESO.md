@@ -146,6 +146,7 @@ Formato: fecha, decisión y motivo.
 - 2026-12-17: Eliminar una comida guardada es un borrado lógico con `restore`, como los registros del diario, para que "Deshacer" la devuelva igual. Por eso `saved_meals` suma `deleted_at` y `updated_at` a lo que decía la sección 6.
 - 2026-12-17: Guardar un tiempo de comida sin alimentos disponibles da 404, como copiar sin registros. Registrar una comida guardada cuyos alimentos están todos archivados da 409: la comida existe, pero hoy no se puede registrar.
 - 2026-12-17: Las comidas guardadas se listan por nombre, sin contar mayúsculas ni tildes, y el nombre admite hasta 60 caracteres.
+- 2026-12-17: El dataset asigna el grupo de proteína con el `proteina_animal_pct` entero que guarda, y no con el valor sin redondear, para que cada fila cumpla la misma regla que la API. Solo cambió `aji_gallina` (79.6 %, guardado como 80 %), de "mixta" a "animal"; el pan con chicharrón y el pan con pollo (79.4 %) siguen como "mixta". La prueba que lo tenía como excepción ya no admite ninguna.
 
 ## Pendientes y deuda técnica
 
@@ -172,4 +173,4 @@ Más adelante:
 
 ## Problemas conocidos
 
-- Dataset: `aji_gallina` tiene `proteina_animal_pct` = 80 pero `grupo_proteina` = "mixta". No es un error del cálculo: el script asigna el grupo con el valor sin redondear (79.6 %) y el JSON guarda 80. Es la única fila así; la prueba `test_protein_group_matches_the_dataset` la deja como excepción conocida. Pendiente de decidir si se guarda el % con un decimal, se cambia el grupo o se deja como está.
+- (vacío)

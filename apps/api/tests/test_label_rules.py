@@ -119,15 +119,10 @@ def test_high_protein_matches_the_dataset(food_dataset: FoodDataset) -> None:
 
 
 def test_protein_group_matches_the_dataset(food_dataset: FoodDataset) -> None:
-    different = [
-        food.slug
-        for food in food_dataset.foods
-        if protein_group(food.protein_g, food.animal_protein_pct) != food.protein_group
-    ]
-
-    # Recipes get their group from the unrounded share, and the file keeps it rounded:
-    # ají de gallina has 79.6 % of animal protein, saved as 80 %, so it stays "mixta".
-    assert different == ["aji_gallina"]
+    for food in food_dataset.foods:
+        assert protein_group(food.protein_g, food.animal_protein_pct) == food.protein_group, (
+            food.slug
+        )
 
 
 def test_every_food_of_the_dataset_would_pass_the_label_checks(food_dataset: FoodDataset) -> None:

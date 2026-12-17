@@ -266,7 +266,10 @@ def completar_base(filas: list[dict]) -> None:
 def completar_derivados(filas: list[dict]) -> None:
     for f in filas:
         _completar_vacios(f)
-        f["grupo_proteina"] = grupo_proteina(f["proteina_g"], f["proteina_animal_pct"])
+        # Se clasifica con el % entero que se guarda, para que la fila no se contradiga.
+        f["grupo_proteina"] = grupo_proteina(
+            f["proteina_g"], round(f["proteina_animal_pct"])
+        )
         f["alto_en_proteina"] = alto_en_proteina(f)
 
 

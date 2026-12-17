@@ -30,7 +30,7 @@ Todos los nutrientes están **por 100 g de porción comestible**. En bebidas se 
 | `porcion_desc` | texto | Porción típica en lenguaje casero ("1 unidad", "1 taza", "1 plato"). |
 | `porcion_g` | número | Gramos de esa porción. |
 | `proteina_animal_pct` | 0–100 | Porcentaje de la proteína que es de origen animal. En recetas se calcula. |
-| `grupo_proteina` | derivado | `animal` (≥ 80 %), `vegetal` (≤ 20 %), `mixta`, o vacío si hay < 1 g de proteína por 100 g. |
+| `grupo_proteina` | derivado | `animal` (≥ 80 %), `vegetal` (≤ 20 %), `mixta`, o vacío si hay < 1 g de proteína por 100 g. Se calcula con el `proteina_animal_pct` entero que se guarda. |
 | `alto_en_proteina` | derivado | `true` si más del 20 % de las kcal vienen de proteína y la porción típica aporta ≥ 5 g. |
 | `alias` | lista | Sinónimos de búsqueda separados por barra vertical ("aguacate", "cebiche", "chela"). |
 | `origen_dato` | texto | `referencia`, `estimado` o `receta` (ver abajo). |

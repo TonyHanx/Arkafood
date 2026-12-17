@@ -1,7 +1,7 @@
 {
   "meta": {
     "nombre": "Base de alimentos peruanos de ArkaFood",
-    "version": "sha256-a971612fab98",
+    "version": "sha256-93aafaad184a",
     "unidad_base": "Valores por 100 g de porción comestible; en bebidas 100 ml ≈ 100 g.",
     "carbohidratos": "Totales (incluyen fibra).",
     "origen_dato": {
@@ -177,7 +177,7 @@
       "porcion_desc": "1 plato",
       "porcion_g": 567,
       "proteina_animal_pct": 80,
-      "grupo_proteina": "mixta",
+      "grupo_proteina": "animal",
       "alto_en_proteina": true,
       "alias": [
         "ají de gallina",
