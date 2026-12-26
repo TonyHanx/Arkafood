@@ -231,6 +231,7 @@ const NUTRIENTS = ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'fiber_g', 'alcohol_
 export function toSummary(food: FoodDetail): FoodSummary {
   const { id, name, category_id, serving_label, serving_g, high_protein, protein_group } = food;
   const { animal_protein_pct, per_100g, per_serving, is_favorite, extra_servings } = food;
+  const { data_origin } = food;
   return {
     id,
     name,
@@ -244,6 +245,7 @@ export function toSummary(food: FoodDetail): FoodSummary {
     per_serving,
     is_favorite,
     extra_servings,
+    data_origin,
   };
 }
 

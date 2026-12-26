@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MI_WHEY } from '../../test/fakeFoodsApi';
 import {
   backToSearch,
-  cameFromDetail,
+  cameFromApp,
   editLinkState,
   foodLinkState,
   foodToAdd,
@@ -51,10 +51,10 @@ describe('foodToAdd', () => {
   );
 });
 
-describe('cameFromDetail', () => {
+describe('cameFromApp', () => {
   it('knows when the edit form was opened from the detail', () => {
-    expect(cameFromDetail(editLinkState('/agregar?q=whey'))).toBe(true);
-    expect(cameFromDetail(foodLinkState('?q=whey'))).toBe(false);
-    expect(cameFromDetail(null)).toBe(false);
+    expect(cameFromApp(editLinkState('/agregar?q=whey'))).toBe(true);
+    expect(cameFromApp(foodLinkState('?q=whey'))).toBe(false);
+    expect(cameFromApp(null)).toBe(false);
   });
 });

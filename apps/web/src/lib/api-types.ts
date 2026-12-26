@@ -1191,15 +1191,16 @@ export interface components {
              */
             extra_servings: components["schemas"]["ExtraServing"][];
             /**
+             * Data Origin
+             * @description "usuario" si es un alimento propio.
+             * @enum {string}
+             */
+            data_origin: "referencia" | "estimado" | "receta" | "usuario";
+            /**
              * State
              * @enum {string}
              */
             state: "crudo" | "cocido" | "frito" | "preparado" | "fresco" | "procesado" | "bebida";
-            /**
-             * Data Origin
-             * @enum {string}
-             */
-            data_origin: "referencia" | "estimado" | "receta" | "usuario";
             /** Notes */
             notes: string | null;
             /**
@@ -1295,6 +1296,7 @@ export interface components {
          *         {
          *           "animal_protein_pct": 75,
          *           "category_id": "platos_fondo",
+         *           "data_origin": "receta",
          *           "extra_servings": [],
          *           "high_protein": false,
          *           "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
@@ -1395,6 +1397,12 @@ export interface components {
              * @description Otras porciones además de la típica. Solo en alimentos propios.
              */
             extra_servings: components["schemas"]["ExtraServing"][];
+            /**
+             * Data Origin
+             * @description "usuario" si es un alimento propio.
+             * @enum {string}
+             */
+            data_origin: "referencia" | "estimado" | "receta" | "usuario";
         };
         /**
          * HealthResponse
@@ -1609,6 +1617,7 @@ export interface components {
          * @example {
          *       "animal_protein_pct": 75,
          *       "category_id": "platos_fondo",
+         *       "data_origin": "receta",
          *       "extra_servings": [],
          *       "high_protein": false,
          *       "id": "5f0c6a52-3c1e-4d43-9a57-0d6f2b7b8e11",
@@ -1684,6 +1693,12 @@ export interface components {
              * @description Otras porciones además de la típica. Solo en alimentos propios.
              */
             extra_servings: components["schemas"]["ExtraServing"][];
+            /**
+             * Data Origin
+             * @description "usuario" si es un alimento propio.
+             * @enum {string}
+             */
+            data_origin: "referencia" | "estimado" | "receta" | "usuario";
             /** @description La cantidad de la última vez. */
             last_amount: components["schemas"]["LastAmount"];
         };

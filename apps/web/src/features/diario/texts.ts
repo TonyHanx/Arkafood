@@ -4,7 +4,9 @@ import {
   formatKcalNumber,
   formatNumber,
   formatPercent,
+  towardGoal,
 } from '../../lib/format';
+import type { DialState } from '../../components/dial';
 import type { DayProtein, DiaryDay } from './dayEntries';
 import { isFeminineMeal, type Meal, mealName, mealWithArticle } from './meals';
 import type { DiaryEntry, NutrientValues } from './quantity';
@@ -63,6 +65,11 @@ export const SAVED_MEAL_NOT_DELETED = 'No se eliminó la comida.';
 export const SAVED_MEAL_RESTORED = 'Comida restaurada';
 export const SAVED_MEAL_NOT_RESTORED = 'No se restauró la comida.';
 export const MEAL_TOTAL = 'Total';
+export const KCAL_LEFT = 'kcal restantes';
+export const KCAL_OVER = 'kcal de más';
+export const KCAL_EATEN = 'Llevas';
+export const GOAL_MET = 'Cumplida';
+export const MACRO_NAMES = { protein: 'Proteína', carbs: 'Carbohidratos', fat: 'Grasa' } as const;
 
 function lowerCaseName(meal: Meal): string {
   return mealName(meal).toLowerCase();
@@ -141,22 +148,40 @@ export function macrosText({
   );
 }
 
-export function headlineLabel(remainingKcal: number): string {
-  return Math.round(remainingKcal) < 0 ? 'Te pasaste por' : 'Te quedan';
+/** Whole kcal eaten and left, as the summary shows them: they always add up to the target. */
+export function kcalOnScreen(eatenKcal: number, targetKcal: number) {
+  const eaten = Math.round(towardGoal(eatenKcal, targetKcal));
+  return { eaten, left: targetKcal - eaten };
 }
 
-export function consumedOfTarget(consumedKcal: number, targetKcal: number): string {
-  return `${formatKcalNumber(consumedKcal)} de ${formatKcal(targetKcal)}`;
+/** What a macro dial says under its name, from the whole grams on screen. */
+export function macroGoalLine(grams: number, goalGrams: number, state: DialState): string {
+  if (state === 'achieved') {
+    return GOAL_MET;
+  }
+  return state === 'over'
+    ? `+${formatNumber(grams - goalGrams)} g`
+    : `de ${formatNumber(goalGrams)} g`;
+}
+
+/** ": 59 de 135 g", and what the dial shows past the goal. */
+export function spokenMacro(grams: number, goalGrams: number, state: DialState): string {
+  const reading = `: ${formatNumber(grams)} de ${formatNumber(goalGrams)} g`;
+  if (state === 'achieved') {
+    return `${reading}, meta cumplida`;
+  }
+  return state === 'over' ? `${reading}, ${formatNumber(grams - goalGrams)} g de más` : reading;
 }
 
 /** The whole summary in one sentence, for screen readers. */
-export function spokenSummary({ totals, targets, remaining }: DiaryDay): string {
-  if (!targets || !remaining) {
+export function spokenSummary({ totals, targets }: DiaryDay): string {
+  if (!targets) {
     return `Llevas ${formatKcal(totals.kcal)}.`;
   }
+  const { eaten, left } = kcalOnScreen(totals.kcal, targets.kcal);
   return (
-    `${headlineLabel(remaining.kcal)} ${formatKcal(Math.abs(remaining.kcal))}. ` +
-    `Llevas ${consumedOfTarget(totals.kcal, targets.kcal)}.`
+    `${left < 0 ? 'Te pasaste por' : 'Te quedan'} ${formatKcal(Math.abs(left))}. ` +
+    `Llevas ${formatKcalNumber(eaten)} de ${formatKcal(targets.kcal)}.`
   );
 }
 

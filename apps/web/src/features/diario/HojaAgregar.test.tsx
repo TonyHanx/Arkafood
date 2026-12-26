@@ -37,10 +37,10 @@ describe('adding a food', () => {
     expect(sheet.getByText('1 plato (598 g)')).toBeInTheDocument();
     expect(sheet.getByLabelText('Tiempo de comida')).toHaveValue('lunch');
     expect(sheet.getByRole('status')).toHaveTextContent(
-      '1,042kcal46.4 g de proteína, 112.3 g de carbohidratos y 45.2 g de grasa',
+      '1,042 kcal46.4 g de proteína, 112.3 g de carbohidratos y 45.2 g de grasa',
     );
     press('½ porción');
-    expect(sheet.getByRole('status')).toHaveTextContent('521kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('521 kcal');
     press('Agregar a almuerzo');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -194,12 +194,12 @@ describe('adding a food', () => {
     const serving = sheet.getByLabelText('Porción');
     expect(serving).toHaveValue('typical');
     expect(sheet.queryByText('1 scoop (33 g)', { selector: 'p' })).not.toBeInTheDocument();
-    expect(sheet.getByRole('status')).toHaveTextContent('120kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('120 kcal');
 
     fireEvent.change(serving, { target: { value: MI_WHEY.extra_servings[0]?.id } });
     press('2 porciones');
 
-    expect(sheet.getByRole('status')).toHaveTextContent('73kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('73 kcal');
     press('Agregar a desayuno');
     await waitFor(() =>
       expect(sentBodies(fetchMock, 'POST', ENTRIES)).toEqual([
@@ -214,6 +214,31 @@ describe('adding a food', () => {
     );
     fireEvent.click(screen.getByRole('link', { name: 'Ir a hoy' }));
     expect(await screen.findByRole('button', { name: /Mi whey.* × 2/ })).toBeEnabled();
+  });
+
+  it('goes to edit a food of yours and comes back to the search', async () => {
+    mockFetch(createFoodsApi({ foods: [...FOODS, MI_WHEY] }).handler);
+    const router = renderApp('/agregar?q=whey');
+    const sheet = await chooseFood(/Mi whey/);
+
+    fireEvent.click(sheet.getByRole('link', { name: 'Editar' }));
+    expect(await findTitle('Editar alimento')).toBeInTheDocument();
+    press('Cancelar');
+
+    expect(await screen.findByRole('searchbox')).toHaveValue('whey');
+    expect(router.state.location.pathname).toBe('/agregar');
+  });
+
+  it('offers to edit only a food of yours, and its detail always', async () => {
+    mockFetch();
+    renderApp('/agregar?q=lomo');
+    const sheet = await chooseFood(/Lomo saltado/);
+
+    expect(sheet.getByRole('link', { name: 'Ver detalle' })).toHaveAttribute(
+      'href',
+      `/alimentos/${LOMO_SALTADO.id}`,
+    );
+    expect(sheet.queryByRole('link', { name: 'Editar' })).not.toBeInTheDocument();
   });
 
   it('marks the food as a favorite from the sheet', async () => {

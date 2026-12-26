@@ -146,7 +146,7 @@ describe('PaginaPerfil', () => {
   it('refreshes the days of the diary, which show the targets too', async () => {
     const fetchMock = mockFetch(createAccountApi(MEMBER));
     renderApp('/');
-    await screen.findByText('0 de 3,280 kcal');
+    await screen.findByText('Te quedan 3,280 kcal. Llevas 0 de 3,280 kcal.');
     // Hoy also reads the day before, to offer copying it: this counts today only.
     const todayPath = `/api/v1/diary/${todayInLima()}`;
     const diaryRequests = () =>
@@ -158,7 +158,7 @@ describe('PaginaPerfil', () => {
     await customizeTargets();
     fireEvent.click(screen.getByRole('link', { name: 'Hoy' }));
 
-    await screen.findByText('0 de 3,280 kcal');
+    await screen.findByText('Te quedan 3,280 kcal. Llevas 0 de 3,280 kcal.');
     await waitFor(() => expect(diaryRequests()).toBe(2));
   });
 

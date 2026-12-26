@@ -1,4 +1,4 @@
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams, formatKcal } from '../../lib/format';
 import type { FoodSummary, LastAmount } from './api';
 import { MarcaAltaProteina } from './MarcaAltaProteina';
@@ -36,7 +36,7 @@ export function ResultadoAlimento({ food, lastAmount, onSelect }: Props) {
           <span className="font-semibold text-ink">{food.name}</span>
           {food.high_protein && <MarcaAltaProteina />}
         </span>
-        <LineaCarta
+        <FilaDato
           className="mt-1 text-sm text-ink-soft"
           label={label}
           value={<span className="font-semibold text-ink">{formatKcal(kcal)}</span>}

@@ -4,6 +4,7 @@ import {
   cutDashes,
   DAY_DIAL,
   type DialSpec,
+  figureScale,
   type GoalKind,
   MACRO_DIAL,
   readDial,
@@ -12,7 +13,7 @@ import {
 
 const DIALS: Record<'day' | 'macro', DialSpec> = { day: DAY_DIAL, macro: MACRO_DIAL };
 
-/** Arcs are drawn on a circle of length 100 that starts at 12 o'clock, so they can animate. */
+/** Arcs are drawn on a circle of length 100 that starts at 12 o'clock. */
 const ARC_LENGTH = 100;
 
 type Props = {
@@ -22,18 +23,33 @@ type Props = {
   variant: 'day' | 'macro';
   /** Sets the size; the dial fills it. */
   className?: string;
-  /** What goes in the center: the figure and its label. */
-  children: ReactNode;
+  /** The scoreboard figure in the center, as "1,964" or "+95". */
+  figure: string;
+  figureClassName?: string;
+  /** The lines under the figure, if any. */
+  children?: ReactNode;
 };
 
 /**
- * The drawing is decorative on purpose, like BarraProgreso: the text in the center and
- * next to it carries the reading. Past a limit the ring is cut into blocks and an extra
- * lap shows how far, so the state never depends on color.
+ * Decorative on purpose, center included: whoever uses it says the reading in a sentence.
+ * Past a limit the ring is cut into blocks and an extra lap shows how far, so the state
+ * never depends on color; more than 10 % past it, the excess also turns amber.
  */
-export function Esfera({ value, goal, kind, variant, className = '', children }: Props) {
+export function Esfera({
+  value,
+  goal,
+  kind,
+  variant,
+  className = '',
+  figure,
+  figureClassName = '',
+  children,
+}: Props) {
   const spec = DIALS[variant];
-  const { fill, state, lap } = readDial(value, goal, kind);
+  const { fill, state, lap, warning } = readDial(value, goal, kind);
+  const excessColor = warning ? 'stroke-warning' : 'stroke-primary';
+  // The figure keeps its share of the dial at any size, and shrinks to stay inside the ring.
+  const figureSize = (100 * spec.figure.size * figureScale(figure, spec)) / spec.size;
   const center = spec.size / 2;
   const { radius, width } = spec.ring;
   const achieved = state === 'achieved';
@@ -41,7 +57,11 @@ export function Esfera({ value, goal, kind, variant, className = '', children }:
   const cuts = cutDashes(spec);
 
   return (
-    <div data-state={state} className={`relative ${className}`}>
+    <div
+      data-state={state}
+      data-warning={warning || undefined}
+      className={`@container relative ${className}`}
+    >
       <svg viewBox={`0 0 ${spec.size} ${spec.size}`} aria-hidden="true" className="block size-full">
         <circle cx={center} cy={center} r={center} className="fill-bg" />
         {scaleMarks(spec).map(({ major, ...line }, index) => (
@@ -80,7 +100,7 @@ export function Esfera({ value, goal, kind, variant, className = '', children }:
             strokeDasharray={`${fill * ARC_LENGTH} ${ARC_LENGTH}`}
             strokeLinecap="round"
             transform={turn}
-            className={`fill-none transition-[stroke-dasharray] duration-400 ${achieved ? 'stroke-accent' : 'stroke-primary'}`}
+            className={`fill-none ${achieved ? 'stroke-accent' : excessColor}`}
           />
         )}
         {state === 'over' && (
@@ -106,13 +126,23 @@ export function Esfera({ value, goal, kind, variant, className = '', children }:
               strokeDasharray={`${lap * ARC_LENGTH} ${ARC_LENGTH}`}
               strokeLinecap="round"
               transform={turn}
-              className="fill-none stroke-primary"
+              className={`fill-none ${excessColor}`}
             />
           </>
         )}
         {goalMark(spec)}
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 flex flex-col items-center justify-center text-center"
+      >
+        <span
+          data-part="figure"
+          className={`scoreboard leading-none ${figureClassName}`}
+          style={{ fontSize: `${figureSize.toFixed(2)}cqi` }}
+        >
+          {figure}
+        </span>
         {children}
       </div>
     </div>

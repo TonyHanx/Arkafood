@@ -73,7 +73,9 @@ describe('PaginaBienvenida', () => {
     press('Empezar');
 
     expect(await findToday()).toBeInTheDocument();
-    expect(await screen.findByText('0 de 3,280 kcal')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Te quedan 3,280 kcal. Llevas 0 de 3,280 kcal.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('3,280')).toBeInTheDocument();
     expect(screen.getByText(/0 de 135 g/)).toBeInTheDocument();
     expect(sentBodies(fetchMock, 'PUT', '/profile')).toEqual([CASE_A]);

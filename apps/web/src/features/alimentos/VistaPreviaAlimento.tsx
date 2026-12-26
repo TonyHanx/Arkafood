@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams, formatKcal } from '../../lib/format';
 import { type LabelPreview, looksHighProtein } from './foodForm';
 import { MarcaAltaProteina } from './MarcaAltaProteina';
@@ -34,7 +34,7 @@ export function VistaPreviaAlimento({ name, preview }: Props) {
               <span className="font-semibold text-ink">{name.trim() || UNNAMED_FOOD}</span>
               {looksHighProtein(preview) && <MarcaAltaProteina />}
             </p>
-            <LineaCarta
+            <FilaDato
               className="mt-1 text-sm text-ink-soft"
               label={proteinInServing(
                 formatGrams(preview.perServing.protein_g),

@@ -56,11 +56,11 @@ export function foodToAdd(state: unknown): FoodSummary | undefined {
   return undefined;
 }
 
-/** The edit form was opened from the detail, so leaving it is one step back in history. */
-export function editLinkState(backTo: string): FoodLinkState & { fromDetail: true } {
-  return { backTo, fromDetail: true };
+/** The edit form opens from the detail or the quantity sheet: leaving it is one step back. */
+export function editLinkState(backTo: string): FoodLinkState & { fromApp: true } {
+  return { backTo, fromApp: true };
 }
 
-export function cameFromDetail(state: unknown): boolean {
-  return isObject(state) && state.fromDetail === true;
+export function cameFromApp(state: unknown): boolean {
+  return isObject(state) && state.fromApp === true;
 }

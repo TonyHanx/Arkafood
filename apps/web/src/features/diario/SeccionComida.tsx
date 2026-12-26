@@ -2,7 +2,9 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { textButton } from '../../components/buttonStyles';
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
+import { IconoMas } from '../../components/iconos';
+import { unitText } from '../../components/textStyles';
 import { formatKcalNumber } from '../../lib/format';
 import type { DiaryMeal, Placement } from './dayEntries';
 import { FilaRegistro } from './FilaRegistro';
@@ -31,23 +33,25 @@ export function SeccionComida({
   const isEmpty = entries.length === 0;
 
   return (
-    <section aria-labelledby={headingId} className="border-b border-line py-3 first:pt-0">
-      <h2 id={headingId} tabIndex={-1} className="headline text-lg outline-none">
-        <LineaCarta
+    <section aria-labelledby={headingId} className="rounded-2xl bg-surface px-4 pt-3.5 pb-1">
+      <h2 id={headingId} tabIndex={-1} className="headline text-lg leading-tight outline-none">
+        <FilaDato
           label={mealName(name)}
           value={
             isEmpty ? (
-              <span aria-hidden="true">—</span>
+              <span aria-hidden="true" className="font-medium text-ink-soft">
+                —
+              </span>
             ) : (
               <>
-                {formatKcalNumber(totals.kcal)} <span className="sr-only">kcal</span>
+                {formatKcalNumber(totals.kcal)} <span className={unitText}>kcal</span>
               </>
             )
           }
         />
       </h2>
       {isEmpty ? (
-        <p className="mt-1 text-ink-soft">{emptyMeal(name)}</p>
+        <p className="mt-1 text-sm text-ink-soft">{emptyMeal(name)}</p>
       ) : (
         <ul className="mt-1">
           {entries.map((entry, index) => (
@@ -63,6 +67,7 @@ export function SeccionComida({
       )}
       <div className="flex flex-wrap items-center gap-x-5">
         <Link to={addTo} className={textButton}>
+          <IconoMas className="size-4" strokeWidth={2.25} />
           {addToMeal(name)}
         </Link>
         {action}

@@ -61,7 +61,7 @@ export function Hoja({ title, onClose, children }: Props) {
       onPointerDown={handlePointerDown}
       onClick={handleBackdropClick}
       onClose={handleNativeClose}
-      className="sheet fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-surface text-ink backdrop:bg-scrim lg:inset-0 lg:m-auto lg:h-fit lg:max-w-md lg:rounded-2xl"
+      className="sheet fixed inset-x-0 top-auto bottom-0 mx-auto max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl border border-line bg-surface text-ink backdrop:bg-scrim lg:inset-0 lg:m-auto lg:h-fit lg:max-w-md lg:rounded-3xl"
     >
       <div className="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:px-6 lg:pt-5 lg:pb-6">
         <div className="flex items-start justify-between gap-3">

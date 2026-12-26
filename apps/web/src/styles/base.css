@@ -47,6 +47,7 @@
   --color-carbs-ink: var(--carbs-ink);
   --color-fat: var(--fat);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
   --color-scrim: var(--scrim);
 }
 

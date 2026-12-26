@@ -7,8 +7,10 @@ import { addDays, formatDayTitle, isIsoDate } from '../../lib/dates';
 import { dayPath } from './navigation';
 import { CHOOSE_DAY, GO_TO_TODAY, NEXT_DAY, PREVIOUS_DAY } from './texts';
 
+// On phones it sits on the summary board; on desktop, on the page.
+const HOVER = 'hover:bg-bg lg:hover:bg-surface';
 const ARROW =
-  'grid size-11 shrink-0 place-items-center rounded-lg text-ink hover:bg-surface ' +
+  `grid size-11 shrink-0 place-items-center rounded-lg text-ink ${HOVER} ` +
   'aria-disabled:cursor-not-allowed aria-disabled:text-ink-soft/50 aria-disabled:hover:bg-transparent';
 
 type Props = {
@@ -53,7 +55,7 @@ export function NavegadorFecha({ date, today }: Props) {
               type="button"
               title={CHOOSE_DAY}
               onClick={openPicker}
-              className="min-h-11 rounded-lg px-2 leading-tight hover:bg-surface"
+              className={`min-h-11 rounded-lg px-2 leading-tight ${HOVER}`}
             >
               {formatDayTitle(date)}
             </button>

@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams } from '../../lib/format';
 import type { DayProtein } from './dayEntries';
 import { isMainMeal, mealName } from './meals';
@@ -26,7 +26,7 @@ export function ProteinaDia({ protein, isToday }: Props) {
   const { animal_pct, by_meal, per_meal_reference_g: reference, top_foods } = protein;
 
   return (
-    <section aria-labelledby={headingId} className="mt-6 border-t border-line pt-4">
+    <section aria-labelledby={headingId} className="rounded-2xl bg-surface px-4 py-3.5">
       <h2 id={headingId} className="headline text-lg">
         {isToday ? PROTEIN_TODAY : PROTEIN_OF_THE_DAY}
       </h2>
@@ -48,7 +48,7 @@ export function ProteinaDia({ protein, isToday }: Props) {
       <ul className="text-sm">
         {top_foods.slice(0, SHOWN_FOODS).map(({ food_id, name, protein_g }) => (
           <li key={food_id} className="py-0.5">
-            <LineaCarta label={name} value={formatGrams(protein_g)} />
+            <FilaDato label={name} value={formatGrams(protein_g)} />
           </li>
         ))}
       </ul>

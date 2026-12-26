@@ -125,6 +125,23 @@ export function IconoAbajo(props: IconProps) {
   );
 }
 
+export function IconoFlechaArriba(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 19V5.5M6 11.5l6-6 6 6" />
+    </Icon>
+  );
+}
+
+export function IconoEditar(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 19.5h4l10-10a2.83 2.83 0 0 0-4-4l-10 10z" />
+      <path d="m13.5 6.5 4 4" />
+    </Icon>
+  );
+}
+
 export function IconoAtras(props: IconProps) {
   return (
     <Icon {...props}>

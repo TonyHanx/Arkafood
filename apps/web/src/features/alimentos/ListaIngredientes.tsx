@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams } from '../../lib/format';
 import type { FoodDetail } from './api';
 import type { FoodLinkState } from './navigation';
@@ -29,7 +29,7 @@ export function ListaIngredientes({ components, linkState }: Props) {
               state={linkState}
               className="-mx-2 block rounded-lg px-2 py-2.5 hover:bg-surface"
             >
-              <LineaCarta
+              <FilaDato
                 label={component.name}
                 value={<span className="font-semibold">{formatGrams(component.grams)}</span>}
               />

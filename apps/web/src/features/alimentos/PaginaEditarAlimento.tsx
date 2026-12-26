@@ -9,7 +9,7 @@ import { type FoodDetail, isMissingFood, isOwnFood, useFood } from './api';
 import { EnlaceVolver } from './EnlaceVolver';
 import { editFoodValues } from './foodForm';
 import { FormularioAlimento } from './FormularioAlimento';
-import { backToSearch, cameFromDetail, foodPath } from './navigation';
+import { backToSearch, cameFromApp, foodPath } from './navigation';
 import {
   BACK_TO_FOOD,
   CANCEL,
@@ -59,9 +59,9 @@ function EdicionAlimento({ food }: Props) {
   const notify = useNotify();
   const detail = { to: foodPath(food.id), state: { backTo: backToSearch(routerState) } };
 
-  // Opened from the detail, leaving is a step back; from a link, the detail takes its place.
+  // Opened from the app, leaving is a step back; from a link, the detail takes its place.
   function leave() {
-    if (cameFromDetail(routerState)) {
+    if (cameFromApp(routerState)) {
       void navigate(-1);
     } else {
       void navigate(detail.to, { replace: true, state: detail.state });

@@ -1,4 +1,4 @@
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams, formatKcal } from '../../lib/format';
 import type { StatsSummary } from './api';
 import {
@@ -47,7 +47,7 @@ export function PromediosConsumo({ summary, averages, days }: Props) {
 function Linea({ label, value }: { label: string; value: string }) {
   return (
     <li className="py-1.5">
-      <LineaCarta label={label} value={<span className="font-semibold">{value}</span>} />
+      <FilaDato label={label} value={<span className="font-semibold">{value}</span>} />
     </li>
   );
 }

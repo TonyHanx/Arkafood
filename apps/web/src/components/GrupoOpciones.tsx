@@ -45,7 +45,7 @@ export function GrupoOpciones({
         {options.map(({ value, label }) => (
           <label
             key={value}
-            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 has-checked:border-primary has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${error ? 'border-ink' : 'border-line hover:border-ink-soft'} ${inline ? 'flex-1 whitespace-nowrap' : ''}`}
+            className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border-2 bg-surface px-4 py-2 has-checked:border-primary has-checked:font-semibold has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${error ? 'border-danger' : 'border-line hover:border-ink-soft'} ${inline ? 'flex-1 whitespace-nowrap' : ''}`}
           >
             <input
               {...inputProps}

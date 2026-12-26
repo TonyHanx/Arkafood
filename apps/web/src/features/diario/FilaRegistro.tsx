@@ -1,4 +1,5 @@
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
+import { unitText } from '../../components/textStyles';
 import { formatKcalNumber } from '../../lib/format';
 import type { DiaryEntry } from './quantity';
 import { entryQuantity } from './texts';
@@ -19,9 +20,9 @@ export function FilaRegistro({ entry, isNew, onSelect }: Props) {
       aria-haspopup="dialog"
       disabled={isPendingEntry(entry)}
       onClick={onSelect}
-      className={`-mx-2 block min-h-11 w-[calc(100%+1rem)] rounded-lg px-2 py-2 text-left hover:bg-surface ${isNew ? 'new-entry' : ''}`}
+      className={`-mx-2 block min-h-11 w-[calc(100%+1rem)] rounded-lg px-2 py-2 text-left hover:bg-bg ${isNew ? 'new-entry' : ''}`}
     >
-      <LineaCarta
+      <FilaDato
         // A long name is cut, but never its quantity.
         label={
           <span className="flex">
@@ -31,7 +32,7 @@ export function FilaRegistro({ entry, isNew, onSelect }: Props) {
         }
         value={
           <>
-            {formatKcalNumber(entry.kcal)} <span className="sr-only">kcal</span>
+            {formatKcalNumber(entry.kcal)} <span className={unitText}>kcal</span>
           </>
         }
       />

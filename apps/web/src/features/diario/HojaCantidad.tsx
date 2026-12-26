@@ -3,8 +3,8 @@ import { type FormEvent, type ReactNode, useRef, useState } from 'react';
 import { primaryButton } from '../../components/buttonStyles';
 import { CampoSeleccion } from '../../components/CampoSeleccion';
 import { Hoja } from '../../components/Hoja';
-import { formatKcalNumber } from '../../lib/format';
 import { type Meal, MEALS } from './meals';
+import { PanelNutrientes } from './PanelNutrientes';
 import {
   type Amount,
   amountInGrams,
@@ -15,7 +15,7 @@ import {
   type Portion,
 } from './quantity';
 import { SelectorCantidad } from './SelectorCantidad';
-import { macrosText, MEAL, servingSize } from './texts';
+import { MEAL, servingSize } from './texts';
 
 const MEAL_OPTIONS = MEALS.map(({ meal, name }) => ({ value: meal, label: name }));
 
@@ -27,8 +27,8 @@ type Props = {
   submitLabel: (meal: Meal) => string;
   onSubmit: (meal: Meal, amount: Amount) => void;
   onClose: () => void;
-  /** Next to the serving size. */
-  link?: ReactNode;
+  /** Under the serving size: links about the food and its favorite button. */
+  actions?: ReactNode;
   /** Takes the place of the serving size, for a food with more than one serving. */
   servingPicker?: ReactNode;
   /** Below the main button. */
@@ -43,7 +43,7 @@ export function HojaCantidad({
   submitLabel,
   onSubmit,
   onClose,
-  link,
+  actions,
   servingPicker,
   secondaryAction,
 }: Props) {
@@ -74,10 +74,8 @@ export function HojaCantidad({
 
   return (
     <Hoja title={portion.name} onClose={onClose}>
-      <div className="flex min-h-8 flex-wrap items-center gap-x-4 text-ink-soft">
-        {!servingPicker && <p>{servingSize(servingLabel, servingG)}</p>}
-        {link}
-      </div>
+      {!servingPicker && <p className="text-ink-soft">{servingSize(servingLabel, servingG)}</p>}
+      {actions && <div className="flex flex-wrap items-center gap-x-5">{actions}</div>}
       <form noValidate onSubmit={handleSubmit} className="mt-3">
         {servingPicker && <div className="mb-4">{servingPicker}</div>}
         <SelectorCantidad
@@ -89,7 +87,9 @@ export function HojaCantidad({
           onChangeUnit={changeUnit}
           onChangeText={setText}
         />
-        <VistaPrevia portion={portion} amount={amount} />
+        <PanelNutrientes
+          nutrients={amount && nutrientsFor(portion, amountInGrams(amount, servingG))}
+        />
         <div className="mt-4">
           <CampoSeleccion
             label={MEAL}
@@ -104,26 +104,5 @@ export function HojaCantidad({
         {secondaryAction}
       </form>
     </Hoja>
-  );
-}
-
-type VistaPreviaProps = {
-  portion: Portion;
-  amount: Amount | undefined;
-};
-
-function VistaPrevia({ portion, amount }: VistaPreviaProps) {
-  const nutrients = amount && nutrientsFor(portion, amountInGrams(amount, portion.servingG));
-
-  return (
-    <output className="mt-4 block border-y border-line py-3">
-      <span className="headline block text-2xl leading-none">
-        {nutrients ? formatKcalNumber(nutrients.kcal) : '—'}
-        <span className="ml-1.5 text-lg">kcal</span>
-      </span>
-      <span className="mt-1.5 block min-h-6 text-sm text-ink-soft">
-        {nutrients && macrosText(nutrients)}
-      </span>
-    </output>
   );
 }

@@ -21,10 +21,11 @@ type Props = {
   /** From Recientes: the sheet opens with that amount. */
   lastAmount?: LastAmount;
   onClose: () => void;
-  link?: ReactNode;
+  /** From the search: "Ver detalle" and, for a food of yours, "Editar". */
+  links?: ReactNode;
 };
 
-export function HojaAgregar({ food, date, meal, lastAmount, onClose, link }: Props) {
+export function HojaAgregar({ food, date, meal, lastAmount, onClose, links }: Props) {
   const { addEntry } = useDiaryActions(date);
   const [initialMeal] = useState(() => meal ?? suggestedMeal());
   const [initial] = useState(() => lastAmountChoice(food, lastAmount));
@@ -45,10 +46,10 @@ export function HojaAgregar({ food, date, meal, lastAmount, onClose, link }: Pro
       submitLabel={addToMeal}
       onSubmit={handleSubmit}
       onClose={onClose}
-      link={
+      actions={
         <>
-          {link}
-          <BotonFavorito foodId={food.id} isFavorite={food.is_favorite} className="-ml-2" />
+          {links}
+          <BotonFavorito foodId={food.id} isFavorite={food.is_favorite} className="-mx-2 ml-auto" />
         </>
       }
       servingPicker={

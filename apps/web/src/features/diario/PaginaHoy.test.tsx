@@ -5,7 +5,7 @@ import { createDiaryApi, PAN_ENTRY, SPEC_DAY } from '../../test/fakeDiaryApi';
 import { choose, fill, findTitle, press } from '../../test/forms';
 import { type FetchHandler, mockFetch, sentBodies } from '../../test/mockFetch';
 import { renderApp } from '../../test/renderApp';
-import { errorResponse } from '../../test/responses';
+import { errorResponse, jsonResponse } from '../../test/responses';
 
 const TODAY = '2026-09-24';
 const YESTERDAY = '2026-09-23';
@@ -49,6 +49,18 @@ function mealHeadings() {
     .map((heading) => heading.textContent);
 }
 
+/** What a screen reader reads: the text without the parts hidden from it. */
+function spokenText(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => hidden.remove());
+  return copy.textContent;
+}
+
+function summaryMacros() {
+  const summary = screen.getByRole('region', { name: 'Resumen del día' });
+  return within(summary).getAllByRole('listitem');
+}
+
 function openEntry(name: RegExp) {
   fireEvent.click(screen.getByRole('button', { name }));
   return within(screen.getByRole('dialog'));
@@ -65,15 +77,14 @@ describe('PaginaHoy', () => {
     ).toBeInTheDocument();
     const summary = screen.getByRole('region', { name: 'Resumen del día' });
     expect(within(summary).getByText('1,964')).toBeInTheDocument();
-    expect(
-      within(summary)
-        .getAllByRole('listitem')
-        .map((row) => row.textContent),
-    ).toEqual([
-      'Proteína59 / 135 g: 59 de 135 g',
-      'Carbohidratos144 / 480 g: 144 de 480 g',
-      'Grasa55 / 91 g: 55 de 91 g',
+    expect(within(summary).getByText('kcal restantes')).toBeInTheDocument();
+    expect(summaryMacros().map(spokenText)).toEqual([
+      'Proteína: 59 de 135 g',
+      'Carbohidratos: 144 de 480 g',
+      'Grasa: 55 de 91 g',
     ]);
+    expect(within(summaryMacros()[0]!).getByText('59')).toBeInTheDocument();
+    expect(within(summaryMacros()[0]!).getByText('de 135 g')).toBeInTheDocument();
     expect(within(summary).getByText('Fibra: 9.2 g de 46 g')).toBeInTheDocument();
     expect(within(summary).queryByText(/Alcohol/)).not.toBeInTheDocument();
   });
@@ -116,7 +127,97 @@ describe('PaginaHoy', () => {
     expect(
       screen.getByText('Te pasaste por 180 kcal. Llevas 3,460 de 3,280 kcal.'),
     ).toBeInTheDocument();
-    expect(screen.getByText('180')).toBeInTheDocument();
+    // 5.5 % past the target: the dial keeps its colors.
+    expect(screen.getByText('+180')).not.toHaveClass('text-warning');
+    expect(screen.getByText('kcal de más')).not.toHaveClass('text-warning');
+  });
+
+  it('turns the excess amber past 10 % over the target', async () => {
+    const over = { ...PAN_ENTRY, kcal: 3700 };
+    mockFetch(createDiaryApi(TODAY, [{ meal: 'lunch', entry: over }]));
+    await openToday();
+
+    expect(
+      screen.getByText('Te pasaste por 420 kcal. Llevas 3,700 de 3,280 kcal.'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('+420')).toHaveClass('text-warning');
+    expect(screen.getByText('kcal de más')).toHaveClass('text-warning');
+  });
+
+  it('marks protein as met and shows how far past a limit a macro went', async () => {
+    const big = { ...PAN_ENTRY, protein_g: 140.4, carbs_g: 520, fat_g: 147.8 };
+    mockFetch(createDiaryApi(TODAY, [{ meal: 'lunch', entry: big }]));
+    await openToday();
+
+    expect(summaryMacros().map(spokenText)).toEqual([
+      'Proteína: 140 de 135 g, meta cumplida',
+      'Carbohidratos: 520 de 480 g, 40 g de más',
+      'Grasa: 148 de 91 g, 57 g de más',
+    ]);
+    const [protein, carbs, fat] = summaryMacros();
+    expect(within(protein!).getByText('Cumplida')).not.toHaveClass('text-warning');
+    // 8 % past the carbs keeps the colors of the dial; 62 % past the fat turns amber.
+    expect(within(carbs!).getByText('+40 g')).not.toHaveClass('text-warning');
+    expect(within(fat!).getByText('+57 g')).toHaveClass('text-warning');
+  });
+
+  it('reads a goal reached exactly, and a limit passed by less than what shows', async () => {
+    const edge = { ...PAN_ENTRY, kcal: 3280, protein_g: 135, carbs_g: 100, fat_g: 91.4 };
+    mockFetch(createDiaryApi(TODAY, [{ meal: 'lunch', entry: edge }]));
+    await openToday();
+
+    expect(screen.getByText('Te quedan 0 kcal. Llevas 3,280 de 3,280 kcal.')).toBeInTheDocument();
+    expect(screen.getByText('kcal restantes')).toBeInTheDocument();
+    expect(screen.queryByText('kcal de más')).not.toBeInTheDocument();
+    expect(summaryMacros().map(spokenText)).toEqual([
+      'Proteína: 135 de 135 g, meta cumplida',
+      'Carbohidratos: 100 de 480 g',
+      'Grasa: 91 de 91 g',
+    ]);
+  });
+
+  it('never rounds a figure up to a goal it has not reached', async () => {
+    const close = {
+      ...PAN_ENTRY,
+      kcal: 3279.6,
+      protein_g: 134.6,
+      carbs_g: 479.5,
+      fat_g: 90.6,
+    };
+    mockFetch(createDiaryApi(TODAY, [{ meal: 'lunch', entry: close }]));
+    await openToday();
+
+    expect(screen.getByText('Te quedan 1 kcal. Llevas 3,279 de 3,280 kcal.')).toBeInTheDocument();
+    expect(screen.getByText('kcal restantes')).toBeInTheDocument();
+    // 134.6 g would round to 135, but protein is met from 135 g, as Progreso counts it.
+    expect(summaryMacros().map(spokenText)).toEqual([
+      'Proteína: 134 de 135 g',
+      'Carbohidratos: 479 de 480 g',
+      'Grasa: 90 de 91 g',
+    ]);
+    const [protein] = summaryMacros();
+    expect(within(protein!).getByText('134')).toBeInTheDocument();
+    expect(within(protein!).getByText('de 135 g')).toBeInTheDocument();
+    expect(screen.queryByText('Cumplida')).not.toBeInTheDocument();
+  });
+
+  it('shows what was eaten on a day without targets', async () => {
+    const respond = createDiaryApi(TODAY, SPEC_DAY);
+    mockFetch(async (url, request) => {
+      const response = await respond(url, request);
+      if (url.pathname !== `/api/v1/diary/${TODAY}` || !response) {
+        return response;
+      }
+      const day = (await response.json()) as object;
+      return jsonResponse({ ...day, targets: null, remaining: null });
+    });
+    await openToday();
+
+    expect(screen.getByText('Llevas 1,316 kcal.')).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: 'Resumen del día' });
+    expect(within(summary).getByText('1,316')).toBeInTheDocument();
+    expect(within(summary).queryByRole('listitem')).not.toBeInTheDocument();
+    expect(within(summary).getByText('Fibra: 9.2 g')).toBeInTheDocument();
   });
 
   it('shows the error of the API and retries', async () => {
@@ -314,12 +415,12 @@ describe('editing an entry', () => {
     const sheet = openEntry(/Pan francés/);
     expect(sheet.getByRole('heading', { name: 'Pan francés' })).toBeInTheDocument();
     expect(sheet.getByText('1 unidad (30 g)')).toBeInTheDocument();
-    expect(sheet.getByRole('status')).toHaveTextContent('176kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('176 kcal');
 
     press('Media porción más');
     press('Media porción más');
     expect(sheet.getByLabelText('Número de porciones')).toHaveValue('3');
-    expect(sheet.getByRole('status')).toHaveTextContent('264kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('264 kcal');
     press('Guardar cambios');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -342,7 +443,7 @@ describe('editing an entry', () => {
     choose('Gramos');
     expect(sheet.getByLabelText('Cantidad en gramos')).toHaveValue('60');
     fill('Cantidad en gramos', '45');
-    expect(sheet.getByRole('status')).toHaveTextContent('132kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('132 kcal');
     press('Guardar cambios');
 
     expect(await screen.findByRole('button', { name: /Pan francés \(45 g\)/ })).toBeInTheDocument();
@@ -393,7 +494,7 @@ describe('editing an entry', () => {
     const sheet = openEntry(/Pan francés/);
 
     fill('Número de porciones', '');
-    expect(sheet.getByRole('status')).toHaveTextContent('—kcal');
+    expect(sheet.getByRole('status')).toHaveTextContent('— kcal');
     press('Guardar cambios');
 
     expect(sheet.getByLabelText('Número de porciones')).toHaveAccessibleDescription(

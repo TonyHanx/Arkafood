@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 
 import { secondaryButton, textButton } from '../../components/buttonStyles';
-import { IconoMas } from '../../components/iconos';
+import { IconoEditar, IconoMas, IconoSiguiente } from '../../components/iconos';
 import { formatDay } from '../../lib/dates';
 import { useDebouncedValue } from '../../lib/useDebouncedValue';
 import { useToday } from '../../lib/useToday';
@@ -11,12 +11,25 @@ import { HojaComidaGuardada } from '../diario/HojaComidaGuardada';
 import { dayFromParams, mealFromParams } from '../diario/navigation';
 import type { SavedMeal } from '../diario/savedMeals';
 import { VIEW_DETAIL } from '../diario/texts';
-import { type FoodSummary, type LastAmount, useFoodCategories, useFoodSearch } from './api';
+import {
+  type FoodSummary,
+  isOwnFood,
+  type LastAmount,
+  useFoodCategories,
+  useFoodSearch,
+} from './api';
 import { BuscadorAlimentos } from './BuscadorAlimentos';
 import { ChipsCategorias } from './ChipsCategorias';
 import { ListaResultados } from './ListaResultados';
-import { foodLinkState, foodPath, foodToAdd, newFoodPath } from './navigation';
-import { CREATE_FOOD, createNamed, savedOnDay } from './texts';
+import {
+  editFoodPath,
+  editLinkState,
+  foodLinkState,
+  foodPath,
+  foodToAdd,
+  newFoodPath,
+} from './navigation';
+import { CREATE_FOOD, createNamed, EDIT, savedOnDay } from './texts';
 import { TusAlimentos } from './TusAlimentos';
 
 const SEARCH_DELAY_MS = 250;
@@ -141,10 +154,23 @@ export function PaginaAgregar() {
           date={date}
           meal={mealFromParams(searchParams)}
           onClose={() => setSelection(null)}
-          link={
-            <Link to={foodPath(selection.food.id)} state={linkState} className={textButton}>
-              {VIEW_DETAIL}
-            </Link>
+          links={
+            <>
+              <Link to={foodPath(selection.food.id)} state={linkState} className={textButton}>
+                {VIEW_DETAIL}
+                <IconoSiguiente className="size-4" strokeWidth={2.25} />
+              </Link>
+              {isOwnFood(selection.food) && (
+                <Link
+                  to={editFoodPath(selection.food.id)}
+                  state={editLinkState(linkState.backTo)}
+                  className={textButton}
+                >
+                  <IconoEditar className="size-4" />
+                  {EDIT}
+                </Link>
+              )}
+            </>
           }
         />
       )}

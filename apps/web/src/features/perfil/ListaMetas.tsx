@@ -1,4 +1,4 @@
-import { LineaCarta } from '../../components/LineaCarta';
+import { FilaDato } from '../../components/FilaDato';
 import { formatGrams, formatKcalNumber } from '../../lib/format';
 import type { Targets } from './api';
 
@@ -31,7 +31,7 @@ export function ListaMetas({ targets, kcalExplanation, explanations }: Props) {
       <ul className="mt-5 grid gap-3">
         {NUTRIENTS.map(({ name, label }) => (
           <li key={name}>
-            <LineaCarta
+            <FilaDato
               label={label}
               value={<span className="font-semibold">{formatGrams(targets[name])}</span>}
               className="text-lg"

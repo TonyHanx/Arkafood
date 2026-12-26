@@ -39,7 +39,7 @@ export function isMissingFood(error: Error): boolean {
   return error instanceof ApiError && (error.status === 404 || error.status === 422);
 }
 
-export function isOwnFood(food: FoodDetail): boolean {
+export function isOwnFood(food: Pick<FoodSummary, 'data_origin'>): boolean {
   return food.data_origin === 'usuario';
 }
 

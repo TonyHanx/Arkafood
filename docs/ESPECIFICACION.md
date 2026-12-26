@@ -392,7 +392,7 @@ Códigos: `validation_error` (422, con `details` por campo), `unauthorized` (401
 |---|---|---|---|---|
 | GET | `/health` | no | 200 `{"status": "ok", "database": "ok"}`; si la BD no responde, 503 `{"status": "error", "database": "error"}` (mismo formato, sin el sobre de error) | 0 |
 | GET | `/foods/categories` | no → sí | Categorías ordenadas | 1 |
-| GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}`. Desde la fase 5, cada alimento trae `is_favorite` y `extra_servings`, y se puede filtrar con `favorite=true` o `mine=true` | 1 |
+| GET | `/foods?q=&category=&high_protein=&limit=20&offset=0` | no → sí | `{items, total, limit, offset}`. Desde la fase 5, cada alimento trae `is_favorite` y `extra_servings`, y se puede filtrar con `favorite=true` o `mine=true`. Desde la fase de diseño trae también `data_origin`, para ofrecer "Editar" en los alimentos propios | 1 |
 | GET | `/foods/{id}` | no → sí | Detalle; incluye `components` si es receta | 1 |
 | POST | `/auth/register` | no | `{email, password, display_name}` → 201 `{user}` e inicia sesión | 2 |
 | POST | `/auth/login` | no | `{email, password}` → `{user}` y setea la cookie | 2 |
@@ -498,10 +498,10 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 **Hoy**
 
 - Cabecera con la fecha y flechas para el día anterior y el siguiente; tocar la fecha abre un selector; aparece "Ir a hoy" cuando no estás en hoy. La fecha se muestra como "Jueves 24 de setiembre", armada con `Intl.DateTimeFormat('es-PE').formatToParts`, porque el formato por defecto da "jueves, 24 de setiembre".
-- Bloque principal: "Te quedan 1,964 kcal" con el número grande, y una barra de consumido sobre meta con el texto "1,316 de 3,280 kcal". Si te pasaste: "Te pasaste por 180 kcal".
-- Macros en tres filas (Proteína, Carbohidratos, Grasa) con barra y texto "59 / 135 g". La fibra va en una línea secundaria.
-- "Tu proteína de hoy" (fase 4): barra apilada animal/vegetal con porcentajes en texto, los 3 alimentos que más aportaron y la proteína de cada tiempo de comida frente a la referencia.
-- La carta del día: los 5 tiempos de comida. Cada uno muestra su título y sus kcal a la derecha, unidos por puntos guía; debajo, sus registros como filas ("Pan francés × 2 ........ 176") y la acción "Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar). El nombre del alimento se muestra completo y, si no entra, se recorta con "…" (el wireframe de 9.3 lo abrevia solo por espacio).
+- Resumen (sección 9.4), sobre `--surface` junto con la fecha: la esfera de calorías con lo que queda en grande ("1,964"), "kcal restantes" y "1,316 de 3,280 kcal". Si te pasaste: "+180" y "kcal de más". Sin metas: "Llevas 1,316 kcal", sin esfera. Un lector de pantalla oye una sola frase: "Te quedan 1,964 kcal. Llevas 1,316 de 3,280 kcal." (o "Te pasaste por 180 kcal.").
+- Macros en tres esferas pequeñas (Proteína, Carbohidratos, Grasa) con los gramos en el centro y "de 135 g" debajo; la proteína cumplida dice "Cumplida" con una medalla y un macro pasado dice "+57 g" con una flecha (en ámbar si pasa la meta por más de 10 %, como las kcal; sección 9.4). Cada macro se lee en una frase ("Proteína: 140 de 135 g, meta cumplida"; "Grasa: 148 de 91 g, 57 g de más"). La proteína se cumple con la misma regla que cuenta Progreso (gramos ≥ meta). Una cifra nunca se redondea hasta una meta que no se alcanzó: 134.6 de 135 g se muestra como 134, sin "Cumplida", y 3,279.6 de 3,280 kcal como "1 kcal restantes" y "3,279 de 3,280 kcal". Fuera de ese borde se redondea como siempre, igual que en las tarjetas de las comidas. Un límite se pasa cuando los gramos enteros que se ven superan la meta, así que nunca aparece "+0 g"; en las kcal, cuando el texto dice "kcal de más". La fibra va en una línea secundaria.
+- La carta del día: los 5 tiempos de comida, cada uno en su tarjeta. Cada tarjeta muestra el título y sus kcal a la derecha; debajo, sus registros como filas ("Pan francés × 2" a la izquierda y "176 kcal" a la derecha) y la acción "＋ Agregar a desayuno". Tocar un registro abre la hoja de edición (cantidad, tiempo de comida, eliminar). El nombre del alimento se muestra completo y, si no entra, se recorta con "…" (el wireframe de 9.3 lo abrevia solo por espacio).
+- "Tu proteína de hoy" (fase 4), en una tarjeta después de las comidas: barra apilada animal/vegetal con porcentajes en texto, los 3 alimentos que más aportaron y la proteína de cada tiempo de comida frente a la referencia.
 - Tiempo de comida vacío: "Aún no registras tu almuerzo." con el botón de agregar.
 - Copiar (fase 5): un tiempo de comida vacío ofrece "Repetir el desayuno de ayer (274 kcal)" si el día anterior lo tiene, y un día vacío ofrece además "Copiar todo el día de ayer" arriba de la carta. Mirando otro día, dicen "del día anterior". Un toque copia, el foco pasa a ese tiempo de comida y el aviso trae "Deshacer".
 - Guardar (fase 5): un tiempo de comida con registros ofrece "Guardar esta comida", que pide un nombre (por defecto, el del tiempo de comida) y la deja en Agregar, en "Comidas guardadas".
@@ -510,7 +510,7 @@ En la fase 1, `/agregar` y `/alimentos/:id` son públicas. En móvil, barra infe
 
 - Buscador con foco automático y espera de 250 ms entre teclas; chips de categorías debajo. Con el buscador vacío se ven Recientes, Comidas guardadas, Favoritos y Creados por ti (fase 5); en Recientes, la cantidad sugerida es la de la última vez.
 - Cada resultado muestra nombre, porción típica con sus kcal y proteína ("1 plato: 1,042 kcal, 46 g de proteína") y una marca de "alto en proteína" cuando aplica.
-- Tocar un resultado abre la hoja de cantidad, con un enlace "Ver detalle" (el detalle tiene a su vez el botón "Agregar"): porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo". Al agregar, la hoja se cierra y la búsqueda sigue ahí, con el aviso y un enlace a Hoy: una comida suele tener varios alimentos.
+- Tocar un resultado abre la hoja de cantidad, con los enlaces "Ver detalle ›" y, si el alimento es tuyo, "Editar" (el detalle tiene a su vez el botón "Agregar"; al cancelar o guardar la edición vuelves a la búsqueda): porciones con botones −/+ en pasos de 0.5 y atajos ½, 1, 1½ y 2, o gramos; vista previa en vivo de kcal y macros; selector de tiempo de comida con la sugerencia de 4.6; botón "Agregar a almuerzo". Al agregar, la hoja se cierra y la búsqueda sigue ahí, con el aviso y un enlace a Hoy: una comida suele tener varios alimentos.
 - Sin resultados: "No encontramos «texto». Revisa cómo se escribe o crea el alimento." y, desde la fase 5, el botón "Crear «texto»" con el nombre ya escrito. Al guardarlo, vuelves a Agregar con la hoja de cantidad del alimento nuevo abierta.
 - La hoja de cantidad tiene un botón de favorito y, si el alimento tiene porciones extra, un selector de porción.
 - Una comida guardada abre su hoja: sus alimentos con la cantidad y las kcal de hoy (los archivados, tachados y con "Ya no está disponible"), el total con sus macros, el selector de tiempo de comida y "Agregar a almuerzo". Debajo, "Cambiar nombre" y "Eliminar comida" (con "Deshacer"). Si quedó algún alimento fuera, el aviso lo dice.
@@ -582,6 +582,7 @@ Los tokens viven en `src/styles/tokens.css` en dos capas: una paleta que define 
 | `--carbs-ink` | `#7E5300` | `#D58A26` | Texto de carbohidratos |
 | `--fat` | `#4F7224` | `#33A58F` | Palta: grasa |
 | `--danger` | `#B8352A` | `#EC7366` | Rocoto: errores de formulario |
+| `--warning` | `#996300` | `#D88D00` | Lúcuma: el exceso de más de 10 % sobre un límite (anillo, vuelta extra y su texto) |
 | `--scrim` | `#050A30` al 60 % | `#050A30` al 60 % | Velo detrás de hojas y diálogos |
 
 **Claro y oscuro en Hoy:** en modo claro, el resumen (la fecha, la esfera de calorías y las esferas de macros) va sobre `--surface` blanco, con cifras y anillos marinos. En modo oscuro, el mismo bloque es un tablero marino con cifras y anillos blancos. No hay tablero marino en modo claro. La marca dorada de la meta y el dorado de los logros se mantienen en los dos modos.
@@ -594,10 +595,11 @@ Los tokens viven en `src/styles/tokens.css` en dos capas: una paleta que define 
 
 **Contraste verificado** (la misma prueba lo recalcula desde `tokens.css`):
 
-- Todos los pares de texto llegan a 4.5:1 en claro y en oscuro. Los más justos son la proteína oscura sobre `--surface` (5.0:1) y la grasa clara sobre `--bg` (5.2:1).
+- Todos los pares de texto llegan a 4.5:1 en claro y en oscuro. Los más justos son la advertencia clara sobre `--bg` (4.7:1), la proteína oscura sobre `--surface` (5.0:1) y la grasa clara sobre `--bg` (5.2:1).
 - Los gráficos que informan llegan a 3:1: el relleno de las esferas contra su pista y su cara, las marcas largas, el borde del dorado y los colores de macros contra `--bg` y `--surface`.
 - Se aceptan por debajo de 3:1, porque nunca son la única señal: las marcas cortas de la escala (las largas y el texto dan la lectura), el relleno de carbohidratos claro contra la pista (2.5:1; la barra siempre lleva su valor en texto) y la rayita dorada del menú en claro (el ítem activo también va en negrita y con `aria-current`).
 - Los tres colores de macros pasan el validador de paleta para daltonismo (deuteranopía, protanopía y tritanopía), en claro sobre blanco y en oscuro sobre `--surface` y `--bg`. Además, cada macro se nombra siempre en texto.
+- `--warning` se distingue del rojo de los errores y del dorado de los logros: su distancia OKLab (× 100) es de al menos 10 en los dos modos (11.8 y 11.4 del rojo; 27.1 y 11.5 del dorado), y la prueba lo vigila. Con daltonismo rojo-verde el ámbar y el rojo se acercan, como cualquier par rojo-naranja; por eso el exceso siempre está escrito ("+420", "+57 g") y los errores llevan su ícono.
 
 Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para animal y con rayado diagonal para vegetal, siempre con su porcentaje escrito. El modo oscuro sigue a `prefers-color-scheme`; desde la fase 6 también hay preferencia manual con `data-theme` en `<html>`.
 
@@ -605,7 +607,7 @@ Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para anima
 
 Una sola familia: Archivo variable, autoalojada con `@fontsource-variable/archivo` importando `wdth.css` (familia `'Archivo Variable', system-ui, sans-serif`; ejes de ancho 62–125 % y peso 100–900).
 
-- Cifras del marcador (utilidad `scoreboard`): ancho 62 % y peso 820, como los dígitos de un tablero. La cifra de la esfera de calorías mide 72 px (88 en escritorio), con interlineado 0.88; las de las esferas de macros, 26 px.
+- Cifras del marcador (utilidad `scoreboard`): ancho 62 % y peso 820, como los dígitos de un tablero. La cifra de una esfera mide el 30 % de su ancho: 72 px en la de calorías (86 px en escritorio, donde la esfera mide 288 px) y 26 px en las de macros. Si es larga se achica para caber en el anillo (ver 9.4).
 - Titulares (utilidad `headline`): ancho 75 % y peso 800.
 - Texto corrido: ancho normal, peso 400 o 500; etiquetas y acciones en 600 o 700.
 - Todas las cifras con `font-variant-numeric: tabular-nums`, para que las kcal queden alineadas en columna.
@@ -653,15 +655,17 @@ Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
 - **Esfera de calorías:** 240 px en móvil. Una escala de 40 marcas (una corta cada 2.5 % y una larga cada 25 %), la marca dorada de la meta a las 12 y el anillo que se llena en sentido horario desde ella. En el centro van la cifra ("1,964"), su etiqueta ("kcal restantes") y "1,316 de 3,280 kcal".
 - **Esferas de macros:** 88 px, con marcas en los cuartos y la cifra en gramos al centro. Debajo van el nombre y "de 135 g".
 - **Te pasas** (calorías, carbohidratos y grasa): el anillo queda lleno y se corta en bloques que caen sobre las marcas de la escala. Una vuelta extra sale de la marca dorada y mide el exceso, hasta una vuelta como máximo. El texto lo dice: "+95" y "kcal de más", o "+57 g" con una flecha hacia arriba. No se usa rojo, que queda para los errores.
+- **El exceso se gradúa:** hasta 10 % sobre la meta (3,608 de 3,280 kcal; 100 de 91 g) la esfera mantiene sus colores. Por encima, el anillo, la vuelta extra y su texto ("+420" y "kcal de más", o "+57 g") pasan a `--warning`. La proteína no tiene exceso: pasar la meta es "Cumplida".
+- **La cifra siempre cabe:** su tamaño baja con el largo, de modo que su caja, esquinas incluidas, quede dentro del círculo interior del anillo con 3 unidades de margen (de 240) y por encima de las líneas que lleva debajo. El cálculo usa el ancho medido de cada carácter del marcador (dígito 0.422 em, coma y punto 0.204, "+" 0.503) y la altura de los dígitos (0.72 em). En la esfera de calorías, "964" queda en 72 px, "1,964" en 66.5, "+3,861" en 55 y "+12,345" en 48; en las de macros, "148" queda en 26 y "1,234" en 23. El tamaño se expresa en unidades del contenedor (`cqi`), así que la proporción se mantiene a cualquier tamaño de esfera.
 - **Cumplida** (proteína): el anillo se vuelve dorado, con borde marino en claro, y debajo dice "Cumplida" con una medalla. Comer más proteína no se marca como exceso.
 - El dibujo es decorativo (`aria-hidden`): las cifras y los estados están escritos, así que nada depende del color ni de la forma.
 
 ### 9.5 Componentes clave
 
-`Esfera`, `BarraProgreso` (siempre con su valor en texto), `SeccionComida`, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. En Progreso: `SelectorPeriodo`, `MarcoGrafico`, `Leyenda` y `TablaDatos`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
+`Esfera`, `Medalla` (siempre junto a su texto), `SeccionComida`, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. En Progreso: `SelectorPeriodo`, `MarcoGrafico`, `Leyenda` y `TablaDatos`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
 
 - Botón primario: fondo `--primary` (marino en claro, blanco en oscuro) con texto `--on-primary`. El secundario lleva un borde de 2 px en `--primary`.
-- Enlace de acción: texto en tinta, subrayado de 2 px y, cuando ayuda, un ícono que dice qué hace (＋ para agregar). Nunca va en dorado, para no confundirse con un estado seleccionado.
+- Enlace de acción: texto en tinta, subrayado fino de 1 px (2 px al pasar el puntero) y, cuando ayuda, un ícono que dice qué hace: ＋ para agregar, › para ir al detalle y un lápiz para editar. Nunca va en dorado ni con subrayado grueso, para no confundirse con un estado seleccionado o una pestaña activa. Un interruptor como "Favorito" no lleva subrayado: su estado lo dice el ícono relleno.
 - Estado seleccionado (chips y opciones): relleno o borde en `--primary`, y negrita.
 - Menú: el ítem activo va en negrita, con `aria-current` y una rayita dorada. Sigue marcado en las pantallas que se abren desde él: el detalle, el alta y la edición de un alimento marcan "Agregar".
 - Errores de formulario: texto y borde en `--danger`, siempre con ícono y en negrita.

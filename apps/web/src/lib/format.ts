@@ -6,6 +6,14 @@ const integerFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 }
 const oneDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const twoDecimalFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
+/**
+ * What to show as a whole figure next to its whole goal: never one that rounds up to a goal
+ * not reached (134.6 of 135 g shows 134). Anything else rounds as usual.
+ */
+export function towardGoal(value: number, goal: number): number {
+  return value < goal && value >= goal - 0.5 ? goal - 1 : value;
+}
+
 /** 1042.31 → "1,042" */
 export function formatKcalNumber(kcal: number): string {
   return integerFormat.format(kcal);

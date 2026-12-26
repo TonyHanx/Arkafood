@@ -23,6 +23,8 @@
   --palta-400: #33a58f;
   --rocoto-700: #b8352a;
   --rocoto-300: #ec7366;
+  --lucuma-700: #996300;
+  --lucuma-400: #d88d00;
 
   color-scheme: light dark;
 
@@ -46,6 +48,8 @@
   --carbs-ink: light-dark(var(--aji-900), var(--aji-400));
   --fat: light-dark(var(--palta-700), var(--palta-400));
   --danger: light-dark(var(--rocoto-700), var(--rocoto-300));
+  /* Past a limit by more than 10 %: amber, apart from the red of errors and the gold of goals. */
+  --warning: light-dark(var(--lucuma-700), var(--lucuma-400));
   /* Covers the page behind a dialog; dark in both schemes. */
   --scrim: color-mix(in srgb, var(--navy-950) 60%, transparent);
 }

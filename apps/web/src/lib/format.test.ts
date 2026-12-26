@@ -5,8 +5,10 @@ import {
   formatGrams,
   formatKcal,
   formatKcalNumber,
+  formatNumber,
   formatPercent,
   formatWeight,
+  towardGoal,
 } from './format';
 
 describe('formatKcal', () => {
@@ -51,5 +53,20 @@ describe('the weights', () => {
     expect(formatWeight(74.85)).toBe('74.85 kg');
     expect(formatAverageWeight(75.07)).toBe('75.1 kg');
     expect(formatAverageWeight(75.04)).toBe('75 kg');
+  });
+});
+
+describe('towardGoal', () => {
+  it('never lets a figure round up to a goal it has not reached', () => {
+    expect(formatNumber(Math.round(towardGoal(134.6, 135)))).toBe('134');
+    expect(towardGoal(134.5, 135)).toBe(134);
+    expect(towardGoal(3279.6, 3280)).toBe(3279);
+  });
+
+  it('leaves alone a figure that rounds as usual or has reached its goal', () => {
+    expect(towardGoal(134.4, 135)).toBe(134.4);
+    expect(towardGoal(59.6, 135)).toBe(59.6);
+    expect(towardGoal(135, 135)).toBe(135);
+    expect(towardGoal(91.4, 91)).toBe(91.4);
   });
 });

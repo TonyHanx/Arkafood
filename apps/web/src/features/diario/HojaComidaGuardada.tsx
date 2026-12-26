@@ -2,15 +2,16 @@ import { type FormEvent, useState } from 'react';
 
 import { primaryButton, textButton } from '../../components/buttonStyles';
 import { CampoSeleccion } from '../../components/CampoSeleccion';
+import { FilaDato } from '../../components/FilaDato';
 import { Hoja } from '../../components/Hoja';
-import { LineaCarta } from '../../components/LineaCarta';
 import { MensajeError } from '../../components/MensajeError';
 import { useNotify } from '../../components/notices';
-import { formatKcal, formatKcalNumber } from '../../lib/format';
+import { formatKcal } from '../../lib/format';
 import { useToday } from '../../lib/useToday';
 import { FormularioNombreComida } from './FormularioNombreComida';
 import { type Meal, MEALS, suggestedMeal } from './meals';
 import { dayPath } from './navigation';
+import { PanelNutrientes } from './PanelNutrientes';
 import {
   isLoggable,
   type SavedMeal,
@@ -31,7 +32,6 @@ import {
   GO_TO_TODAY,
   MEAL,
   MEAL_TOTAL,
-  macrosText,
   NOTHING_AVAILABLE,
   RENAME,
   SAVE_NAME,
@@ -157,14 +157,7 @@ function RegistrarComida({ savedMeal, date, initialMeal, onRename, onClose }: Re
           <FilaItem key={position} item={item} />
         ))}
       </ul>
-      <output className="mt-3 block">
-        <LineaCarta
-          className="headline text-lg"
-          label={MEAL_TOTAL}
-          value={`${formatKcalNumber(savedMeal.totals.kcal)} kcal`}
-        />
-        <span className="mt-1 block text-sm text-ink-soft">{macrosText(savedMeal.totals)}</span>
-      </output>
+      <PanelNutrientes label={MEAL_TOTAL} nutrients={savedMeal.totals} />
       <div className="mt-4">
         <CampoSeleccion
           label={MEAL}
@@ -205,7 +198,7 @@ type FilaItemProps = {
 function FilaItem({ item }: FilaItemProps) {
   return (
     <li className="border-b border-line py-2.5">
-      <LineaCarta
+      <FilaDato
         label={
           <>
             <span className={item.available ? 'text-ink' : 'text-ink-soft line-through'}>
