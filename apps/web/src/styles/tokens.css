@@ -7,37 +7,45 @@
   --navy-950: #050a30;
   --navy-900: #0e1545;
   --navy-800: #1f2a5c;
+  --navy-700: #2b3a7a;
   --mist-50: #f4f6fc;
   --mist-200: #d9dce8;
   --slate-300: #a9aecb;
   --slate-600: #5b5f7a;
   --white: #ffffff;
-  --gold-500: #d4a72c;
-  --gold-300: #e6c15a;
-  --rocoto-700: #b8352a;
-  --rocoto-300: #ec7366;
+  --gold-400: #edb92b;
+  --maiz-700: #7b3294;
+  --maiz-300: #a872da;
   --aji-900: #7e5300;
   --aji-700: #b97f00;
-  --aji-300: #f2be45;
+  --aji-400: #d58a26;
   --palta-700: #4f7224;
-  --palta-300: #9cc45f;
+  --palta-400: #33a58f;
+  --rocoto-700: #b8352a;
+  --rocoto-300: #ec7366;
 
   color-scheme: light dark;
 
   --bg: light-dark(var(--mist-50), var(--navy-950));
   --surface: light-dark(var(--white), var(--navy-900));
-  --ink: light-dark(var(--navy-950), var(--mist-50));
+  --ink: light-dark(var(--navy-950), var(--white));
   --ink-soft: light-dark(var(--slate-600), var(--slate-300));
   --line: light-dark(var(--mist-200), var(--navy-800));
-  --primary: light-dark(var(--navy-950), var(--gold-300));
+  /* Minor marks of a dial's scale: decoration, the long marks and the text carry the reading. */
+  --tick: light-dark(var(--slate-300), var(--navy-700));
+  --primary: light-dark(var(--navy-950), var(--white));
   --on-primary: light-dark(var(--white), var(--navy-950));
-  /* Gold is never a text color on light backgrounds (2.2:1): bars and indicators only. */
-  --accent: light-dark(var(--gold-500), var(--gold-300));
+  /* Gold marks goals and achievements only. On light it is 1.8:1, so it never carries
+     text there and its graphics get --accent-edge; on navy it passes on its own. */
+  --accent: var(--gold-400);
   --on-accent: var(--navy-950);
-  --protein: light-dark(var(--rocoto-700), var(--rocoto-300));
-  --carbs: light-dark(var(--aji-700), var(--aji-300));
-  --carbs-ink: light-dark(var(--aji-900), var(--aji-300));
-  --fat: light-dark(var(--palta-700), var(--palta-300));
+  --accent-edge: light-dark(var(--navy-950), var(--gold-400));
+  --accent-ink: light-dark(var(--navy-950), var(--gold-400));
+  --protein: light-dark(var(--maiz-700), var(--maiz-300));
+  --carbs: light-dark(var(--aji-700), var(--aji-400));
+  --carbs-ink: light-dark(var(--aji-900), var(--aji-400));
+  --fat: light-dark(var(--palta-700), var(--palta-400));
+  --danger: light-dark(var(--rocoto-700), var(--rocoto-300));
   /* Covers the page behind a dialog; dark in both schemes. */
   --scrim: color-mix(in srgb, var(--navy-950) 60%, transparent);
 }

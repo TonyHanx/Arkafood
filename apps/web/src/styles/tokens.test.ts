@@ -6,6 +6,7 @@ type Scheme = 'light' | 'dark';
 type ResolvedToken = Record<Scheme, string>;
 
 const WCAG_AA_TEXT = 4.5;
+const WCAG_AA_GRAPHICS = 3;
 const SCHEMES: Scheme[] = ['light', 'dark'];
 
 // Every foreground/background pair the UI is allowed to use for text.
@@ -18,10 +19,30 @@ const TEXT_PAIRS = [
   ['primary', 'surface'],
   ['on-primary', 'primary'],
   ['on-accent', 'accent'],
+  ['accent-ink', 'bg'],
+  ['accent-ink', 'surface'],
+  ['danger', 'bg'],
+  ['danger', 'surface'],
   ['protein', 'bg'],
   ['protein', 'surface'],
   ['carbs-ink', 'bg'],
   ['carbs-ink', 'surface'],
+  ['fat', 'bg'],
+  ['fat', 'surface'],
+] as const;
+
+// Every graphic that carries meaning: a dial's fill on its track and face, its long marks,
+// the edge of gold on light, and the macro colors of bars and charts.
+const GRAPHIC_PAIRS = [
+  ['primary', 'line'],
+  ['primary', 'bg'],
+  ['ink-soft', 'bg'],
+  ['accent-edge', 'bg'],
+  ['accent-edge', 'surface'],
+  ['protein', 'bg'],
+  ['protein', 'surface'],
+  ['carbs', 'bg'],
+  ['carbs', 'surface'],
   ['fat', 'bg'],
   ['fat', 'surface'],
 ] as const;
@@ -90,19 +111,36 @@ const sourceFiles = import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test
   eager: true,
 });
 
-const CONTRAST_CASES = SCHEMES.flatMap((scheme) =>
-  TEXT_PAIRS.map(([text, background]): [Scheme, string, string] => [scheme, text, background]),
-);
+function casesOf(pairs: readonly (readonly [string, string])[]) {
+  return SCHEMES.flatMap((scheme) =>
+    pairs.map(([color, background]): [Scheme, string, string] => [scheme, color, background]),
+  );
+}
+
+function contrastOf(scheme: Scheme, color: string, background: string): number {
+  return contrastRatio(colorOf(color, scheme), colorOf(background, scheme));
+}
 
 describe('design tokens', () => {
-  it.each(CONTRAST_CASES)(
+  it.each(casesOf(TEXT_PAIRS))(
     '%s: --%s on --%s reaches WCAG AA for text',
     (scheme, text, background) => {
-      const ratio = contrastRatio(colorOf(text, scheme), colorOf(background, scheme));
-
-      expect(ratio).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
+      expect(contrastOf(scheme, text, background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
     },
   );
+
+  it.each(casesOf(GRAPHIC_PAIRS))(
+    '%s: --%s on --%s reaches WCAG AA for graphics',
+    (scheme, color, background) => {
+      expect(contrastOf(scheme, color, background)).toBeGreaterThanOrEqual(WCAG_AA_GRAPHICS);
+    },
+  );
+
+  it('dark: gold reaches 3:1 on navy, so it needs no edge', () => {
+    expect(contrastOf('dark', 'accent', 'surface')).toBeGreaterThanOrEqual(WCAG_AA_GRAPHICS);
+    expect(contrastOf('dark', 'accent', 'bg')).toBeGreaterThanOrEqual(WCAG_AA_GRAPHICS);
+    expect(colorOf('accent-edge', 'dark')).toBe(colorOf('accent', 'dark'));
+  });
 
   it('never uses the gold accent as a text color', () => {
     const offenders = Object.entries(sourceFiles)

@@ -1,6 +1,6 @@
-import { NavLink } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
-import { NAV_ITEMS } from './navigation';
+import { currentOf, NAV_ITEMS } from './navigation';
 
 const LINK_BASE =
   'relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs ' +
@@ -17,11 +17,9 @@ const LINK_ACTIVE =
 
 const LINK_IDLE = 'font-medium text-ink-soft hover:text-ink';
 
-function linkClassName({ isActive }: { isActive: boolean }) {
-  return `${LINK_BASE} ${isActive ? LINK_ACTIVE : LINK_IDLE}`;
-}
-
 export function NavegacionPrincipal() {
+  const { pathname } = useLocation();
+
   return (
     <nav
       aria-label="Principal"
@@ -29,14 +27,22 @@ export function NavegacionPrincipal() {
     >
       <p className="headline hidden px-3 pb-8 text-xl text-primary lg:block">ArkaFood</p>
       <ul className="grid grid-cols-4 lg:flex lg:flex-col lg:gap-1">
-        {NAV_ITEMS.map(({ to, label, Icon }) => (
-          <li key={to}>
-            <NavLink to={to} end={to === '/'} className={linkClassName}>
-              <Icon className="size-6 shrink-0" />
-              <span>{label}</span>
-            </NavLink>
-          </li>
-        ))}
+        {NAV_ITEMS.map((item) => {
+          const current = currentOf(item, pathname);
+          const { to, label, Icon } = item;
+          return (
+            <li key={to}>
+              <Link
+                to={to}
+                aria-current={current}
+                className={`${LINK_BASE} ${current ? LINK_ACTIVE : LINK_IDLE}`}
+              >
+                <Icon className="size-6 shrink-0" />
+                <span>{label}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

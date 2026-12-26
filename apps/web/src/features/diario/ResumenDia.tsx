@@ -75,7 +75,7 @@ function KcalRestantes({ day, lastSeen }: Props) {
   return (
     <p aria-hidden="true">
       <span className="block text-ink-soft">{day.remaining ? headlineLabel(kcal) : 'Llevas'}</span>
-      <span className="headline text-hero text-primary lg:text-hero-lg">
+      <span className="scoreboard text-hero text-primary lg:text-hero-lg">
         {formatKcalNumber(Math.abs(shown))}
       </span>
       <span className="headline ml-2 text-xl text-primary">kcal</span>

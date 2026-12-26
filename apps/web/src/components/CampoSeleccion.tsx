@@ -25,7 +25,7 @@ export function CampoSeleccion({ label, options, error, ...selectProps }: Props)
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className={`block h-12 w-full appearance-none rounded-lg border-2 bg-surface pr-12 pl-4 text-ink focus:border-primary ${error ? 'border-ink' : 'border-line'}`}
+          className={`block h-12 w-full appearance-none rounded-lg border-2 bg-surface pr-12 pl-4 text-ink focus:border-primary ${error ? 'border-danger' : 'border-line'}`}
         >
           {options.map(({ value, label: text }) => (
             <option key={value} value={value}>

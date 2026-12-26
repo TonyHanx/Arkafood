@@ -21,10 +21,10 @@
   --text-xl--line-height: 1.45;
   --text-2xl: 2.125rem;
   --text-2xl--line-height: 1.45;
-  --text-hero: 3.5rem;
-  --text-hero--line-height: 1;
-  --text-hero-lg: 4.5rem;
-  --text-hero-lg--line-height: 1;
+  --text-hero: 4.5rem;
+  --text-hero--line-height: 0.88;
+  --text-hero-lg: 5.5rem;
+  --text-hero-lg--line-height: 0.88;
 
   --container-page: 70rem;
 }
@@ -35,21 +35,32 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-line: var(--line);
+  --color-tick: var(--tick);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-accent-edge: var(--accent-edge);
+  --color-accent-ink: var(--accent-ink);
   --color-protein: var(--protein);
   --color-carbs: var(--carbs);
   --color-carbs-ink: var(--carbs-ink);
   --color-fat: var(--fat);
+  --color-danger: var(--danger);
   --color-scrim: var(--scrim);
 }
 
-/* Big numbers and titles: condensed and firm, like a chalkboard menu. */
+/* Titles: condensed and firm. */
 @utility headline {
   font-stretch: 75%;
   font-weight: 800;
+}
+
+/* The figures of the day: the narrowest width, like the digits of a scoreboard. */
+@utility scoreboard {
+  font-stretch: 62%;
+  font-weight: 820;
+  letter-spacing: -0.01em;
 }
 
 /* Plant protein: the tone of protein with diagonal stripes, so it reads without color too. */

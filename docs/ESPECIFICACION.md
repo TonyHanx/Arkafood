@@ -553,36 +553,51 @@ apps/web/src/
 
 ## 9. Sistema de diseño
 
-**Concepto: la carta del día.** En Lima el menú se escribe en una pizarra o una carta: el plato a la izquierda y el precio a la derecha. ArkaFood usa ese mismo lenguaje: tus comidas se leen como una carta, con las kcal alineadas a la derecha y unidas por puntos guía. El único elemento enfático de la pantalla es el número de kcal restantes; todo lo demás es sobrio.
+**Concepto: el marcador.** ArkaFood se siente como una app de gimnasio seria: deportiva y enérgica, pero minimalista y práctica. El resumen del día junta el marcador de un coliseo con la esfera de un cronómetro: cifras grandes y condensadas, una escala que dice cuánto falta sin leer el número y una marca dorada donde está tu meta. Todo lo demás es sobrio: contraste alto y nada de adornos que no informen.
+
+Tres colores protagonistas: azul marino, blanco y dorado. El marino y el blanco se turnan como fondo y como tinta. En modo oscuro, las cifras y los titulares son blancos sobre marino; en modo claro, marinos sobre superficies blancas. El dorado se reserva para la meta y los logros.
+
+La maqueta de referencia es la opción «A + C» de `docs/diseno/hoy-direcciones.html`.
 
 ### 9.1 Color
 
-Paleta: azul marino, blanco y dorado. Los tokens viven en `src/styles/tokens.css` en dos capas: una paleta que define cada color una sola vez (`--navy-950`, `--gold-500`, …) y los tokens de rol, que eligen de esa paleta. Para ajustar un tono se cambia una sola línea. Tailwind solo conoce los tokens de rol (`bg-surface`, `text-primary`, `bg-accent`…); su paleta por defecto está desactivada.
+Los tokens viven en `src/styles/tokens.css` en dos capas: una paleta que define cada color una sola vez (`--navy-950`, `--gold-400`, …) y los tokens de rol, que eligen de esa paleta. Para ajustar un tono se cambia una sola línea. Tailwind solo conoce los tokens de rol (`bg-surface`, `text-primary`, `stroke-accent`…); su paleta por defecto está desactivada.
 
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
-| `--bg` | `#F4F6FC` | `#050A30` | Fondo |
-| `--surface` | `#FFFFFF` | `#0E1545` | Tarjetas, barra de navegación, hojas, diálogos, inputs |
-| `--ink` | `#050A30` | `#F4F6FC` | Texto principal |
-| `--ink-soft` | `#5B5F7A` | `#A9AECB` | Texto secundario |
-| `--line` | `#D9DCE8` | `#1F2A5C` | Bordes, divisores y pista de las barras |
-| `--primary` | `#050A30` | `#E6C15A` | Número principal, botón primario, foco, texto del ítem activo del menú |
+| `--bg` | `#F4F6FC` | `#050A30` | Fondo de la página y cara de las esferas |
+| `--surface` | `#FFFFFF` | `#0E1545` | Resumen de Hoy, tarjetas, barra de navegación, hojas, diálogos e inputs |
+| `--ink` | `#050A30` | `#FFFFFF` | Texto principal, cifras y titulares |
+| `--ink-soft` | `#5B5F7A` | `#A9AECB` | Texto secundario y marcas largas de la escala |
+| `--line` | `#D9DCE8` | `#1F2A5C` | Bordes, divisores y pista de las esferas y las barras |
+| `--tick` | `#A9AECB` | `#2B3A7A` | Marcas cortas de la escala (decorativas) |
+| `--primary` | `#050A30` | `#FFFFFF` | Relleno de las esferas, botón primario, estado seleccionado y foco |
 | `--on-primary` | `#FFFFFF` | `#050A30` | Texto sobre `--primary` |
-| `--accent` | `#D4A72C` | `#E6C15A` | Dorado: rayita del ítem activo, barras de progreso, detalles |
-| `--on-accent` | `#050A30` | `#050A30` | Texto sobre `--accent` |
-| `--protein` | `#B8352A` | `#EC7366` | Rocoto: proteína |
-| `--carbs` | `#B97F00` | `#F2BE45` | Ají amarillo: relleno de barras de carbohidratos |
-| `--carbs-ink` | `#7E5300` | `#F2BE45` | Texto de carbohidratos |
-| `--fat` | `#4F7224` | `#9CC45F` | Palta: grasa |
+| `--accent` | `#EDB92B` | `#EDB92B` | Dorado: marca de la meta, logros y rayita del ítem activo del menú |
+| `--on-accent` | `#050A30` | `#050A30` | Texto o ícono sobre el dorado |
+| `--accent-edge` | `#050A30` | `#EDB92B` | Borde de los gráficos dorados; en oscuro coincide con el dorado y no se ve |
+| `--accent-ink` | `#050A30` | `#EDB92B` | Texto de un logro, como "Cumplida" |
+| `--protein` | `#7B3294` | `#A872DA` | Maíz morado: proteína |
+| `--carbs` | `#B97F00` | `#D58A26` | Ají amarillo: relleno de carbohidratos |
+| `--carbs-ink` | `#7E5300` | `#D58A26` | Texto de carbohidratos |
+| `--fat` | `#4F7224` | `#33A58F` | Palta: grasa |
+| `--danger` | `#B8352A` | `#EC7366` | Rocoto: errores de formulario |
 | `--scrim` | `#050A30` al 60 % | `#050A30` al 60 % | Velo detrás de hojas y diálogos |
 
-**Regla del dorado:** `--accent` nunca es color de texto (en modo claro da 2.2:1 sobre blanco). Sobre el dorado, el texto va en `--on-accent`. Una prueba (`src/styles/tokens.test.ts`) falla si algún componente usa `text-accent`.
+**Claro y oscuro en Hoy:** en modo claro, el resumen (la fecha, la esfera de calorías y las esferas de macros) va sobre `--surface` blanco, con cifras y anillos marinos. En modo oscuro, el mismo bloque es un tablero marino con cifras y anillos blancos. No hay tablero marino en modo claro. La marca dorada de la meta y el dorado de los logros se mantienen en los dos modos.
+
+**Regla del dorado:**
+
+- Solo marca la meta (a las 12 en cada esfera), los logros (la proteína cumplida) y el ítem activo del menú. No es color de botones, enlaces, cifras ni series de datos.
+- En modo claro da 1.8:1 sobre blanco: nunca es texto y sus gráficos llevan un borde en `--accent-edge`. El texto de un logro va en `--accent-ink`, junto a una medalla dorada con borde marino. En oscuro llega a 9.5:1 sobre `--surface` y no necesita borde.
+- Una prueba (`src/styles/tokens.test.ts`) falla si algún componente usa `text-accent`.
 
 **Contraste verificado** (la misma prueba lo recalcula desde `tokens.css`):
 
-- Todos los pares de texto llegan a 4.5:1 en claro y en oscuro. El más justo es el texto secundario claro sobre el fondo (5.8:1); los colores de macros como texto quedan entre 5.2:1 y 11.2:1.
-- Como elemento gráfico, el dorado claro `#D4A72C` no llega al 3:1 que WCAG pide a los gráficos: 2.2:1 sobre `--surface`, 2.1:1 sobre `--bg` y 1.6:1 contra la pista `--line`. Se acepta porque nunca es la única señal: el ítem activo también va en negrita y con `aria-current`, y las barras siempre llevan su valor en texto. En oscuro, `#E6C15A` llega a 7.9:1 contra la pista.
-- El relleno de carbohidratos en modo claro llega a 3.2:1 y siempre va acompañado de su valor en texto.
+- Todos los pares de texto llegan a 4.5:1 en claro y en oscuro. Los más justos son la proteína oscura sobre `--surface` (5.0:1) y la grasa clara sobre `--bg` (5.2:1).
+- Los gráficos que informan llegan a 3:1: el relleno de las esferas contra su pista y su cara, las marcas largas, el borde del dorado y los colores de macros contra `--bg` y `--surface`.
+- Se aceptan por debajo de 3:1, porque nunca son la única señal: las marcas cortas de la escala (las largas y el texto dan la lectura), el relleno de carbohidratos claro contra la pista (2.5:1; la barra siempre lleva su valor en texto) y la rayita dorada del menú en claro (el ítem activo también va en negrita y con `aria-current`).
+- Los tres colores de macros pasan el validador de paleta para daltonismo (deuteranopía, protanopía y tritanopía), en claro sobre blanco y en oscuro sobre `--surface` y `--bg`. Además, cada macro se nombra siempre en texto.
 
 Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para animal y con rayado diagonal para vegetal, siempre con su porcentaje escrito. El modo oscuro sigue a `prefers-color-scheme`; desde la fase 6 también hay preferencia manual con `data-theme` en `<html>`.
 
@@ -590,63 +605,76 @@ Proteína animal y vegetal usan el mismo tono de `--protein`: sólido para anima
 
 Una sola familia: Archivo variable, autoalojada con `@fontsource-variable/archivo` importando `wdth.css` (familia `'Archivo Variable', system-ui, sans-serif`; ejes de ancho 62–125 % y peso 100–900).
 
-- Números grandes y títulos: `font-stretch: 75%` y peso 800. Condensada y firme, como la letra de una pizarra o un cartel.
-- Texto corrido: ancho normal, peso 400 o 500.
+- Cifras del marcador (utilidad `scoreboard`): ancho 62 % y peso 820, como los dígitos de un tablero. La cifra de la esfera de calorías mide 72 px (88 en escritorio), con interlineado 0.88; las de las esferas de macros, 26 px.
+- Titulares (utilidad `headline`): ancho 75 % y peso 800.
+- Texto corrido: ancho normal, peso 400 o 500; etiquetas y acciones en 600 o 700.
 - Todas las cifras con `font-variant-numeric: tabular-nums`, para que las kcal queden alineadas en columna.
-- Escala en px: 13, 15, 17 (base), 20, 26, 34 y 56 para el número principal en móvil (72 en escritorio). Interlineado 1.45 en texto y 1.0 en el número principal.
+- Escala en px: 13, 15, 17 (base), 20, 26, 34 y 72 para la cifra del día (88 en escritorio). Interlineado 1.45 en texto.
 - Números con `Intl.NumberFormat('es-PE')`.
 
 ### 9.3 Layout
 
-- Móvil: una columna, márgenes laterales de 16 px, texto alineado a la izquierda y cifras a la derecha.
-- Escritorio (desde 1024 px): barra lateral y dos columnas; a la izquierda el resumen (fijo al hacer scroll si entra completo en la ventana) y a la derecha la carta del día. Ancho máximo de 1120 px y líneas de texto de menos de 80 caracteres.
+- Móvil: una columna, con márgenes laterales de 12 a 16 px, texto alineado a la izquierda y cifras a la derecha. Densidad intermedia: a 360 × 720 px, sin scroll, se ven la fecha, la esfera de calorías, las esferas de macros, la fibra y el comienzo del desayuno.
+- Escritorio (desde 1024 px): barra lateral y dos columnas. A la izquierda va el resumen, fijo al hacer scroll si entra completo en la ventana, y a la derecha las comidas del día. Ancho máximo de 1120 px y líneas de texto de menos de 80 caracteres.
+- Radios con jerarquía: 24 px en el borde inferior del resumen, 16 px en las tarjetas y 8 px en botones e inputs.
 - Para agregar y editar: hoja inferior en móvil y diálogo centrado en escritorio.
 
 Wireframe de Hoy en móvil (usa los datos del ejemplo de la sección 7):
 
 ```
 ┌───────────────────────────────────┐
-│ ‹    Jueves 24 de setiembre    ›  │
-│                                   │
-│ Te quedan                         │
-│ 1,964 kcal                        │  ← único elemento enfático
-│ ▰▰▰▰▰▱▱▱▱▱▱▱▱▱     1,316 de 3,280 │
-│                                   │
-│ Proteína          59 / 135 g ▰▰▱▱ │
-│ Carbohidratos    144 / 480 g ▰▱▱▱ │
-│ Grasa             55 /  91 g ▰▰▱▱ │
-│                                   │
-│ Tu proteína de hoy                │
-│ ███████████░░░░░   70 % animal    │
-│ Lomo saltado 46 g, huevo 7 g      │
-│                                   │
-│ Desayuno .................... 274 │
-│   Pan francés × 2 ........... 176 │
-│   Huevo frito ................ 98 │
-│   Agregar a desayuno              │
-│ Media mañana .................. — │
-│ Almuerzo .................. 1,042 │
-│   Lomo saltado ............ 1,042 │
-│ Lonche ........................ — │
-│ Cena .......................... — │
+│ ‹    Jueves 24 de setiembre    ›  │  resumen sobre --surface
+│                 ╻                 │  ← marca dorada: la meta
+│        ╭─────────────────╮        │
+│        │      1,964      │        │  esfera de calorías con escala
+│        │ kcal restantes  │        │
+│        │ 1,316 de 3,280  │        │
+│        ╰─────────────────╯        │
+│     ◔59        ◔144        ◔55    │  esferas de macros
+│   Proteína  Carbohidratos  Grasa  │
+│   de 135 g    de 480 g   de 91 g  │
+│        Fibra: 9.2 de 46 g         │
+├───────────────────────────────────┤
+│ ┌───────────────────────────────┐ │
+│ │ Desayuno             274 kcal │ │  una tarjeta por tiempo de comida
+│ │ Pan francés × 2      176 kcal │ │
+│ │ Huevo frito           98 kcal │ │
+│ │ + Agregar a desayuno          │ │
+│ └───────────────────────────────┘ │
+│   Media mañana, Almuerzo, Lonche, │
+│   Cena y Tu proteína de hoy       │
 ├───────────────────────────────────┤
 │  Hoy    Agregar   Progreso  Perfil│
 └───────────────────────────────────┘
 ```
 
-### 9.4 Componentes clave
+### 9.4 Esferas y estado de la meta
 
-`BarraProgreso` (siempre con su valor en texto), `FilaMacro`, `SeccionComida` con filas de puntos guía, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. En Progreso: `SelectorPeriodo`, `MarcoGrafico`, `Leyenda` y `TablaDatos`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
+- **Esfera de calorías:** 240 px en móvil. Una escala de 40 marcas (una corta cada 2.5 % y una larga cada 25 %), la marca dorada de la meta a las 12 y el anillo que se llena en sentido horario desde ella. En el centro van la cifra ("1,964"), su etiqueta ("kcal restantes") y "1,316 de 3,280 kcal".
+- **Esferas de macros:** 88 px, con marcas en los cuartos y la cifra en gramos al centro. Debajo van el nombre y "de 135 g".
+- **Te pasas** (calorías, carbohidratos y grasa): el anillo queda lleno y se corta en bloques que caen sobre las marcas de la escala. Una vuelta extra sale de la marca dorada y mide el exceso, hasta una vuelta como máximo. El texto lo dice: "+95" y "kcal de más", o "+57 g" con una flecha hacia arriba. No se usa rojo, que queda para los errores.
+- **Cumplida** (proteína): el anillo se vuelve dorado, con borde marino en claro, y debajo dice "Cumplida" con una medalla. Comer más proteína no se marca como exceso.
+- El dibujo es decorativo (`aria-hidden`): las cifras y los estados están escritos, así que nada depende del color ni de la forma.
 
-### 9.5 Movimiento
+### 9.5 Componentes clave
 
-Solo en respuesta a acciones del usuario. Al agregar un alimento, el número de kcal restantes cuenta hasta su nuevo valor en unos 400 ms y la fila nueva aparece con un resalte breve. Con `prefers-reduced-motion`, sin animación.
+`Esfera`, `BarraProgreso` (siempre con su valor en texto), `SeccionComida`, `SelectorCantidad`, `Hoja`/`Dialogo`, `BuscadorAlimentos`, `ChipsCategorias`, `NavegadorFecha`, `EstadoVacio`, `EstadoError` y `Aviso`. En Progreso: `SelectorPeriodo`, `MarcoGrafico`, `Leyenda` y `TablaDatos`. Los nombres siguen la convención de `CLAUDE.md`: archivo y componente en español.
 
-### 9.6 Qué evitar
+- Botón primario: fondo `--primary` (marino en claro, blanco en oscuro) con texto `--on-primary`. El secundario lleva un borde de 2 px en `--primary`.
+- Enlace de acción: texto en tinta, subrayado de 2 px y, cuando ayuda, un ícono que dice qué hace (＋ para agregar). Nunca va en dorado, para no confundirse con un estado seleccionado.
+- Estado seleccionado (chips y opciones): relleno o borde en `--primary`, y negrita.
+- Menú: el ítem activo va en negrita, con `aria-current` y una rayita dorada. Sigue marcado en las pantallas que se abren desde él: el detalle, el alta y la edición de un alimento marcan "Agregar".
+- Errores de formulario: texto y borde en `--danger`, siempre con ícono y en negrita.
 
-Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en mayúsculas sobre cada título, flechas "→" en los botones, anillos o donas como gráfico principal (la barra horizontal se lee mejor y encaja con la carta), emojis como íconos y el fondo crema genérico.
+### 9.6 Movimiento
 
-### 9.7 Textos
+Solo en respuesta a acciones del usuario. Al agregar un alimento, la cifra de kcal cuenta hasta su nuevo valor en unos 400 ms, el anillo avanza al mismo ritmo y la fila nueva aparece con un resalte breve. Con `prefers-reduced-motion`, sin animación.
+
+### 9.7 Qué evitar
+
+Tarjetas idénticas con sombra para todo, gradientes decorativos, etiquetas en mayúsculas sobre cada título, flechas "→" en los botones, emojis como íconos, el fondo crema genérico, el dorado como texto sobre fondos claros o en botones y enlaces, el rojo para pasarse de una meta y el color como única señal.
+
+### 9.8 Textos
 
 - Tuteo, oraciones cortas, mayúscula solo al inicio.
 - Botones con verbo y objeto: "Agregar a almuerzo", "Guardar cambios", "Registrar peso". El aviso posterior repite el verbo: "Agregado a almuerzo".

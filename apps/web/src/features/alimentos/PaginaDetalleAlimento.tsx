@@ -85,7 +85,7 @@ function FichaAlimento({ food, backTo }: FichaProps) {
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
         <div>
           <p className="mt-8">
-            <span className="headline text-hero lg:text-hero-lg">
+            <span className="scoreboard text-hero lg:text-hero-lg">
               {formatKcalNumber(food.per_serving.kcal)}
             </span>
             <span className="headline ml-2 text-xl">kcal</span>

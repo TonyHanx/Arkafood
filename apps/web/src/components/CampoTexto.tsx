@@ -30,7 +30,7 @@ export function CampoTexto({ label, hint, error, unit, action, ...inputProps }: 
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy || undefined}
-          className={`h-12 w-full rounded-lg border-2 bg-surface px-4 text-ink focus:border-primary ${error ? 'border-ink' : 'border-line'} ${unit ? 'pr-14' : ''} ${action ? 'pr-24' : ''}`}
+          className={`h-12 w-full rounded-lg border-2 bg-surface px-4 text-ink focus:border-primary ${error ? 'border-danger' : 'border-line'} ${unit ? 'pr-14' : ''} ${action ? 'pr-24' : ''}`}
         />
         {unit && (
           <span

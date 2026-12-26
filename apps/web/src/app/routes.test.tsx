@@ -74,6 +74,32 @@ describe('routes', () => {
     );
   });
 
+  it.each([
+    ['/alimentos/123', 'No encontramos este alimento'],
+    ['/alimentos/nuevo', 'Nuevo alimento'],
+    ['/alimentos/123/editar', 'No encontramos este alimento'],
+  ])('keeps Agregar marked on %s, which opens from it', async (path, title) => {
+    renderApp(path);
+    await findTitle(title);
+
+    const marked = within(mainNav())
+      .getAllByRole('link')
+      .filter((link) => link.hasAttribute('aria-current'));
+    expect(marked.map((link) => [link.textContent, link.getAttribute('aria-current')])).toEqual([
+      ['Agregar', 'true'],
+    ]);
+  });
+
+  it('marks no destination on an unknown route', async () => {
+    renderApp('/progreso/no-existe');
+    await findTitle('No encontramos esta página');
+
+    const marked = within(mainNav())
+      .getAllByRole('link')
+      .filter((link) => link.hasAttribute('aria-current'));
+    expect(marked).toEqual([]);
+  });
+
   it('hides the navigation on access screens', async () => {
     mockFetch(createAccountApi(null));
     renderApp('/login');

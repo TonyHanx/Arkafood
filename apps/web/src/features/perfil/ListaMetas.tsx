@@ -22,7 +22,9 @@ export function ListaMetas({ targets, kcalExplanation, explanations }: Props) {
   return (
     <div>
       <p>
-        <span className="headline text-hero lg:text-hero-lg">{formatKcalNumber(targets.kcal)}</span>
+        <span className="scoreboard text-hero lg:text-hero-lg">
+          {formatKcalNumber(targets.kcal)}
+        </span>
         <span className="headline ml-2 text-xl">kcal al día</span>
       </p>
       {kcalExplanation && <p className="mt-2 text-ink-soft">{kcalExplanation}</p>}

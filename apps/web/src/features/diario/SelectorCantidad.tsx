@@ -88,7 +88,7 @@ export function SelectorCantidad({
             onFocus={(event) => event.target.select()}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className={`h-12 w-full rounded-lg border-2 bg-surface px-4 text-center text-lg font-semibold text-ink focus:border-primary ${error ? 'border-ink' : 'border-line'}`}
+            className={`h-12 w-full rounded-lg border-2 bg-surface px-4 text-center text-lg font-semibold text-ink focus:border-primary ${error ? 'border-danger' : 'border-line'}`}
           />
           {!isServings && (
             <span

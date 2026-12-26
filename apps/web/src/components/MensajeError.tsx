@@ -7,10 +7,10 @@ type Props = {
   children: ReactNode;
 };
 
-/** The icon and the bold text mark the error, so it never depends on color. */
+/** Red, with an icon and bold text, so the error never depends on color alone. */
 export function MensajeError({ id, children }: Props) {
   return (
-    <p id={id} className="mt-1.5 flex gap-1.5 text-sm font-semibold text-ink">
+    <p id={id} className="mt-1.5 flex gap-1.5 text-sm font-semibold text-danger">
       <IconoAlerta className="mt-0.5 size-4.5 shrink-0" />
       <span>{children}</span>
     </p>
