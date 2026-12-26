@@ -260,6 +260,21 @@ def test_openapi_documents_the_error_envelope(client: TestClient) -> None:
     assert "HTTPValidationError" not in spec["components"]["schemas"]
 
 
+def test_results_say_which_foods_are_yours(
+    catalog_client: TestClient, catalog_session: Session, catalog_user: User
+) -> None:
+    """The quantity sheet offers "Editar" only for a food of yours."""
+    mine = create_user_food(catalog_session, catalog_user, "Lomo saltado de Arka")
+
+    origins = {
+        item["name"]: item["data_origin"]
+        for item in search(catalog_client, q="lomo saltado", limit=50)["items"]
+    }
+
+    assert origins[mine.name] == "usuario"
+    assert origins["Lomo saltado con arroz y papas fritas"] == "receta"
+
+
 def test_users_see_global_foods_and_only_their_own(
     catalog_client: TestClient,
     catalog_session: Session,

@@ -93,7 +93,6 @@ def food_detail(session: Session, food: Food, viewer_id: UUID) -> FoodDetail:
     return FoodDetail(
         **summary_fields(food, food.id in favorite_ids(session, viewer_id, [food])),
         state=food.state,
-        data_origin=food.data_origin,
         notes=food.notes,
         is_archived=food.is_archived,
         components=[
@@ -183,6 +182,7 @@ def summary_fields(food: Food, is_favorite: bool) -> dict[str, Any]:
             ExtraServing(id=serving.id, label=serving.label, grams=float(serving.grams))
             for serving in food.extra_servings
         ],
+        "data_origin": food.data_origin,
     }
 
 

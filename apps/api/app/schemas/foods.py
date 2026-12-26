@@ -35,6 +35,7 @@ LOMO_SALTADO_SUMMARY = {
     },
     "is_favorite": False,
     "extra_servings": [],
+    "data_origin": "receta",
 }
 MAX_EXTRA_SERVINGS = 8
 # Wide on purpose: the real limits are checked per 100 g, after reading the label.
@@ -95,6 +96,7 @@ class FoodSummary(BaseModel):
     extra_servings: list[ExtraServing] = Field(
         description="Otras porciones además de la típica. Solo en alimentos propios."
     )
+    data_origin: DataOrigin = Field(description='"usuario" si es un alimento propio.')
 
 
 class FoodPage(BaseModel):
@@ -124,7 +126,6 @@ class FoodDetail(FoodSummary):
                 {
                     **LOMO_SALTADO_SUMMARY,
                     "state": "preparado",
-                    "data_origin": "receta",
                     "notes": None,
                     "is_archived": False,
                     "components": [
@@ -141,7 +142,6 @@ class FoodDetail(FoodSummary):
     )
 
     state: FoodState
-    data_origin: DataOrigin
     notes: str | None
     is_archived: bool = Field(description="Los archivados no salen en la búsqueda.")
     components: list[FoodComponent] = Field(description="Ingredientes si es receta; si no, vacío.")
